@@ -25,6 +25,14 @@ function mgHints(G) {
   return out;
 }
 
+// одноразовые подсказки «Слияния»
+function mgTips(G, now) {
+  if (G.over) return '';
+  if (now.c === 'w') return tipHtml('m3', 'Ртуть — особый элемент: встаёт тем, с чем на этой клетке сразу сольётся.');
+  if (now.c === 'x') return tipHtml('m4', 'Тигель сжигает любой элемент на поле — коснитесь того, что мешает.');
+  return tipHtml('m1', 'Коснитесь клетки — туда встанет «Сейчас». Три одинаковых рядом (не наискосок) сливаются в элемент ступенью выше.')
+    || (G.n >= 3 ? tipHtml('m2', 'Поле заполнилось — партия окончена. Слитый элемент может слиться снова — стройте цепочки. Все ступени — в «Цепочках».') : '');
+}
 TABS.merge = {
   render() {
     setTitle('Слияние');
@@ -41,12 +49,12 @@ TABS.merge = {
     }
     const now = G.next[0], then = G.next[1];
     const nextIn = chN < 4 ? (chN === 2 ? MG_CH3 : MG_CH4) - G.n : 0;
-    $('#app').innerHTML = '<div class="mg2"><div class="mg-top"><div class="mg-score"><div class="small muted">Очки</div><b id="mgScore">' + fmt(G.score) + '</b><div class="small muted">Рекорд ' + fmt(Math.max(MG.best.score, G.score)) + '</div></div>'
+    $('#app').innerHTML = mgTips(G, now) + '<div class="mg2"><div class="mg-top"><div class="mg-score"><div class="small muted">Очки</div><b id="mgScore">' + fmt(G.score) + '</b><div class="small muted">Рекорд ' + fmt(Math.max(MG.best.score, G.score)) + '</div></div>'
       + '<div class="mg-next"><div class="now">' + mgItemMed(now, 'lg') + '<span>Сейчас</span></div><div class="now">' + mgItemMed(then, 'sm') + '<span>Потом</span></div></div></div>'
-      + '<div class="mg-name" id="mgName">' + esc(mgName(now)) + (now.c === 'w' ? ' — станет тем, что сольётся' : now.c === 'x' ? ' — коснитесь элемента, чтобы сжечь' : '') + '</div>'
+      + '<div class="mg-name" id="mgName">' + (now.c === 'x' ? 'Тигель: коснитесь элемента, чтобы сжечь его' : 'Ставите: <b>' + esc(mgName(now)) + '</b>' + (now.c === 'w' ? ' — станет тем, что сольётся' : '')) + '</div>'
       + '<div class="board" id="mgBoard">' + cells + '</div>'
       + '<div class="btns mg-btns"><button type="button" class="btn sm" data-a="mgChains">Цепочки</button><button type="button" class="btn sm" data-a="mgNewAsk">Новая партия</button></div>'
-      + '<p class="small muted mg-info">Ход ' + G.n + (nextIn > 0 ? ' · новая стихия через ' + nextIn + ' ' + plural(nextIn, 'ход', 'хода', 'ходов') : ' · все четыре стихии в игре') + (G.quint ? ' · Квинтэссенций: ' + G.quint : '') + '</p></div>';
+      + '<p class="small muted mg-info">Ход ' + G.n + (nextIn > 0 ? ' · новая стихия через ' + nextIn + ' ' + plural(nextIn, 'ход', 'хода', 'ходов') : ' · все четыре стихии в игре') + (G.quint ? ' · Квинтэссенций: ' + G.quint : '') + (hints.size && !burn ? '<br>Светится клетка — там сразу будет слияние' : '') + '</p></div>';
   },
 };
 ACT.mgTap = (el) => {

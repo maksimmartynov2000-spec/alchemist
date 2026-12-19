@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-19·14f2f570">
+<meta name="app-build" content="2026-12-19·6f0b56bc">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -51,7 +51,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .ab-btn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:var(--muted);cursor:pointer;flex:none}
 .ab-btn:active{background:var(--card2)}
 .ab-btn[hidden]{display:none}
-.page{padding:calc(var(--top) + 12px) max(14px,env(safe-area-inset-right)) calc(var(--tab-h) + 20px) max(14px,env(safe-area-inset-left))}
+.page{padding:calc(var(--top) + 12px) max(14px,env(safe-area-inset-right)) calc(var(--tab-h) + 20px + var(--tip-h,0px)) max(14px,env(safe-area-inset-left))}
 #app{max-width:1100px;margin:0 auto}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:var(--tab-h);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;
   background:linear-gradient(0deg,rgba(18,14,12,.98),rgba(18,14,12,.92));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
@@ -79,7 +79,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .btns>.btn{flex:1}
 .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:14px;font-weight:600;background:var(--card3);border:1px solid var(--line);white-space:nowrap}
 .h-sec{font-family:var(--f-title);font-size:20px;color:var(--gold2);margin:20px 4px 10px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + 16px);background:#f3e7d3;color:#201510;padding:11px 18px;border-radius:13px;font-size:16px;font-weight:600;max-width:calc(100% - 32px);z-index:80;box-shadow:var(--shadow);text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + 16px + var(--tip-h,0px));background:#f3e7d3;color:#201510;padding:11px 18px;border-radius:13px;font-size:16px;font-weight:600;max-width:calc(100% - 32px);z-index:80;box-shadow:var(--shadow);text-align:center}
 .toast[hidden]{display:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 
@@ -122,6 +122,16 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .stars{font-size:38px;letter-spacing:6px;color:var(--gold2)}
 .stars i{font-style:normal;color:#4a3c30}
 
+/* ---------- одноразовые подсказки ---------- */
+/* карточка над нижним меню: не сдвигает экран под пальцем; место под неё — отступ страницы (--tip-h считает render) */
+.tip{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--tab-h) + 10px);max-width:560px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start;padding:12px 14px;border-radius:16px;border:1px solid rgba(232,184,90,.55);background:linear-gradient(180deg,#4a361f,#2e2216);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.tip.in{animation:tipin .35s ease}
+.tip .ico{width:24px;height:24px;color:var(--gold2);margin-top:1px}
+.tip-t{font-size:15px;line-height:1.4;color:var(--ink)}
+.tip-ok{grid-column:2;justify-self:end}
+@keyframes tipin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tip{animation:none}}
+
 /* ---------- Открытия ---------- */
 .disc{display:grid;gap:12px}
 .lab{position:sticky;top:calc(var(--top) + 6px);z-index:5;padding:12px 14px 12px;background:linear-gradient(180deg,rgba(44,34,28,.97),rgba(32,25,20,.97));border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
@@ -133,6 +143,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .op{font-family:var(--f-title);font-size:30px;color:var(--gold);width:22px;text-align:center}
 .slot-n{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 3px);font-size:12.5px;color:var(--muted);white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .lab-bar{display:flex;align-items:center;gap:8px;margin-top:24px}
+.lab-hint{height:0;overflow:visible;text-align:center;font-size:13px;line-height:18px;color:var(--muted);transform:translateY(3px)}
+.nowrap{white-space:nowrap}
 .prog{flex:1;min-width:0}
 .prog b{font-size:16px}
 .prog-line{height:6px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:5px}
@@ -188,7 +200,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .gtrack{position:relative;height:14px;border-radius:9px;background:rgba(0,0,0,.4);border:1px solid var(--line)}
 .gtrack::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--line2)}
 .gfill{position:absolute;top:1px;bottom:1px;border-radius:7px;transition:all .25s}
-.gmark{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1px #000}
+.gmark{position:absolute;top:-6px;bottom:-6px;width:3px;border-radius:2px;background:var(--gold2);box-shadow:0 0 0 1px #000,0 0 6px rgba(255,215,138,.7)}
+.gok{color:var(--ok);font-weight:800}
 .gval{font-variant-numeric:tabular-nums}
 .potion{text-align:center;font-family:var(--f-title);font-size:19px;color:var(--gold2);min-height:27px}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -370,6 +383,8 @@ const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sum = (arr) => arr.reduce((a, b) => a + b, 0);
 // склонение: plural(5, 'ход', 'хода', 'ходов')
+// «21 золотой», «5 золотых»
+const goldN = (n) => fmt(n) + ' ' + plural(n, 'золотой', 'золотых', 'золотых');
 function plural(n, one, few, many) {
   const a = Math.abs(n) % 100, b = a % 10;
   if (a > 10 && a < 20) return many;
@@ -1172,7 +1187,7 @@ function potionName(v) {
 // Одно требование: {ax, dir, min} — «Свойство ≥ min»; {ax, dir, no: 1} — «без свойства» (в его сторону 0 или меньше)
 const reqOk = (q, v) => (q.no ? v[q.ax] * q.dir <= 0 : v[q.ax] * q.dir >= q.min);
 const orderOk = (o, v) => o.req.every((q) => reqOk(q, v));
-const reqText = (q) => (q.no ? 'без ' + AX_GEN[q.ax][q.dir > 0 ? 0 : 1] : axName(q.ax, q.dir) + ' ≥ ' + q.min);
+const reqText = (q) => (q.no ? 'без ' + AX_GEN[q.ax][q.dir > 0 ? 0 : 1] : axName(q.ax, q.dir) + ' от ' + q.min);
 
 // ---------- заказы ----------
 function eventBias(S) { return S.ev === 'plague' ? '1+' : S.ev === 'frost' ? '0+' : S.ev === 'moon' ? (seedRnd(S.seed * 3 + S.day * 37)() < 0.5 ? '2+' : '2-') : null; }
@@ -1651,6 +1666,9 @@ function render() {
   const t = TABS[UI.tab];
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
   t.render();
+  // место под подсказку внизу, чтобы она не закрывала конец страницы
+  const tp = $('#app .tip');
+  document.documentElement.style.setProperty('--tip-h', tp ? tp.offsetHeight + 12 + 'px' : '0px');
 }
 function go(tab) {
   if (!TABS[tab]) tab = 'disc';
@@ -1669,6 +1687,20 @@ function toast(msg, ms) {
   clearTimeout(toastT);
   toastT = setTimeout(() => { el.hidden = true; }, ms || 2200);
 }
+
+// ---------- одноразовые подсказки ----------
+// Показываются по одной, когда игрок впервые доходит до места; «Понятно» — больше не показывать (alc:tips).
+// В настройках — «Показать подсказки заново».
+let TIPS_SEEN = {};
+const TIP_ANIM = {};
+function tipHtml(id, text) {
+  if (TIPS_SEEN[id]) return '';
+  const fresh = !TIP_ANIM[id]; TIP_ANIM[id] = 1; // появляется плавно только в первый раз, при перерисовке экрана — без мигания
+  return '<div class="tip' + (fresh ? ' in' : '') + '" data-tip="' + id + '"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>'
+    + '<div class="tip-t">' + text + '</div><button type="button" class="btn sm tip-ok" data-a="tipOk" data-t="' + id + '">Понятно</button></div>';
+}
+ACT.tipOk = (el) => { TIPS_SEEN[el.dataset.t] = 1; store.set('tips', TIPS_SEEN); sfx('tap'); render(); };
+ACT.tipsAgain = () => { TIPS_SEEN = {}; store.set('tips', TIPS_SEEN); closeSheet(); window.scrollTo(0, 0); render(); toast('Подсказки покажутся снова'); };
 
 // ---------- окно снизу ----------
 function openSheet(title, html, cls) {
@@ -1740,6 +1772,7 @@ function openSettings() {
   const reset = (id, label) => '<div class="set-row"><div class="grow">' + label + '</div><button type="button" class="btn sm danger" data-a="askReset" data-m="' + id + '">Сбросить</button></div>';
   openSheet('Настройки',
     sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
+    + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
     + '<div class="h-sec">Начать заново</div>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)')
     + '<p class="small muted" style="margin-top:16px">Всё хранится только на этом устройстве. Версия ' + esc(BUILD_LABEL()) + '.</p>');
@@ -1828,11 +1861,12 @@ TABS.disc = {
     $('#app').innerHTML = '<div class="disc">'
       + '<section class="lab" id="dLab">'
       + '<div class="mix" id="dMix">' + slot(0) + '<span class="op">+</span>' + slot(1) + '<span class="op">=</span>' + resHtml + '</div>'
-      + '<div class="lab-bar"><div class="prog"><b>' + n + '</b> <span class="muted small">из ' + total + ' открыто</span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div>'
+      + (!DUI.sel.length && !r ? '<div class="lab-hint">Коснитесь двух веществ ниже</div>' : '')
+      + '<div class="lab-bar"><div class="prog"><div class="muted small">Открыто</div><div class="nowrap"><b>' + n + '</b> <span class="muted small">из ' + total + '</span></div><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div>'
       + '<button type="button" class="btn sm" data-a="discHint"' + (D.hints || D.hint ? '' : ' disabled') + '>Подсказка' + (D.hints ? ' · ' + D.hints : '') + '</button>'
       + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div>'
       + '</section>'
-      + '<section><div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
+      + '<section>' + discTips(D) + '<div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
       + cats.map((c) => '<button type="button" class="chip' + (DUI.cat === c.id ? ' on' : '') + '" data-a="discCat" data-c="' + c.id + '">' + c.name + '<small>' + D.found.filter((id) => SUB[id].cat === c.id).length + '</small></button>').join('') + '</div>'
       + '<div class="grid" id="dGrid">' + items.map((id) => {
         const cls = ['it'];
@@ -1844,6 +1878,12 @@ TABS.disc = {
   },
 };
 
+// одноразовые подсказки «Открытий»
+function discTips(D) {
+  return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
+    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Долгое касание вещества — описание и рецепты.') : '')
+    || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены, его можно не пробовать.') : '');
+}
 ACT.discCat = (el) => { DUI.cat = el.dataset.c; render(); };
 ACT.discUnsel = (el) => {
   const i = +el.dataset.i;
@@ -1971,20 +2011,22 @@ function statBar(S) {
     + (S.fin ? '<span class="pill" style="color:var(--gold2)">Придворный алхимик</span>' : '') + '</div>';
 }
 // шкала одного свойства: от −8 до +8, отметки требований
-function gaugeHtml(a, val, reqs) {
+function gaugeHtml(a, val, reqs, any) {
   const M = 8, pct = (x) => 50 + (clamp(x, -M, M) / M) * 50;
   const left = Math.min(pct(0), pct(val)), w = Math.abs(pct(val) - pct(0));
   const col = val ? axColor(a, Math.sign(val)) : 'transparent';
-  const marks = reqs.filter((q) => q.ax === a).map((q) => (q.no ? '' : '<i class="gmark" style="left:calc(' + pct(q.dir * q.min) + '% - 1.5px)"></i>')).join('');
+  const mine = reqs.filter((q) => q.ax === a);
+  const done = any && mine.length && mine.every((q) => reqOk(q, [0, 1, 2].map((i) => (i === a ? val : 0))));
+  const marks = mine.map((q) => (q.no ? '' : '<i class="gmark" style="left:calc(' + pct(q.dir * q.min) + '% - 1.5px)"></i>')).join('');
   return '<div class="gauge"><span class="l" style="color:' + AXES[a].nc + '">' + AXES[a].n + '</span><div class="gtrack"><i class="gfill" style="left:' + left + '%;width:' + w + '%;background:' + col + '"></i>' + marks + '</div>'
-    + '<span style="color:' + AXES[a].pc + '">' + AXES[a].p + ' <span class="gval">' + (val ? (val > 0 ? '+' : '−') + Math.abs(val) : '0') + '</span></span></div>';
+    + '<span style="color:' + AXES[a].pc + '">' + AXES[a].p + ' <span class="gval">' + (val ? (val > 0 ? '+' : '−') + Math.abs(val) : '0') + '</span>' + (done ? ' <span class="gok">✓</span>' : '') + '</span></div>';
 }
 
 TABS.shop = {
   render() {
     setTitle('Лавка алхимика');
     const S = SHOP;
-    let html = statBar(S);
+    let html = statBar(S) + shopTips(S);
     if (S.closed) html += shopClosedHtml(S);
     else if (S.phase === 'morning') html += shopMorningHtml(S);
     else if (S.phase === 'day') html += shopDayHtml(S);
@@ -1992,11 +2034,21 @@ TABS.shop = {
     $('#app').innerHTML = html;
   },
 };
+// одноразовые подсказки лавки — по одной, в тот момент, когда игрок впервые дошёл до места
+function shopTips(S) {
+  if (S.closed) return '';
+  if (S.phase === 'morning') return tipHtml('s1', 'Утром закупаетесь: «Рынок» — ингредиенты, «Улучшения» — для лавки. Готовы — «Открыть лавку», придут посетители.');
+  if (S.phase === 'day') {
+    return tipHtml('s2', 'Что нужно посетителю — в цветных метках. Касайтесь ингредиентов внизу: они ложатся в котёл, свойства складываются.')
+      || (S.slots.length ? tipHtml('s3', 'Полоски — что выйдет, золотая черта — сколько нужно. У всех меток ✓ — «Сварить и отдать». Лишнее — коснитесь его в котле.') : '');
+  }
+  return tipHtml('s4', 'Вечером — аренда, она растёт каждые 3 дня. Долг больше ' + SHOP_DEBT + ' золотых — лавку закроют. Репутация открывает новые ингредиенты и приводит больше посетителей.');
+}
 function shopMorningHtml(S) {
   const ev = S.ev ? EVT[S.ev] : null;
   const unlockNext = INGS.filter((x) => x.kind !== 'r' && x.rep > S.rep).sort((a, b) => a.rep - b.rep)[0];
   return '<div class="card"><h2 style="font-size:24px;color:var(--gold2)">Утро · день ' + S.day + '</h2>'
-    + '<p class="muted" style="margin:6px 0 12px">Сегодня придут ' + shopVisitors(S) + ' ' + plural(shopVisitors(S), 'посетитель', 'посетителя', 'посетителей') + (royalReady(S) ? ' — и гонец из королевского замка' : '') + '. Аренда вечером — ' + shopRent(S.day) + ' золотых.</p>'
+    + '<p class="muted" style="margin:6px 0 12px">Сегодня придут ' + shopVisitors(S) + ' ' + plural(shopVisitors(S), 'посетитель', 'посетителя', 'посетителей') + (royalReady(S) ? ' — и гонец из королевского замка' : '') + '. Аренда вечером — ' + goldN(shopRent(S.day)) + '.</p>'
     + (ev ? '<div class="ev card" style="background:var(--card3);box-shadow:none">' + med(ev.g, '#ffd78a', 'md') + '<div><b>' + ev.name + '</b><div class="small muted">' + ev.d + (S.today.tax ? ' (−' + S.today.tax + ')' : '') + (S.trader ? ' Сегодня: ' + ING[S.trader].name + '.' : '') + '</div></div></div>' : '')
     + '<div class="btns" style="margin-top:14px"><button type="button" class="btn" data-a="shopMarket">Рынок</button><button type="button" class="btn" data-a="shopUps">Улучшения</button></div>'
     + '<button type="button" class="btn pri big wide" style="margin-top:12px" data-a="shopOpenDay">Открыть лавку</button></div>'
@@ -2010,7 +2062,7 @@ function shopShelfHtml(S, active) {
     const x = ING[id];
     const left = S.inv[id] - S.slots.filter((s) => s === id).length;
     return '<button type="button" class="ing" ' + (active ? 'data-a="shopPut" data-id="' + id + '"' + (left <= 0 || S.slots.length >= shopSlots(S) ? ' disabled' : '') : 'data-a="shopIngInfo" data-id="' + id + '"') + '>'
-      + ingMed(x, 'sm') + '<span class="grow"><span class="nm">' + esc(x.name) + '</span>' + aspHtml(x.v) + '</span><span class="cnt">×' + left + '</span></button>';
+      + ingMed(x, 'sm') + '<span class="grow"><span class="nm">' + esc(x.name) + '</span>' + aspHtml(x.v) + '</span><span class="cnt">' + left + ' шт.</span></button>';
   }).join('') + '</div>';
 }
 function shopDayHtml(S) {
@@ -2027,10 +2079,10 @@ function shopDayHtml(S) {
   return '<div class="shop2"><div class="card' + (o.royal ? ' royal' : '') + '"><div class="cust">' + med(o.royal ? 'star' : 'person', who.c, 'lg')
     + '<div class="grow"><div class="row"><span class="who grow">' + who.name + '</span><span class="small muted">' + (S.oi + 1) + ' из ' + S.orders.length + '</span></div>'
     + '<div class="q">«' + esc(o.txt) + '»</div>' + reqChips(o, v)
-    + '<div class="row" style="margin-top:10px"><span class="pay">Заплатит: ' + o.pay + ' золотых</span></div></div></div></div>'
+    + '<div class="row" style="margin-top:10px"><span class="pay">Заплатит ' + goldN(o.pay) + '</span></div></div></div></div>'
     + '<div class="card brew"><div class="cauld" id="sCauld">' + cauld + '</div>'
-    + '<div class="gauges">' + [0, 1, 2].map((a) => gaugeHtml(a, v ? v[a] : 0, o.req)).join('') + '</div>'
-    + '<div class="potion">' + (v ? potionName(v) + (S.up.still ? ' <span class="small muted">(с перегонкой)</span>' : '') : '<span class="small muted">Положите в котёл 2–' + slots + ' ингредиента</span>') + '</div>'
+    + '<div class="gauges">' + [0, 1, 2].map((a) => gaugeHtml(a, v ? v[a] : 0, o.req, !!v)).join('') + '</div>'
+    + '<div class="potion">' + (v ? potionName(v) + (S.up.still ? ' <span class="small muted">(с перегонкой)</span>' : '') : '<span class="small muted">' + (slots === 2 ? 'Положите в котёл 2 ингредиента' : 'Положите в котёл от 2 до ' + slots + ' ингредиентов') + '</span>') + '</div>'
     + '<div class="btns"><button type="button" class="btn pri big" data-a="shopBrewGo"' + (can ? '' : ' disabled') + '>Сварить и отдать</button></div>'
     + '<div class="btns">' + (S.up.book ? '<button type="button" class="btn sm" data-a="shopAuto">Подобрать</button>' : '') + '<button type="button" class="btn sm" data-a="shopMarket">Рынок</button><button type="button" class="btn sm ghost" data-a="shopSkipGo">Отказать</button></div></div></div>'
     + '<div class="h-sec">Запасы — коснитесь, чтобы положить в котёл</div>' + shopShelfHtml(S, true);
@@ -2047,13 +2099,13 @@ function shopEveningHtml(S) {
     + '<span>Аренда</span><span class="v">−' + t.rent + '</span>'
     + '<span class="tot">Итог дня</span><span class="v tot" style="color:' + (net >= 0 ? 'var(--ok)' : 'var(--bad)') + '">' + (net >= 0 ? '+' : '−') + Math.abs(net) + '</span>'
     + '<span>Репутация</span><span class="v">' + (dRep >= 0 ? '+' : '−') + Math.abs(dRep) + '</span></div>'
-    + (S.gold < 0 ? '<p style="color:var(--bad);font-weight:600">Вы в долгу: ' + (-S.gold) + ' золотых. Если долг станет больше ' + SHOP_DEBT + ', лавку закроют.</p>' : '')
+    + (S.gold < 0 ? '<p style="color:var(--bad);font-weight:600">Вы в долгу: ' + goldN(-S.gold) + '. Если долг станет больше ' + SHOP_DEBT + ', лавку закроют.</p>' : '')
     + '<button type="button" class="btn pri big wide" style="margin-top:14px" data-a="shopNext">Следующий день</button></div>';
 }
 function shopClosedHtml(S) {
   return '<div class="card" style="text-align:center"><h2 style="font-size:26px;color:var(--bad)">Лавку закрыли за долги</h2>'
-    + '<p class="muted">Гильдия алхимиков забрала ключи. Лавка проработала ' + S.day + ' ' + plural(S.day, 'день', 'дня', 'дней') + ' и заработала ' + fmt(S.earned) + ' золотых.</p>'
-    + '<p class="small muted">Лучший результат: ' + SHOP_BEST.days + ' ' + plural(SHOP_BEST.days, 'день', 'дня', 'дней') + ', ' + fmt(SHOP_BEST.earned) + ' золотых.</p>'
+    + '<p class="muted">Гильдия алхимиков забрала ключи. Лавка проработала ' + S.day + ' ' + plural(S.day, 'день', 'дня', 'дней') + ' и заработала ' + goldN(S.earned) + '.</p>'
+    + '<p class="small muted">Лучший результат: ' + SHOP_BEST.days + ' ' + plural(SHOP_BEST.days, 'день', 'дня', 'дней') + ', ' + goldN(SHOP_BEST.earned) + '.</p>'
     + '<button type="button" class="btn pri big wide" data-a="shopRestart">Открыть новую лавку</button></div>';
 }
 
@@ -2090,10 +2142,10 @@ ACT.shopBrewGo = () => {
   shopBest(); saveShop();
   if (r.royal && r.ok) {
     showOver('<div class="ov-kick">Королевский заказ выполнен</div><div class="ov-glow ov-pop" style="--c:#ffd78a">' + med('star', '#ffd78a', 'xl') + '</div><div class="ov-name">Придворный алхимик</div>'
-      + '<div class="ov-d">' + esc(r.name) + ' понравилось королю. Вам заплатили ' + r.pay + ' золотых и пожаловали звание. Лавка работает дальше — сколько захотите.</div><div class="ov-hint">Коснитесь, чтобы продолжить</div>', render, 'final');
+      + '<div class="ov-d">' + esc(r.name) + ' понравилось королю. Вам заплатили ' + goldN(r.pay) + ' и пожаловали звание. Лавка работает дальше — сколько захотите.</div><div class="ov-hint">Коснитесь, чтобы продолжить</div>', render, 'final');
     return;
   }
-  if (r.ok) { sfx('coin'); toast(r.name + ': +' + r.pay + ' золотых' + (r.tip ? ' (чаевые ' + r.tip + ')' : ''), 2600); }
+  if (r.ok) { sfx('coin'); toast(r.name + ': +' + goldN(r.pay) + (r.tip ? ' (чаевые ' + r.tip + ')' : ''), 2600); }
   else { sfx('fail'); toast((o.royal ? 'Гонец' : CUSTOMERS[o.who].name) + ': «Это не то, что я просил». Репутация ' + r.dRep, 2800); }
   window.scrollTo(0, 0);
   render();
@@ -2103,7 +2155,7 @@ ACT.shopNext = () => { shopNextDay(SHOP); shopBest(); saveShop(); sfx('clink'); 
 ACT.shopRestart = () => { SHOP_BEST.runs++; SHOP = shopNew(); shopMorning(SHOP); saveShop(); render(); };
 ACT.shopIngInfo = (el) => {
   const x = ING[el.dataset.id];
-  openSheet(x.name, '<div class="row">' + ingMed(x, 'lg') + '<div class="grow">' + aspHtml(x.v) + '<p class="small muted">Обычная цена — ' + x.price + ' золотых. В запасе: ' + (SHOP.inv[x.id] || 0) + '.</p></div></div>');
+  openSheet(x.name, '<div class="row">' + ingMed(x, 'lg') + '<div class="grow">' + aspHtml(x.v) + '<p class="small muted">Обычная цена — ' + goldN(x.price) + '. В запасе: ' + (SHOP.inv[x.id] || 0) + '.</p></div></div>');
 };
 function marketHtml() {
   const S = SHOP;
@@ -2180,7 +2232,7 @@ TABS.puz = {
     if (PUZ.view === 'level' && PUZ.cur) return puzLevelView();
     setTitle('Головоломки');
     const total = sum(Object.values(PUZ.stars));
-    let html = '<div class="card row"><div class="grow"><div class="small muted">Звёзд</div><div style="font-family:var(--f-title);font-size:26px;color:var(--gold2)">' + total + ' <span class="small muted">из ' + PUZ_FINAL * 3 + '</span></div></div>'
+    let html = tipHtml('p1', 'Уровни открываются по порядку. Чем короче решение, тем больше звёзд: три — за самый короткий путь без отмен.') + '<div class="card row"><div class="grow"><div class="small muted">Звёзд</div><div style="font-family:var(--f-title);font-size:26px;color:var(--gold2)">' + total + ' <span class="small muted">из ' + PUZ_FINAL * 3 + '</span></div></div>'
       + '<button type="button" class="btn pri" data-a="puzPlay" data-l="' + Math.min(PUZ.max, PUZ.max) + '">' + (PUZ.cur ? 'Продолжить ' + PUZ.cur.L : 'Уровень ' + PUZ.max) + '</button></div>';
     for (let c = 0; c < PUZ_CHAPTERS.length; c++) {
       const from = c * 10 + 1;
@@ -2218,15 +2270,16 @@ function puzLevelView() {
   const cellHtml = (id, n) => '<span class="cell">' + medSub(id, 'sm') + '<span class="nm">' + esc(SUB[id].name) + '</span></span>' + (n > 1 ? '<span class="x2">×' + n + '</span>' : '');
   const rules = lvl.rules.map((q, i) => '<button type="button" class="rule" data-a="puzRule" data-i="' + i + '"' + (puzCan(C.inv, q) && !won ? '' : ' disabled') + '>'
     + cellHtml(q.a, 1) + '<span class="p">+</span>' + cellHtml(q.b, 1) + '<span class="arr">→</span>' + cellHtml(q.out, q.n) + '</button>').join('');
-  $('#app').innerHTML = '<div class="puz2"><div>'
+  $('#app').innerHTML = tipHtml('p2', 'Цель — вверху. Правило тратит оба вещества слева и даёт то, что справа; бледное сейчас не сделать. Есть ловушки — они тратят нужное. Ошиблись — «Отменить».')
+    + '<div class="puz2"><div>'
     + '<div class="card"><div class="small muted">' + esc(puzChapter(C.L)) + (C.L === PUZ_FINAL ? ' · финал' : '') + '</div><div class="goal" style="margin-top:6px">' + medSub(lvl.target, 'lg') + '<div class="grow"><div class="small muted">Получите</div><div class="t">' + esc(SUB[lvl.target].name) + (lvl.goalN > 1 ? ' ×' + lvl.goalN : '') + '</div>'
-    + '<div class="small muted">Кратчайшее решение — ' + lvl.min + ' ' + plural(lvl.min, 'смешивание', 'смешивания', 'смешиваний') + '</div></div></div></div>'
+    + '<div class="small"><span style="color:var(--gold2)">★★★</span> <span class="muted">— за ' + lvl.min + ' ' + plural(lvl.min, 'смешивание', 'смешивания', 'смешиваний') + ' без отмен</span></div></div></div></div>'
     + '<div class="card"><div class="row" style="margin-bottom:12px"><div class="grow"><b>Смешиваний: ' + C.moves + '</b>' + (PUZ.stars[C.L] ? ' <span class="small" style="color:var(--gold2)">' + '★'.repeat(PUZ.stars[C.L]) + '</span>' : '') + '</div>'
     + '<button type="button" class="btn sm" data-a="puzUndo"' + (C.hist.length ? '' : ' disabled') + '>Отменить</button><button type="button" class="btn sm" data-a="puzRestart"' + (C.moves ? '' : ' disabled') + '>Заново</button></div>'
     + '<div class="small muted" style="margin-bottom:8px">Есть сейчас</div><div class="inv" id="pInv">' + (invIds.length ? invIds.map((id) => '<div class="iv" data-id="' + id + '">' + medSub(id, 'md') + '<span class="n">' + C.inv[id] + '</span><span class="nm">' + esc(SUB[id].name) + '</span></div>').join('') : '<span class="muted">Ничего не осталось</span>') + '</div>'
     + (!canAny && !won ? '<div class="card dead" style="margin-top:12px;box-shadow:none">Тупик: смешивать больше нечего. Отмените ход или начните заново.</div>' : '')
     + '</div></div>'
-    + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать</div><div class="rules">' + rules + '</div></div></div>';
+    + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать. Оба вещества слева тратятся</div><div class="rules">' + rules + '</div></div></div>';
 }
 ACT.puzRule = (el) => {
   const C = PUZ.cur, lvl = puzLevel(C.L);
@@ -2296,6 +2349,14 @@ function mgHints(G) {
   return out;
 }
 
+// одноразовые подсказки «Слияния»
+function mgTips(G, now) {
+  if (G.over) return '';
+  if (now.c === 'w') return tipHtml('m3', 'Ртуть — особый элемент: встаёт тем, с чем на этой клетке сразу сольётся.');
+  if (now.c === 'x') return tipHtml('m4', 'Тигель сжигает любой элемент на поле — коснитесь того, что мешает.');
+  return tipHtml('m1', 'Коснитесь клетки — туда встанет «Сейчас». Три одинаковых рядом (не наискосок) сливаются в элемент ступенью выше.')
+    || (G.n >= 3 ? tipHtml('m2', 'Поле заполнилось — партия окончена. Слитый элемент может слиться снова — стройте цепочки. Все ступени — в «Цепочках».') : '');
+}
 TABS.merge = {
   render() {
     setTitle('Слияние');
@@ -2312,12 +2373,12 @@ TABS.merge = {
     }
     const now = G.next[0], then = G.next[1];
     const nextIn = chN < 4 ? (chN === 2 ? MG_CH3 : MG_CH4) - G.n : 0;
-    $('#app').innerHTML = '<div class="mg2"><div class="mg-top"><div class="mg-score"><div class="small muted">Очки</div><b id="mgScore">' + fmt(G.score) + '</b><div class="small muted">Рекорд ' + fmt(Math.max(MG.best.score, G.score)) + '</div></div>'
+    $('#app').innerHTML = mgTips(G, now) + '<div class="mg2"><div class="mg-top"><div class="mg-score"><div class="small muted">Очки</div><b id="mgScore">' + fmt(G.score) + '</b><div class="small muted">Рекорд ' + fmt(Math.max(MG.best.score, G.score)) + '</div></div>'
       + '<div class="mg-next"><div class="now">' + mgItemMed(now, 'lg') + '<span>Сейчас</span></div><div class="now">' + mgItemMed(then, 'sm') + '<span>Потом</span></div></div></div>'
-      + '<div class="mg-name" id="mgName">' + esc(mgName(now)) + (now.c === 'w' ? ' — станет тем, что сольётся' : now.c === 'x' ? ' — коснитесь элемента, чтобы сжечь' : '') + '</div>'
+      + '<div class="mg-name" id="mgName">' + (now.c === 'x' ? 'Тигель: коснитесь элемента, чтобы сжечь его' : 'Ставите: <b>' + esc(mgName(now)) + '</b>' + (now.c === 'w' ? ' — станет тем, что сольётся' : '')) + '</div>'
       + '<div class="board" id="mgBoard">' + cells + '</div>'
       + '<div class="btns mg-btns"><button type="button" class="btn sm" data-a="mgChains">Цепочки</button><button type="button" class="btn sm" data-a="mgNewAsk">Новая партия</button></div>'
-      + '<p class="small muted mg-info">Ход ' + G.n + (nextIn > 0 ? ' · новая стихия через ' + nextIn + ' ' + plural(nextIn, 'ход', 'хода', 'ходов') : ' · все четыре стихии в игре') + (G.quint ? ' · Квинтэссенций: ' + G.quint : '') + '</p></div>';
+      + '<p class="small muted mg-info">Ход ' + G.n + (nextIn > 0 ? ' · новая стихия через ' + nextIn + ' ' + plural(nextIn, 'ход', 'хода', 'ходов') : ' · все четыре стихии в игре') + (G.quint ? ' · Квинтэссенций: ' + G.quint : '') + (hints.size && !burn ? '<br>Светится клетка — там сразу будет слияние' : '') + '</p></div>';
   },
 };
 ACT.mgTap = (el) => {
@@ -2586,6 +2647,8 @@ function loadAll() {
   MG.g = mgSanitize(store.get('merge', null));
   MG.best = Object.assign({ score: 0, top: 0, quint: 0, games: 0 }, store.get('mgBest', {}));
   Sound.on = store.get('sound', true) !== false;
+  const t = store.get('tips', {});
+  TIPS_SEEN = t && typeof t === 'object' ? t : {};
   UI.tab = TABS[store.get('tab', 'disc')] ? store.get('tab', 'disc') : 'disc';
 }
 

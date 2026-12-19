@@ -14,6 +14,9 @@ function render() {
   const t = TABS[UI.tab];
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
   t.render();
+  // место под подсказку внизу, чтобы она не закрывала конец страницы
+  const tp = $('#app .tip');
+  document.documentElement.style.setProperty('--tip-h', tp ? tp.offsetHeight + 12 + 'px' : '0px');
 }
 function go(tab) {
   if (!TABS[tab]) tab = 'disc';
@@ -32,6 +35,20 @@ function toast(msg, ms) {
   clearTimeout(toastT);
   toastT = setTimeout(() => { el.hidden = true; }, ms || 2200);
 }
+
+// ---------- одноразовые подсказки ----------
+// Показываются по одной, когда игрок впервые доходит до места; «Понятно» — больше не показывать (alc:tips).
+// В настройках — «Показать подсказки заново».
+let TIPS_SEEN = {};
+const TIP_ANIM = {};
+function tipHtml(id, text) {
+  if (TIPS_SEEN[id]) return '';
+  const fresh = !TIP_ANIM[id]; TIP_ANIM[id] = 1; // появляется плавно только в первый раз, при перерисовке экрана — без мигания
+  return '<div class="tip' + (fresh ? ' in' : '') + '" data-tip="' + id + '"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>'
+    + '<div class="tip-t">' + text + '</div><button type="button" class="btn sm tip-ok" data-a="tipOk" data-t="' + id + '">Понятно</button></div>';
+}
+ACT.tipOk = (el) => { TIPS_SEEN[el.dataset.t] = 1; store.set('tips', TIPS_SEEN); sfx('tap'); render(); };
+ACT.tipsAgain = () => { TIPS_SEEN = {}; store.set('tips', TIPS_SEEN); closeSheet(); window.scrollTo(0, 0); render(); toast('Подсказки покажутся снова'); };
 
 // ---------- окно снизу ----------
 function openSheet(title, html, cls) {
@@ -103,6 +120,7 @@ function openSettings() {
   const reset = (id, label) => '<div class="set-row"><div class="grow">' + label + '</div><button type="button" class="btn sm danger" data-a="askReset" data-m="' + id + '">Сбросить</button></div>';
   openSheet('Настройки',
     sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
+    + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
     + '<div class="h-sec">Начать заново</div>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)')
     + '<p class="small muted" style="margin-top:16px">Всё хранится только на этом устройстве. Версия ' + esc(BUILD_LABEL()) + '.</p>');

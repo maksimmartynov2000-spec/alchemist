@@ -24,11 +24,12 @@ TABS.disc = {
     $('#app').innerHTML = '<div class="disc">'
       + '<section class="lab" id="dLab">'
       + '<div class="mix" id="dMix">' + slot(0) + '<span class="op">+</span>' + slot(1) + '<span class="op">=</span>' + resHtml + '</div>'
-      + '<div class="lab-bar"><div class="prog"><b>' + n + '</b> <span class="muted small">из ' + total + ' открыто</span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div>'
+      + (!DUI.sel.length && !r ? '<div class="lab-hint">Коснитесь двух веществ ниже</div>' : '')
+      + '<div class="lab-bar"><div class="prog"><div class="muted small">Открыто</div><div class="nowrap"><b>' + n + '</b> <span class="muted small">из ' + total + '</span></div><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div>'
       + '<button type="button" class="btn sm" data-a="discHint"' + (D.hints || D.hint ? '' : ' disabled') + '>Подсказка' + (D.hints ? ' · ' + D.hints : '') + '</button>'
       + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div>'
       + '</section>'
-      + '<section><div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
+      + '<section>' + discTips(D) + '<div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
       + cats.map((c) => '<button type="button" class="chip' + (DUI.cat === c.id ? ' on' : '') + '" data-a="discCat" data-c="' + c.id + '">' + c.name + '<small>' + D.found.filter((id) => SUB[id].cat === c.id).length + '</small></button>').join('') + '</div>'
       + '<div class="grid" id="dGrid">' + items.map((id) => {
         const cls = ['it'];
@@ -40,6 +41,12 @@ TABS.disc = {
   },
 };
 
+// одноразовые подсказки «Открытий»
+function discTips(D) {
+  return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
+    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Долгое касание вещества — описание и рецепты.') : '')
+    || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены, его можно не пробовать.') : '');
+}
 ACT.discCat = (el) => { DUI.cat = el.dataset.c; render(); };
 ACT.discUnsel = (el) => {
   const i = +el.dataset.i;
