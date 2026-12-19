@@ -4,10 +4,17 @@ function saveShop() { store.set('shop', SHOP); store.set('shopBest', SHOP_BEST);
 let SHOP_BEST = { days: 0, earned: 0, runs: 0, fin: 0 };
 
 const ingMed = (x, cls) => med(x.g, x.c, cls);
-function aspHtml(v) {
-  return '<span class="asp">' + [0, 1, 2].filter((a) => v[a]).map((a) => {
-    const d = Math.sign(v[a]);
-    return '<span style="color:' + axColor(a, d) + '">' + axName(a, d) + ' ' + Math.abs(v[a]) + '</span>';
+// свойства ингредиента — три маленькие полоски, как у котла: по 4 деления в каждую сторону, одно деление — 1
+function ingBars(v) {
+  return '<span class="ib">' + [0, 1, 2].map((a) => {
+    const x = v[a], n = Math.abs(x);
+    let cells = '';
+    for (let i = -4; i < 4; i++) {
+      const on = x < 0 ? i >= -n : x > 0 && i < n;
+      cells += '<i' + (on && (x < 0 ? i < 0 : i >= 0) ? ' style="background:' + axColor(a, Math.sign(x)) + '"' : '') + '></i>';
+    }
+    return '<span class="ibl' + (x < 0 ? ' on' : '') + '" style="color:' + AXES[a].nc + '">' + AXES[a].n + '</span><span class="ibt">' + cells + '</span>'
+      + '<span class="ibr' + (x > 0 ? ' on' : '') + '" style="color:' + AXES[a].pc + '">' + AXES[a].p + '</span>';
   }).join('') + '</span>';
 }
 function reqChips(o, v) {
@@ -74,7 +81,7 @@ function shopShelfHtml(S, active) {
     const x = ING[id];
     const left = S.inv[id] - S.slots.filter((s) => s === id).length;
     return '<button type="button" class="ing" ' + (active ? 'data-a="shopPut" data-id="' + id + '"' + (left <= 0 || S.slots.length >= shopSlots(S) ? ' disabled' : '') : 'data-a="shopIngInfo" data-id="' + id + '"') + '>'
-      + ingMed(x, 'sm') + '<span class="grow"><span class="nm">' + esc(x.name) + '</span>' + aspHtml(x.v) + '</span><span class="cnt">' + left + ' шт.</span></button>';
+      + ingMed(x, 'sm') + '<span class="ingn"><span class="nm">' + esc(x.name) + '</span><span class="cnt">запас: ' + left + '</span></span>' + ingBars(x.v) + '</button>';
   }).join('') + '</div>';
 }
 function shopDayHtml(S) {
@@ -167,7 +174,8 @@ ACT.shopNext = () => { shopNextDay(SHOP); shopBest(); saveShop(); sfx('clink'); 
 ACT.shopRestart = () => { SHOP_BEST.runs++; SHOP = shopNew(); shopMorning(SHOP); saveShop(); render(); };
 ACT.shopIngInfo = (el) => {
   const x = ING[el.dataset.id];
-  openSheet(x.name, '<div class="row">' + ingMed(x, 'lg') + '<div class="grow">' + aspHtml(x.v) + '<p class="small muted">Обычная цена — ' + goldN(x.price) + '. В запасе: ' + (SHOP.inv[x.id] || 0) + '.</p></div></div>');
+  openSheet(x.name, '<div class="row" style="margin-bottom:14px">' + ingMed(x, 'lg') + '<div class="grow"><p class="muted" style="margin:0">Запас: ' + (SHOP.inv[x.id] || 0) + '<br>Обычная цена — ' + goldN(x.price) + '</p></div></div>'
+    + '<p class="small muted">Положите в котёл — зелье сдвинется так:</p><div class="gauges">' + [0, 1, 2].map((a) => gaugeHtml(a, x.v[a], [], false)).join('') + '</div>');
 };
 function marketHtml() {
   const S = SHOP;
@@ -175,17 +183,18 @@ function marketHtml() {
     const open = ingOpen(S, x);
     if (!open) {
       if (x.kind === 'r') return '';
-      return '<div class="mk lock">' + ingMed(x, 'sm') + '<div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="small muted">Откроется с репутацией ' + x.rep + '</div></div></div>';
+      return '<div class="mk2 lock">' + ingMed(x, 'sm') + '<span class="ingn"><span class="nm">' + esc(x.name) + '</span><span class="small muted">с репутацией ' + x.rep + '</span></span>' + ingBars(x.v) + '</div>';
     }
     const p = ingPrice(S, x);
     const d = Math.round(100 * (p / x.price - 1));
-    return '<div class="mk">' + ingMed(x, 'sm') + '<div class="grow"><div class="nm">' + esc(x.name) + (S.inv[x.id] ? ' <span class="small" style="color:var(--gold2)">×' + S.inv[x.id] + '</span>' : '') + '</div>' + aspHtml(x.v) + '</div>'
-      + '<div class="pr">' + p + (d ? '<div class="small" style="color:' + (d < 0 ? 'var(--ok)' : 'var(--bad)') + '">' + (d > 0 ? '+' : '') + d + '%</div>' : '') + '</div>'
-      + '<button type="button" class="btn sm" data-a="shopBuyGo" data-id="' + x.id + '"' + (S.gold < p ? ' disabled' : '') + '>+1</button>'
-      + '<button type="button" class="btn sm" data-a="shopBuyGo" data-id="' + x.id + '" data-n="3"' + (S.gold < 3 * p ? ' disabled' : '') + '>+3</button></div>';
+    return '<div class="mk2">' + ingMed(x, 'sm') + '<span class="ingn"><span class="nm">' + esc(x.name) + '</span><span class="cnt' + (S.inv[x.id] ? '' : ' no') + '">запас: ' + (S.inv[x.id] || 0) + '</span></span>' + ingBars(x.v)
+      + '<div class="mkb"><span class="pr">' + med('coin', '#ffcc33', 'xs') + '<b>' + p + '</b>' + (d ? '<span class="small" style="color:' + (d < 0 ? 'var(--ok)' : 'var(--bad)') + '">' + (d > 0 ? 'дороже' : 'дешевле') + ' на ' + Math.abs(d) + '%</span>' : '') + '</span>'
+      + '<button type="button" class="btn sm" data-a="shopBuyGo" data-id="' + x.id + '"' + (S.gold < p ? ' disabled' : '') + '>Купить</button>'
+      + '<button type="button" class="btn sm" data-a="shopBuyGo" data-id="' + x.id + '" data-n="3"' + (S.gold < 3 * p ? ' disabled' : '') + '>3 шт. · ' + 3 * p + '</button></div></div>';
   }).join('');
   const rare = !S.up.smug ? '<p class="small muted">Редкие ингредиенты продаёт знакомый контрабандист (улучшение).</p>' : '';
-  return '<div class="stat">' + '<span class="pill">' + med('coin', '#ffcc33', 'xs') + '<b>' + fmt(S.gold) + '</b></span><span class="small muted">Цены сегодняшние; % — отличие от обычной цены</span></div>' + rows + rare;
+  return tipHtml('k1', 'Полоски — как у котла: куда ингредиент сдвинет зелье, одно деление — 1. Цены меняются каждый день: «дороже на 20%» — чем обычно.', true)
+    + '<div class="stat"><span class="pill">' + med('coin', '#ffcc33', 'xs') + '<b>' + fmt(S.gold) + '</b></span></div>' + rows + rare;
 }
 ACT.shopMarket = () => { openSheet('Рынок', marketHtml()); };
 ACT.shopBuyGo = (el) => {
