@@ -41,13 +41,17 @@ function toast(msg, ms) {
 // В настройках — «Показать подсказки заново».
 let TIPS_SEEN = {};
 const TIP_ANIM = {};
-function tipHtml(id, text) {
+function tipHtml(id, text, inl) {
   if (TIPS_SEEN[id]) return '';
   const fresh = !TIP_ANIM[id]; TIP_ANIM[id] = 1; // появляется плавно только в первый раз, при перерисовке экрана — без мигания
-  return '<div class="tip' + (fresh ? ' in' : '') + '" data-tip="' + id + '"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>'
+  return '<div class="tip' + (inl ? ' inl' : '') + (fresh ? ' in' : '') + '" data-tip="' + id + '"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>'
     + '<div class="tip-t">' + text + '</div><button type="button" class="btn sm tip-ok" data-a="tipOk" data-t="' + id + '">Понятно</button></div>';
 }
-ACT.tipOk = (el) => { TIPS_SEEN[el.dataset.t] = 1; store.set('tips', TIPS_SEEN); sfx('tap'); render(); };
+ACT.tipOk = (el) => {
+  TIPS_SEEN[el.dataset.t] = 1; store.set('tips', TIPS_SEEN); sfx('tap');
+  // подсказка внутри окна снизу — просто убрать её, окно не перерисовывать
+  if (el.closest('#sheet')) el.closest('.tip').remove(); else render();
+};
 ACT.tipsAgain = () => { TIPS_SEEN = {}; store.set('tips', TIPS_SEEN); closeSheet(); window.scrollTo(0, 0); render(); toast('Подсказки покажутся снова'); };
 
 // ---------- окно снизу ----------
