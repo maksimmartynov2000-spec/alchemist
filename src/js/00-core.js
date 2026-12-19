@@ -29,6 +29,8 @@ const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sum = (arr) => arr.reduce((a, b) => a + b, 0);
 // склонение: plural(5, 'ход', 'хода', 'ходов')
+// «21 золотой», «5 золотых»
+const goldN = (n) => fmt(n) + ' ' + plural(n, 'золотой', 'золотых', 'золотых');
 function plural(n, one, few, many) {
   const a = Math.abs(n) % 100, b = a % 10;
   if (a > 10 && a < 20) return many;

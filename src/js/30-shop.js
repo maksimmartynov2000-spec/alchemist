@@ -170,7 +170,7 @@ function potionName(v) {
 // Одно требование: {ax, dir, min} — «Свойство ≥ min»; {ax, dir, no: 1} — «без свойства» (в его сторону 0 или меньше)
 const reqOk = (q, v) => (q.no ? v[q.ax] * q.dir <= 0 : v[q.ax] * q.dir >= q.min);
 const orderOk = (o, v) => o.req.every((q) => reqOk(q, v));
-const reqText = (q) => (q.no ? 'без ' + AX_GEN[q.ax][q.dir > 0 ? 0 : 1] : axName(q.ax, q.dir) + ' ≥ ' + q.min);
+const reqText = (q) => (q.no ? 'без ' + AX_GEN[q.ax][q.dir > 0 ? 0 : 1] : axName(q.ax, q.dir) + ' от ' + q.min);
 
 // ---------- заказы ----------
 function eventBias(S) { return S.ev === 'plague' ? '1+' : S.ev === 'frost' ? '0+' : S.ev === 'moon' ? (seedRnd(S.seed * 3 + S.day * 37)() < 0.5 ? '2+' : '2-') : null; }

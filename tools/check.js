@@ -71,6 +71,7 @@ const puzNext = () => { const C = PUZ.cur, lvl = puzLevel(C.L); if (puzWon(lvl, 
   for (const [name, w, h] of QUICK ? DEVICES.slice(0, 3) : DEVICES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     await ctx.addInitScript(noSplash);
+    await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries(['d1', 'd2', 'd3', 's1', 's2', 's3', 's4', 'p1', 'p2', 'm1', 'm2', 'm3', 'm4'].map((k) => [k, 1])))); });
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
     const shot = (s) => page.screenshot({ path: path.join(WORK, `${name}-${s}.png`) });
@@ -201,6 +202,51 @@ const puzNext = () => { const C = PUZ.cur, lvl = puzLevel(C.L); if (puzWon(lvl, 
     if (can) { await can.click(); await page.waitForTimeout(200); }
     ok(await page.evaluate(() => DISC.found.length) === 4 && await page.evaluate(() => SHOP.day) === 3, 'сброс «Открытий» не трогает лавку');
     ok(errs.length === 0, 'игра без ошибок JS ' + errs.join('; '));
+    await ctx.close();
+  }
+
+  // ---------- одноразовые подсказки ----------
+  part('Подсказки');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
+    await ctx.addInitScript(noSplash);
+    const page = await ctx.newPage();
+    const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+    await page.goto(url); await page.waitForTimeout(300);
+    const tip = () => page.evaluate(() => [...document.querySelectorAll('.tip')].map((t) => t.dataset.tip).join(','));
+    ok(await tip() === 'd1', 'открытия: при первом заходе — подсказка «как смешивать»');
+    await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-disc.png') });
+    await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150);
+    ok(await tip() === '', '«Понятно» убирает подсказку');
+    await page.click('[data-id="fire"]'); await page.click('[data-id="earth"]'); await page.waitForTimeout(700);
+    if (await page.isVisible('#over')) await page.click('#over');
+    ok(await tip() === 'd2', 'после первого смешивания — следующая подсказка');
+    await page.reload(); await page.waitForTimeout(300);
+    ok(await tip() === 'd2', 'после перезагрузки: прочитанная не возвращается, непрочитанная на месте');
+    await page.click('[data-a="tipOk"]');
+    await page.click('[data-tab="shop"]'); await page.waitForTimeout(150);
+    ok(await tip() === 's1', 'лавка утром — подсказка про закупки');
+    await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
+    ok(await tip() === 's2', 'лавка днём — подсказка про заказ');
+    await page.click('[data-a="tipOk"]');
+    const id = await page.evaluate(() => Object.keys(SHOP.inv)[0]);
+    await page.click(`[data-a="shopPut"][data-id="${id}"]`); await page.waitForTimeout(400);
+    ok(await tip() === 's3', 'в котле что-то есть — подсказка про полоски');
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-shop.png') });
+    await page.click('[data-tab="puz"]'); await page.waitForTimeout(150);
+    ok(await tip() === 'p1', 'головоломки — подсказка про звёзды');
+    await page.click('.lv[data-l="1"]'); await page.waitForTimeout(150);
+    ok(await tip().then((t) => t.includes('p2')), 'уровень — подсказка про правила');
+    await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-puz.png') });
+    await page.click('[data-tab="merge"]'); await page.waitForTimeout(150);
+    ok(['m1', 'm3', 'm4'].includes(await tip()), 'слияние — подсказка как ставить');
+    await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-merge.png') });
+    await layoutOk(page, 'подсказка в слиянии', 393, 852);
+    await page.click('#abSet'); await page.waitForTimeout(300);
+    await page.click('[data-a="tipsAgain"]'); await page.waitForTimeout(300);
+    await page.click('[data-tab="disc"]'); await page.waitForTimeout(150);
+    ok(await tip() === 'd1', '«Показать заново» в настройках возвращает подсказки');
+    ok(errs.length === 0, 'подсказки без ошибок JS ' + errs.join('; '));
     await ctx.close();
   }
 
