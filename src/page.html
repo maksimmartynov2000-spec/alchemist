@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="app-build" content="dev">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120e0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Алхимик">
+<meta name="application-name" content="Алхимик">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Алхимик</title>
+<!--
+  Алхимик — игра про смешивание и превращения: «Открытия», «Лавка», «Головоломки», «Слияние».
+  Этот файл собран из исходников в src/ командой python3 tools/build.py — руками его не править.
+  Метка сборки (app-build) должна оставаться в самом начале файла: её ставит tools/stamp.py,
+  а приложение сравнивает её со свежим index.html на сайте и обновляется само.
+-->
+<style>
+/*@CSS@*/
+</style>
+</head>
+<body>
+<!-- Заставка: видна сразу, ещё до скрипта. Сцену рисует и анимирует splashRun() (90-splash.js), скрывает splashHide(). -->
+<div id="splash" role="img" aria-label="Алхимик — загрузка">
+  <div class="sp-in">
+    <div class="sp-scene" id="spScene"></div>
+    <div class="sp-title">Алхимик</div>
+    <div class="sp-sub" id="spSub">Открытия · Лавка · Головоломки · Слияние</div>
+    <div class="sp-bar" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="sp-tap" aria-hidden="true">Коснитесь, чтобы начать</div>
+</div>
+<header class="appbar" id="appbar">
+  <button type="button" class="ab-btn" id="abBack" aria-label="Назад" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="ab-title" id="abTitle">Алхимик</div>
+  <button type="button" class="ab-btn" id="abHelp" aria-label="Как играть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></svg></button>
+  <button type="button" class="ab-btn" id="abSet" aria-label="Настройки"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg></button>
+</header>
+<div class="page"><main id="app"></main></div>
+<nav class="tabbar" id="tabbar" aria-label="Режимы">
+  <button type="button" class="tab" data-tab="disc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/><path d="M7 15h10"/></svg><span>Открытия</span></button>
+  <button type="button" class="tab" data-tab="shop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 6l2-3h14l2 3v2a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 8z"/><path d="M10 20v-5h4v5"/></svg><span>Лавка</span></button>
+  <button type="button" class="tab" data-tab="puz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8.5 15H3.5z"/><path d="M8 18l4-7 4 7"/></svg><span>Головоломки</span></button>
+  <button type="button" class="tab" data-tab="merge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><circle cx="17" cy="17" r="3.6"/></svg><span>Слияние</span></button>
+</nav>
+<div class="veil" id="veil" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
+<div class="over" id="over" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div id="fx" aria-hidden="true"></div>
+<script>
+/*@JS@*/
+</script>
+</body>
+</html>

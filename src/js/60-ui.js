@@ -1,0 +1,165 @@
+// ===================== Оболочка: вкладки, окна, всплывашки, настройки =====================
+const UI = { tab: 'disc', sheet: null, over: null, touchedAt: 0, back: null };
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const ACT = {}; // действия по data-a: ACT[имя](элемент, событие)
+const TABS = {}; // вкладки: {title, render(), help}
+
+function setTitle(t, back) {
+  $('#abTitle').textContent = t;
+  UI.back = back || null;
+  $('#abBack').hidden = !back;
+}
+function render() {
+  const t = TABS[UI.tab];
+  $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
+  t.render();
+}
+function go(tab) {
+  if (!TABS[tab]) tab = 'disc';
+  if (UI.tab !== tab) { window.scrollTo(0, 0); $('#toast').hidden = true; }
+  UI.tab = tab;
+  store.set('tab', tab);
+  render();
+}
+
+// ---------- всплывашка ----------
+let toastT = 0;
+function toast(msg, ms) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.hidden = true; }, ms || 2200);
+}
+
+// ---------- окно снизу ----------
+function openSheet(title, html, cls) {
+  const sh = $('#sheet');
+  sh.className = 'sheet' + (cls ? ' ' + cls : '');
+  sh.innerHTML = '<div class="sh-grip"></div><div class="sh-head"><h2>' + esc(title) + '</h2><button type="button" class="sh-x" data-a="closeSheet" aria-label="Закрыть">✕</button></div>' + html;
+  sh.hidden = false;
+  $('#veil').hidden = false;
+  sh.scrollTop = 0;
+  UI.sheet = title;
+}
+function closeSheet() {
+  $('#sheet').hidden = true;
+  $('#veil').hidden = true;
+  UI.sheet = null;
+}
+ACT.closeSheet = closeSheet;
+
+// ---------- большое окно поверх (открытие, победа, финал) ----------
+let overCb = null;
+function showOver(html, onClose, sound) {
+  const el = $('#over');
+  el.innerHTML = '<div class="ov-in">' + html + '</div>';
+  el.hidden = false;
+  UI.over = true;
+  overCb = onClose || null;
+  if (sound) sfx(sound);
+}
+function closeOver() {
+  const el = $('#over');
+  if (el.hidden) return;
+  el.hidden = true;
+  el.innerHTML = '';
+  UI.over = false;
+  const cb = overCb; overCb = null;
+  if (cb) cb();
+}
+
+// ---------- полёт значка (с места на место) ----------
+function flyMed(fromEl, toEl, html, ms) {
+  if (!fromEl || !toEl || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  const a = fromEl.getBoundingClientRect ? fromEl.getBoundingClientRect() : fromEl, b = toEl.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:' + (a.left + a.width / 2) + 'px;top:' + (a.top + a.height / 2) + 'px;transform:translate(-50%,-50%)';
+  d.innerHTML = html;
+  $('#fx').appendChild(d);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const an = d.animate([
+    { transform: 'translate(-50%,-50%) scale(1)' },
+    { transform: 'translate(calc(-50% + ' + dx / 2 + 'px), calc(-50% + ' + (dy / 2 - 40) + 'px)) scale(1.1)', offset: 0.5 },
+    { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.8)' },
+  ], { duration: ms || 380, easing: 'cubic-bezier(.4,0,.3,1)' });
+  return an.finished.then(() => d.remove(), () => d.remove());
+}
+
+// ---------- правила режимов и настройки ----------
+const HELP = {
+  disc: ['Открытия', '<p>Смешивайте два вещества — если такой рецепт есть, откроется новое. Начало — четыре стихии: Огонь, Вода, Земля, Воздух.</p><p>Коснитесь вещества — оно ляжет в котёл. Второе касание — смешать. Можно смешать вещество с самим собой: коснитесь его дважды.</p><p>Потускневшие вещества уже ничего нового не дадут — все рецепты с ними найдены.</p><p>Долгое касание — что это за вещество и как вы его получили.</p><h3>Подсказки</h3><p>Подсказка подсвечивает одно вещество рецепта; вторая по тому же рецепту — оба. Новая подсказка — за каждые 4 открытия.</p><h3>Цель</h3><p>Великое делание: получить Философский камень. После этого можно открывать всё остальное.</p>'],
+  shop: ['Лавка', '<p>У каждого ингредиента три свойства: <b>Жар / Холод</b>, <b>Жизнь / Смерть</b>, <b>Свет / Тьма</b>. В котле они складываются, а противоположные гасят друг друга: Жар 3 и Холод 2 дают Жар 1.</p><p>Посетитель просит зелье с нужными свойствами: «Жизнь ≥ 3» — не меньше трёх, «без Тьмы» — Тьмы быть не должно (Свет или ноль подходят).</p><p>Положите в котёл 2–4 ингредиента из запасов и смотрите на шкалы: метка — сколько нужно. «Сварить и отдать» — и посетитель платит. Не то зелье — ингредиенты пропали, репутация падает. Можно отказать: репутация чуть падает.</p><h3>День</h3><p>Утром — рынок (цены каждый день свои) и улучшения. Вечером — аренда. Если долг больше ' + SHOP_DEBT + ' золотых, лавку закроют — придётся начать заново.</p><p>Репутация открывает новые ингредиенты и улучшения и приводит больше посетителей.</p><h3>Цель</h3><p>С большим котлом и репутацией 60 придёт королевский заказ. Выполните его — станете придворным алхимиком. Дальше лавка работает сколько хотите.</p>'],
+  puz: ['Головоломки', '<p>Нужно получить вещество из цели. Есть стартовые вещества и правила: «А + Б → В». Смешивание тратит по одному А и Б. Правило «→ 2 В» даёт сразу два.</p><p>Коснитесь правила — оно сработает, если хватает веществ. Часть правил — ловушки: они тратят то, что нужно для цели. Попали в тупик — отмените ход или начните заново.</p><h3>Звёзды</h3><p>★★★ — кратчайшим путём и без отмен. ★★ — кратчайшим путём, отмен не больше трёх. ★ — решено.</p><p>60 уровней в шести главах, последний — Философский камень. Дальше — свободная игра без конца.</p>'],
+  merge: ['Слияние', '<p>Из котла выходит элемент — коснитесь свободной клетки, чтобы поставить его. Три одинаковых элемента, которые касаются сторонами, сливаются в элемент ступенью выше — на той клетке, куда вы поставили последний. Новый элемент может слиться дальше.</p><p>Четыре стихии — четыре цепочки по семь ступеней. Сначала в игре две стихии, потом три и четыре. Три высших элемента одной стихии сливаются в Квинтэссенцию: клетки освобождаются, очков много.</p><h3>Особые</h3><p><b>Ртуть</b> становится тем, что даст слияние повыше. <b>Тигель</b> сжигает любой элемент на поле.</p><p>Поле заполнилось — партия окончена. Подсвеченные клетки — там слияние будет сразу.</p>'],
+};
+function openHelp() {
+  const h = HELP[UI.tab];
+  openSheet(h[0] + ': как играть', '<div class="rulestxt">' + h[1] + '</div>');
+}
+function openSettings() {
+  const sw = (id, on, label, sub) => '<div class="set-row"><div class="grow"><div>' + label + '</div>' + (sub ? '<div class="small muted">' + sub + '</div>' : '') + '</div><button type="button" class="sw' + (on ? ' on' : '') + '" data-a="' + id + '" aria-pressed="' + on + '" aria-label="' + label + '"></button></div>';
+  const reset = (id, label) => '<div class="set-row"><div class="grow">' + label + '</div><button type="button" class="btn sm danger" data-a="askReset" data-m="' + id + '">Сбросить</button></div>';
+  openSheet('Настройки',
+    sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
+    + '<div class="h-sec">Начать заново</div>'
+    + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)')
+    + '<p class="small muted" style="margin-top:16px">Всё хранится только на этом устройстве. Версия ' + esc(BUILD_LABEL()) + '.</p>');
+}
+const BUILD_LABEL = () => ((document.querySelector('meta[name="app-build"]') || {}).content || 'dev');
+ACT.toggleSound = (el) => {
+  Sound.on = !Sound.on;
+  store.set('sound', Sound.on);
+  el.classList.toggle('on', Sound.on);
+  el.setAttribute('aria-pressed', Sound.on);
+  if (Sound.on) sfx('clink');
+};
+const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние' };
+ACT.askReset = (el) => {
+  const m = el.dataset.m;
+  openSheet('Сбросить ' + RESET_NAME[m] + '?', '<p>Прогресс этого режима пропадёт, остальные режимы не изменятся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="doReset" data-m="' + m + '">Да, сбросить</button></div>');
+};
+ACT.doReset = (el) => {
+  const m = el.dataset.m;
+  if (m === 'disc') { DISC = discNew(); saveDisc(); }
+  if (m === 'shop') { SHOP = shopNew(); shopMorning(SHOP); saveShop(); }
+  if (m === 'puz') { PUZ = puzNewState(); savePuz(); }
+  if (m === 'merge') { MG.g = null; saveMerge(); }
+  closeSheet();
+  toast('Готово: ' + RESET_NAME[m] + ' — заново');
+  go(m);
+};
+
+// ---------- события ----------
+function bindUI() {
+  document.addEventListener('pointerdown', () => { UI.touchedAt = Date.now(); Sound.unlock(); }, { capture: true, passive: true });
+  $('#tabbar').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { sfx('tap'); go(b.dataset.tab); } });
+  $('#veil').addEventListener('click', closeSheet);
+  $('#over').addEventListener('click', (e) => { if (!e.target.closest('[data-a]')) closeOver(); });
+  $('#abHelp').addEventListener('click', openHelp);
+  $('#abSet').addEventListener('click', openSettings);
+  $('#abBack').addEventListener('click', () => { if (UI.back) UI.back(); });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-a]');
+    if (!el || el.disabled) return;
+    if (LP.fired && Date.now() - LP.fired < 600) { LP.fired = 0; return; } // после долгого касания обычное не срабатывает
+    const f = ACT[el.dataset.a];
+    if (f) f(el, e);
+  });
+  // долгое касание (data-lp): описание вещества и т. п.
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('[data-lp]');
+    if (!el) return;
+    clearTimeout(LP.t);
+    LP.x = e.clientX; LP.y = e.clientY;
+    LP.t = setTimeout(() => { LP.fired = Date.now(); const f = ACT[el.dataset.lp]; if (f) f(el); }, 520);
+  });
+  const cancel = (e) => { if (e.type !== 'pointermove' || Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) clearTimeout(LP.t); };
+  ['pointerup', 'pointercancel', 'pointermove'].forEach((t) => document.addEventListener(t, cancel, { passive: true }));
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-lp]')) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (UI.over) closeOver(); else if (UI.sheet) closeSheet(); }
+  });
+}
+const LP = { t: 0, fired: 0, x: 0, y: 0 };
