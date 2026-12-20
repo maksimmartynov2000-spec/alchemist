@@ -86,6 +86,10 @@ const puzNext = () => { const C = PUZ.cur, lvl = puzLevel(C.L); if (puzWon(lvl, 
     await page.click('[data-a="discBook"]'); await page.waitForTimeout(350);
     await layoutOk(page, `${name} книга`, w, h); await shot('3-book');
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    // открыто всё: все разделы на экране, страница не шире экрана (разделы переносятся на новые строки)
+    const disc0 = await page.evaluate(() => { const k = JSON.stringify(DISC); DISC.found = SUBS.map((x) => x.id); render(); return k; });
+    await layoutOk(page, `${name} открыто всё`, w, h); await shot('3b-all');
+    await page.evaluate((k) => { DISC = JSON.parse(k); render(); window.scrollTo(0, 0); }, disc0);
     // Лавка: утро, посетитель, рынок, улучшения
     await page.click('[data-tab="shop"]'); await page.waitForTimeout(200);
     await layoutOk(page, `${name} лавка утро`, w, h); await shot('4-shop');

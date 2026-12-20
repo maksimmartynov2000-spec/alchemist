@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-19·6192c9c1">
+<meta name="app-build" content="2026-12-20·d39de68b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -150,9 +150,9 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .prog b{font-size:16px}
 .prog-line{height:6px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:5px}
 .prog-line i{display:block;height:100%;background:linear-gradient(90deg,#c98d34,#ffd78a);border-radius:9px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:15px;font-weight:600;cursor:pointer}
+/* разделы переносятся на новые строки: страница никогда не шире экрана */
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px;min-width:0}
+.chip{flex:none;min-height:42px;padding:5px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:15px;font-weight:600;cursor:pointer}
 .chip.on{background:var(--card3);color:var(--gold2);border-color:var(--line2)}
 .chip small{font-weight:500;opacity:.7;margin-left:4px;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px 6px}
