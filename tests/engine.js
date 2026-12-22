@@ -137,13 +137,27 @@ part('Лавка: правила котла, посетителей и вече�
   ok(!W.shopPut(S, 'myata') && !W.shopBrew(S), 'пока зелье не убрано, варить нельзя');
   W.shopShelve(S); ok(S.shelf.length === 1, 'на полку');
   // посетитель ждёт столько варок, сколько у него терпения, потом уходит
-  W.shopOpen(S); const o = W.shopCur(S); o.req = W.reqP('S9'); o.pat = 2; o.folk = null; const rep = S.rep, oi = S.oi;
+  W.shopOpen(S); while (S.orders.length < 5) S.orders.push(JSON.parse(JSON.stringify(S.orders[0])));
+  const o = W.shopCur(S); o.req = W.reqP('S9'); o.pat = 2; o.folk = null; const rep = S.rep, oi = S.oi;
   S.inv = { sol: 9 };
-  for (let k = 0; k < 2; k++) { W.shopPut(S, 'sol'); W.shopPut(S, 'sol'); const x = W.shopBrew(S); ok(!x.fit, 'не подошло'); ok(!W.shopGive(S).ok, 'неподходящее не отдать'); W.shopPour(S); }
+  W.shopPut(S, 'sol'); W.shopPut(S, 'sol'); W.shopBrew(S);
+  ok(o.pat === 2, 'пока зелье не предложили и не убрали, терпение на месте — иначе видно, подошло ли');
+  ok(!W.shopGive(S).ok, 'неподходящее не отдать');
+  const no = W.shopOffer(S);
+  ok(!no.ok && no.hint && o.hint === no.hint && o.pat === 1 && S.brew.shown && !W.shopOffer(S), 'предложили не то — ответ словами, терпения меньше, второй раз то же не предложить');
+  W.shopPour(S); ok(o.pat === 1 && S.oi === oi, 'предложенное вылили — терпение второй раз не тратится');
+  W.shopPut(S, 'sol'); W.shopPut(S, 'sol'); W.shopBrew(S); W.shopPour(S);
   ok(S.oi === oi + 1 && S.rep === rep - 3 && S.today.bad === 1, 'терпение кончилось — посетитель ушёл, репутация −3');
+  // почти подошло — возьмёт дешевле; расспросить можно один раз
+  const on = W.shopCur(S); on.req = W.reqP('S4'); on.pat = 3; on.folk = null; on.who = 0; on.pay = 20; on.mood = null; on.give = null;
+  ok(W.shopAskMore(S).ok && on.pat === 2 && !W.shopAskMore(S).ok, 'расспросить: один раз, стоит терпения');
+  S.brew = { keys: ['sol', 'sol'], v: [0, 0, 3], n: 1, rx: [], fresh: [], kind: 0, kn: 0 };
+  const nr = W.shopOffer(S), gn = S.gold; ok(!nr.ok && nr.near && nr.near.pay === 12, 'почти то — предлагает меньше');
+  const lw = W.shopLow(S); ok(lw.ok && lw.low && S.gold === gn + 12 && !S.brew, 'отдали дешевле');
   // с полки можно отдать подходящее
   const o2 = W.shopCur(S); o2.req = W.reqP('L1'); o2.folk = null; const g0 = S.gold;
-  const g = W.shopGive(S, 0); ok(g.ok && S.gold === g0 + g.pay && !S.shelf.length, 'отдали с полки, золото пришло');
+  o2.mood = null; o2.give = null; o2.pat = 3;
+  const g = W.shopOffer(S, 0); ok(g.ok && S.gold === g0 + g.pay && !S.shelf.length, 'отдали с полки, золото пришло');
   while (S.phase === 'day') W.shopSkip(S);
   ok(S.today.rent === W.shopRent(S), 'вечером — аренда');
   // разориться можно: лавка, которая всем отказывает
@@ -155,6 +169,49 @@ part('Лавка: правила котла, посетителей и вече�
   ok(W.shopSanitize({ day: 9, gold: 500, up: { slot3: 1 }, inv: {} }) === null && W.shopSanitize('мусор') === null && W.shopSanitize(null) === null, 'прежнее сохранение не переносится');
   const z = W.shopSanitize({ v: 2, day: -4, gold: 'x', inv: { nope: 5, 'romashka.zz': 2 }, tech: { k1: 1, k5: 'нет', nope: 1 }, phase: 'nonsense', pot: ['nope'], shelf: [{ v: 1 }], log: [{ k: 'nope+x' }], beds: [{ id: 'nope' }], jobs: [{}], trips: [{ p: 'x' }], deals: [{}], ask: { f: 'x', s: 9 }, meet: 999, work: { k9: 5 }, brew: { v: 5 } });
   ok(z && z.day === 1 && z.phase === 'morning' && !Object.keys(z.inv).length && Object.keys(z.tech).join() === 'k1' && !z.pot.length && !z.shelf.length && !z.log.length && !z.jobs.length && !z.deals.length && !z.ask && z.meet === null && !z.brew, 'мусор в сохранении отброшен');
+}
+
+part('Лавка: рассказы посетителей');
+{
+  // чисел и названий свойств в речи нет, пол подставлен, фраз хватает любому посетителю на каждую беду
+  const WORDS = /(^|[^а-яё])(жар|холод|жизнь|жизни|смерть|смерти|свет от|тьма|тьмы|от \d)(?=[^а-яё]|$)/i;
+  const clean = (t, what) => ok(typeof t === 'string' && t.length > 3 && !/[{}|<>]|undefined|NaN|  /.test(t) && /[.!?…»]$/.test(t), what + ': ' + t);
+  ok(W.SITS.length >= 300, 'ситуаций не меньше трёхсот: ' + W.SITS.length);
+  ok(W.CUSTOMERS.length >= 44 && new Set(W.CUSTOMERS.map((c) => c.name)).size === W.CUSTOMERS.length, 'посетителей 44, без повторов');
+  ok(new Set(W.SITS.map((s) => s.t)).size === W.SITS.length, 'ситуации без повторов');
+  for (const s of W.SITS) { for (const f of [0, 1]) clean(W.saySex(s.t, f), 'ситуация ' + s.k); ok(!/\d/.test(s.t), 'цифр в рассказе нет: ' + s.t); ok(!WORDS.test(s.t), 'свойство названо прямо: ' + s.t); ok(W.CUSTOMERS.some((c) => W.sitFits(s, c)), 'некому рассказать: ' + s.t); }
+  for (const c of W.CUSTOMERS) {
+    for (const x of c.hi.concat(c.by)) clean(W.saySex(x, c.f), 'слова: ' + c.name);
+    for (const k in W.SIT_BY) ok(W.SIT_BY[k].filter((s) => W.sitFits(s, c)).length >= 1, 'нечего рассказать: ' + c.name + ' ' + k);
+  }
+  for (const k in W.SIT_BY) ok(W.SIT_BY[k].length >= 8, 'ситуаций на ступень мало: ' + k);
+  for (const c of W.CASES) { ok(c.who ? W.CUSTOMERS.some((x) => x.name === c.who) : W.GLYPH[c.g] && c.c, 'лицо случая: ' + c.t); clean(c.t, 'случай'); for (const o of [c.a, c.b]) { ok(o.length === 3 && o[0].length <= 26, 'кнопка случая: ' + o[0]); clean(o[1], 'итог случая'); ok(Object.keys(o[2].i || {}).every((i) => W.ING[i]), 'награда случая: ' + c.t); } ok(JSON.stringify(c.a[2]) !== JSON.stringify(c.b[2]), 'выбор без разницы: ' + c.t); }
+  // сила — только из пяти ступеней; заказ, письмо, ответ и расспросы — словами
+  const S = W.shopNew(21); S.rep = 90; S.day = 40;
+  for (const t of W.TECHS) if (t.row < 7) S.tech[t.id] = t.fork ? t.fork[0].id : 1;
+  W.shopMorning(S);
+  const r = W.seedRnd(5), seen = {}, last = [];
+  for (let i = 0; i < (QUICK ? 150 : 600); i++) {
+    const o = W.genOrder(S, r);
+    ok(o.req.every((q, n) => q.no || (W.TIERS.includes(q.min) && (!n || q.min <= 6))), 'сила — одна из ступеней: ' + JSON.stringify(o.req));
+    clean(o.txt, 'заказ'); ok(!last.includes(o.core), 'та же просьба подряд: ' + o.core); last.push(o.core); if (last.length > 40) last.shift();
+    clean(W.askText(o.req, r, 1), 'расспросы');
+    for (const v of [[0, 0, 0], [3, -3, 3], [-9, 4, -5], o.req.reduce((a, q) => { if (!q.no) a[q.ax] = q.dir * (q.min - 1); return a; }, [0, 0, 0]), o.req.reduce((a, q) => { a[q.ax] = q.dir * (q.no ? 4 : q.min + 5); return a; }, [0, 0, 0])]) if (!W.orderOk(o, v)) clean(W.missText(o.req, v, r, 0), 'ответ');
+    const t = W.tierOf(o.req[0].min); seen[t] = (seen[t] || 0) + 1;
+  }
+  ok([0, 1, 2, 3].every((t) => seen[t] > 5), 'в середине игры бывают и пустяки, и беды: ' + JSON.stringify(seen));
+  for (let i = 0; i < 40; i++) { const o = W.genOffer(S, r, i % 2); if (o) clean(o.txt, 'письмо'); }
+  for (const w of W.WORKS) for (const n of w.needs) clean(n.say, 'Великая работа словами');
+  for (const p of W.PLACES) clean(p.ask, 'поход словами');
+  for (const f of W.FOLK) for (const s of f.steps) ok(s.req.every((q, n) => q.no || (W.TIERS.includes(q.min) && (!n || q.min <= 6))), 'сила гостя — одна из ступеней: ' + f.id);
+  // сохранение версии 9: были числа — появился рассказ, партия цела
+  const old = JSON.parse(JSON.stringify(S));
+  for (const k of ['said', 'seen', 'met', 'told', 'cases', 'case', 'trk']) delete old[k];
+  old.orders = [{ who: 3, txt: 'Нужно Жизнь', req: [{ ax: 1, dir: 1, min: 5, max: 7 }, { ax: 0, dir: 1, min: 1 }, { ax: 2, dir: -1, no: 1 }], pay: 20, pat: 3 }, { folk: 'aglaya', txt: 'x', req: [{ ax: 1, dir: 1, min: 3 }], pay: 20, pat: 3 }];
+  old.deals = [{ id: 5, from: 'Больница', req: [{ ax: 1, dir: 1, min: 7 }], n: 3, got: 1, pay: 90, kn: 3, due: 44 }];
+  const nw = W.shopSanitize(old);
+  ok(nw && nw.orders.length === 2 && nw.orders[0].req.length === 2 && nw.orders[0].req[0].min === 4 && nw.orders[0].req[0].max === 6 && nw.deals[0].req[0].min === 6 && nw.deals[0].got === 1, 'прежние заказы — на ступенях: ' + JSON.stringify(nw && [nw.orders, nw.deals]));
+  if (nw) { nw.orders.forEach((o) => clean(o.txt, 'прежний заказ')); nw.deals.forEach((o) => clean(o.txt, 'прежнее письмо')); }
 }
 
 part('Лавка: Великие работы и истории выполнимы');
@@ -175,11 +232,11 @@ part('Лавка: Великие работы и истории выполним
 
 part('Лавка: партии бота');
 {
-  const runs = QUICK ? [[1, 22, 0.3]] : [[1, 45, 0.3], [2, 30, 0.75], [3, 30, 0.3]];
-  for (const [seed, days, miss] of runs) {
+  const runs = QUICK ? [[1, 22, 0.3, 0]] : [[1, 45, 0.3, 0], [2, 30, 0.75, 0], [3, 30, 0.3, 1]];
+  for (const [seed, days, miss, err] of runs) {
     const S = W.shopNew(seed * 977 + 5); W.shopMorning(S);
     const errs = {}; let trips = 0;
-    const st = shopBot(W, S, { days, miss, seed, check: (c, m) => { if (!c) errs[m] = (errs[m] || 0) + 1; },
+    const st = shopBot(W, S, { days, miss, seed, err, check: (c, m) => { if (!c) errs[m] = (errs[m] || 0) + 1; },
       onDay: (q) => { if (q.day % 4 === 0) { trips++; const a = JSON.parse(JSON.stringify(q)), z = W.shopSanitize(JSON.parse(JSON.stringify(q))); const st = (v) => JSON.stringify(v, (_, o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).sort((x, y) => (x[0] < y[0] ? -1 : 1))) : o)); for (const k in a) ok(st(a[k]) === st(z[k]), 'сохранение не меняет партию: ' + k + ' (день ' + q.day + ')'); } } });
     ok(!Object.keys(errs).length, 'бот нашёл ошибки: ' + JSON.stringify(errs));
     ok(!st.closed, 'бот разорился на ' + st.closed + '-й день');

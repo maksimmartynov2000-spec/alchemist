@@ -113,6 +113,8 @@ async function layoutOk(page, label, w, h) {
   ok(r.btns.length === 0, `${label}: кнопки не меньше 40px ${r.btns.slice(0, 4).join(' | ')}`);
   ok(r.out.length === 0, `${label}: содержимое не вылезает из карточек ${r.out.slice(0, 3).join(', ')}`);
 }
+// утром может случиться встреча или случай у прилавка: выбрать первое и закрыть
+const choose = async (page) => { while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); } };
 // подходящий следующий ход в головоломке (по кратчайшему пути)
 const puzNext = () => { const C = PUZ.cur, lvl = puzLevel(C.L); if (puzWon(lvl, C.inv)) return -1; const d = puzSolve(lvl, C.inv);
   for (let i = 0; i < lvl.rules.length; i++) { const q = lvl.rules[i]; if (puzCan(C.inv, q) && puzSolve(lvl, puzApply(C.inv, q)) === d - 1) return i; } return -2; };
@@ -133,10 +135,13 @@ const midShop = () => {
   S.log = ['med+romashka', 'ledmokh+ledmokh+sol', 'mysh+voron', 'med+med', 'imbir+sol', 'ognecvet.gu+romashka.g+zvezda'].map((k, i) => ({ k, n: 1 + i % 3, d: 3 + i }));
   S.rx = { 'romashka+myata': 1, 'ledmokh+sol': 1, 'zhemchug+rosa': 2 }; for (const k in S.rx) if (!REACT[k]) delete S.rx[k];
   S.kinds = { 'Целебное зелье': 1, 'Ледяное светлое зелье': 1 };
-  SHOP = S; shopMorning(S); S.meet = null; S.fresh = null; S.ask = null;
+  SHOP = S; shopMorning(S); S.meet = null; S.case = null; S.fresh = null; S.ask = null;
   for (let i = 0; i < 2; i++) { const o = genOffer(S, seedRnd(i + 4), 0); S.offers.push(o); }
   const d = genOffer(S, seedRnd(8), 0); d.due = S.day + 1; S.deals = [d];
-  shopJob(S, 'imbir', 'g', 3); shopTrip(S, 'boloto', false);
+  shopJob(S, 'imbir', 'g', 3); shopTrip(S, 'boloto', null);
+  S.trk = { les: [0, 1, 5] };
+  S.told = [{ w: 'Бабушка', t: SIT_BY.L2[0].t, v: [0, 6, 1], d: 30 }, { w: 'foma', t: FOLKS.foma.steps[0].say, v: [1, 0, 7], d: 29 }, { w: 'Кузнец', t: saySex(SIT_BY.H4[0].t, 0), v: [10, -1, 2], d: 27 }];
+  S.deals[0].hint = missText(S.deals[0].req, [1, -1, 1], seedRnd(2), 0); S.work.k9.hint = [workText(WORK.k9.needs[0].r, [2, 9, 3]), null];
   SUI.view = 'hub'; saveShop(); render(); window.scrollTo(0, 0);
 };
 
@@ -206,7 +211,7 @@ const midShop = () => {
       if (v === 'work') { await page.click('[data-a="shopJobAsk"]:not([disabled])').catch(() => {}); await page.waitForTimeout(350); await layoutOk(page, `${name} обработка`, w, h); await shot('s-job'); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
       await page.click('#abBack'); await page.waitForTimeout(100);
     }
-    for (const t of ['brew', 'rx', 'kind']) { await page.evaluate((x) => { SUI.logT = x; ACT.shopLog(); }, t); await page.waitForTimeout(300); await layoutOk(page, `${name} журнал ${t}`, w, h); if (t !== 'kind') await shot('s-log-' + t); }
+    for (const t of ['brew', 'told', 'rx', 'kind']) { await page.evaluate((x) => { SUI.logT = x; ACT.shopLog(); }, t); await page.waitForTimeout(300); await layoutOk(page, `${name} журнал ${t}`, w, h); if (t !== 'kind') await shot('s-log-' + t); }
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     for (const [q, what] of [["ACT.shopIngInfo({ dataset: { id: 'ognecvet.gu', k: 'ognecvet.gu' } })", 'ингредиент'], ["ACT.shopPotInfo({ dataset: { i: 3 } })", 'зелье на полке'], ["ACT.shopMarket()", 'большой рынок']]) {
       await page.evaluate(q); await page.waitForTimeout(350); ok(await page.evaluate(() => !document.querySelector('#sheet').hidden), `${name}: окно «${what}» открылось`);
@@ -221,6 +226,17 @@ const midShop = () => {
     await page.click('[data-a="shopChA"]'); await page.waitForTimeout(500); await layoutOk(page, `${name} ответ`, w, h);
     await page.click('#over .ov-hint'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.meet === null && !UI.over), `${name}: выбор сделан, окно закрылось`);
+    await page.evaluate(() => { SHOP.case = CASES.reduce((m, x, i) => (x.t.length > CASES[m].t.length ? i : m), 0); render(); }); await page.waitForTimeout(700);
+    await layoutOk(page, `${name} случай у прилавка`, w, h); await shot('s-case');
+    await page.click('[data-a="shopChB"]'); await page.waitForTimeout(500); await page.click('#over .ov-hint'); await page.waitForTimeout(150);
+    ok(await page.evaluate(() => SHOP.case === null && !UI.over), `${name}: случай разобран`);
+    // выбор зелья с полки: в дорогу, заказчику, мастерам
+    for (const [v, a] of [['trips', 'shopTripAsk'], ['deals', 'shopDeliverAsk'], ['works', 'shopWorkAsk']]) {
+      await page.evaluate((x) => { SUI.view = x; if (x === 'trips') SHOP.trips = []; render(); }, v); await page.waitForTimeout(150);
+      if (!(await page.$(`[data-a="${a}"]:not([disabled])`))) { ok(false, `${name}: кнопка «${a}» есть`); continue; }
+      await page.click(`[data-a="${a}"]:not([disabled])`); await page.waitForTimeout(350); await layoutOk(page, `${name} выбор зелья ${v}`, w, h); await shot('s-give-' + v); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    }
+    await page.evaluate(() => { SUI.view = 'hub'; render(); });
     await page.evaluate(() => { shopOpen(SHOP); render(); window.scrollTo(0, 500); }); await page.waitForTimeout(200);
     await layoutOk(page, `${name} день, середина игры`, w, h); await shot('s-day');
     if (h > 560) ok(await page.evaluate(() => { const q = document.querySelector('.cbar').getBoundingClientRect(); return q.top >= 50 && q.top < 200; }), `${name}: котёл остаётся на экране при прокрутке запасов`);
@@ -324,13 +340,13 @@ const midShop = () => {
         const first = !cooked; cooked = true;
         if (first) ok(!(await page.$('.gauges')), 'лавка: до варки результат не показан');
         await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
-        if (first) ok(await page.isVisible('.gauges') && await page.isVisible('.result .req'), 'лавка: после варки видно, что вышло');
-        await page.click('[data-a="shopGiveGo"]'); await page.waitForTimeout(200);
+        if (first) ok(await page.isVisible('.gauges') && !(await page.$('.req, .gmark, .reqs')), 'лавка: после варки видно, что вышло');
+        await page.click('[data-a="shopOfferGo"]'); await page.waitForTimeout(200);
         while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); }
       }
       ok(await page.isVisible('[data-a="shopNext"]'), `лавка: вечер дня ${day + 1}`);
       if (day === 0) await page.screenshot({ path: path.join(WORK, 'shop-evening.png') });
-      await page.click('[data-a="shopNext"]'); await page.waitForTimeout(150);
+      await page.click('[data-a="shopNext"]'); await page.waitForTimeout(150); await choose(page);
     }
     ok(await page.evaluate(() => SHOP.day) === 3 && await page.evaluate(() => SHOP.served) > 0, 'лавка: два дня, есть проданные зелья');
     // утром: сварить впрок, на полку, потом отдать с полки
@@ -370,14 +386,18 @@ const midShop = () => {
     ok(await page.evaluate(() => { const d = document.createElement('div'); d.textContent = 'Сдано 3 шт. из 5 — к вам и с ним, зелье × 2'; typo(d); return d.textContent; }) === 'Сдано 3\u00a0шт. из\u00a05\u00a0— к\u00a0вам и\u00a0с\u00a0ним, зелье\u00a0×\u00a02', 'надписи: неразрывные пробелы');
     // отдать с полки: подходящее зелье уходит посетителю, неподходящее — нет
     await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
-    await page.evaluate(() => { const o = shopCur(SHOP); o.folk = null; o.who = 0; o.req = reqP('D9'); render(); });
+    await page.evaluate(() => { const o = shopCur(SHOP); o.folk = null; o.who = 0; o.req = reqP('D9'); o.pat = 4; render(); });
     await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.shelf.length) === 1, 'полка: неподходящее зелье не уходит');
+    ok(await page.isVisible('.q.ans') && await page.evaluate(() => shopCur(SHOP).pat) === 3, 'полка: посетитель сказал, что не так, и ждать готов меньше');
+    await page.screenshot({ path: path.join(WORK, 'shop-no.png') });
+    await page.click('[data-a="shopAskGo"]'); await page.waitForTimeout(150);
+    ok(await page.evaluate(() => shopCur(SHOP).asked && shopCur(SHOP).pat === 2 && document.querySelector('[data-a="shopAskGo"]').disabled), 'расспросить можно один раз');
     await page.evaluate(() => { shopCur(SHOP).req = reqP('L1'); render(); });
     await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.shelf.length) === 0, 'полка: подходящее отдано');
     for (let k = 0; k < 9 && await page.isVisible('[data-a="shopSkipGo"]'); k++) { await page.click('[data-a="shopSkipGo"]'); await page.waitForTimeout(100); }
-    await page.click('[data-a="shopNext"]'); await page.waitForTimeout(200);
+    await page.click('[data-a="shopNext"]'); await page.waitForTimeout(200); await choose(page);
     ok(await page.evaluate(() => Object.keys(SHOP.inv).some((k) => k.includes('.g')) && SHOP.jobs.length === 0), 'мастерская: утром всё готово');
     const shopDay = await page.evaluate(() => SHOP.day);
     while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); }
@@ -457,12 +477,14 @@ const midShop = () => {
     ok(await tip() === 's5', 'лавка утром — подсказка про утро');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-morning.png') });
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
-    ok(await tip() === 's7', 'лавка днём — подсказка, как считать');
+    ok(await tip() === 's10', 'лавка днём — подсказка, как понять посетителя');
+    await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-guest.png') }); await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150);
+    ok(await tip() === 's7', 'потом — подсказка, как считать');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-shop.png') });
     await page.click('[data-a="tipOk"]');
     for (const id of ['romashka', 'sol']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
     await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
-    ok(await tip() === 's8', 'сварили — подсказка, что делать дальше');
+    ok(await tip() === 's11', 'сварили — подсказка, что делать дальше');
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopShelveGo"]').catch(() => {}); await page.waitForTimeout(200);
     await page.click('#app [data-a="shopMarket"]'); await page.waitForTimeout(450);
     ok(await page.$('#sheet .tip[data-tip="k1"]') && (await page.$$('#sheet .mk2 .ib')).length >= 10, 'рынок: подсказка про полоски и полоски у каждого ингредиента');
