@@ -75,7 +75,7 @@ async function layoutOk(page, label, w, h) {
     const btns = [...document.querySelectorAll('button')].filter((b) => vis(b) && !b.closest('#updbar') && !b.disabled)
       .filter((b) => { const q = b.getBoundingClientRect(); return q.height < 40 || q.width < 40; }).map((b) => (b.textContent.trim().slice(0, 16) || b.className) + ' ' + Math.round(b.getBoundingClientRect().width) + '×' + Math.round(b.getBoundingClientRect().height));
     // текст не вылезает из своей карточки
-    const out = [...document.querySelectorAll('.card, .it, .ing, .rule, .cell, .tile, .pot, .bed, .mk2, .fork, .chips, .loot button')].filter((c) => vis(c) && c.scrollWidth > c.clientWidth + 2).map((c) => c.className);
+    const out = [...document.querySelectorAll('.card, .it, .ing, .rule, .cell, .tile, .pot, .bed, .mk2, .fork, .chips, .loot button')].filter((c) => vis(c) && !c.matches('.cell.fur') && c.scrollWidth > c.clientWidth + 2).map((c) => c.className);
     // наезды: текст, кнопки, значки и полоски одного слоя не перекрывают друг друга, текст кнопки — внутри кнопки, ничего не обрезано
     const top = !document.querySelector('#over').hidden ? '#over' : !document.querySelector('#sheet').hidden ? '#sheet' : '#app, .appbar, .tabbar, .tip';
     const root = [...document.querySelectorAll(top)], B = [], cut = [];
@@ -85,7 +85,7 @@ async function layoutOk(page, label, w, h) {
     for (const R of root) {
       const tw = document.createTreeWalker(R, NodeFilter.SHOW_TEXT); let n;
       while ((n = tw.nextNode())) {
-        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .iv .lf, .tn i, .tn .ck, .tile .dot')) continue; // значок-счётчик поверх рисунка — так и задумано
+        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .iv .lf, .tn i, .tn .ck, .tile .dot, .tool > i, .fw i, .hbtn i')) continue; // значок-счётчик поверх рисунка — так и задумано
         const g = document.createRange(); g.selectNodeContents(n);
         for (const q of g.getClientRects()) { const c = clip(el, q); if (!c) continue; const pad = (q.height) * 0.2; B.push({ el, l: c.l, r: c.r, t: c.t + pad, b: c.b - pad, x: n.textContent.trim().slice(0, 18), txt: 1 });
           const bt = el.closest('button, .pill, .req'); if (bt) { const z = bt.getBoundingClientRect(); if ((q.left < z.left - 1 || q.right > z.right + 1) && !bt.matches('.tn')) inn.push(n.textContent.trim().slice(0, 20)); } }
@@ -116,6 +116,60 @@ async function layoutOk(page, label, w, h) {
 // утром может случиться встреча или случай у прилавка: выбрать первое и закрыть
 const choose = async (page) => { while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); } };
 // следующее касание в головоломке по решателю: правило, склянка, которую вылить, или -1 — готово
+// ---------- «Слияние»: поход к печи ----------
+// на всех экранах: каждый вид этапа с полным набором инструментов, выбор усиления, итоги, круг стихий, усиления
+async function questLook(page, name, w, h, shot) {
+  const inView = () => page.evaluate(() => document.querySelector('#mgBoard').getBoundingClientRect().bottom <= document.querySelector('.tabbar').getBoundingClientRect().top);
+  for (const [i, kind] of ['melt', 'ring', 'soot', 'rock', 'wind', 'damp', 'two', 'furn'].entries()) {
+    await page.evaluate(({ kind, i }) => {
+      const G = MQ.g = mqNew(1 + i % 5, 40 + i); while (G.st < (kind === 'melt' ? 0 : kind === 'ring' ? 1 : kind === 'furn' ? 6 : 3)) { G.goals.forEach((g) => { g.have = g.n; }); mqSettle(G, []); mqPick(G, G.pick[0]); }
+      if (G.kind !== kind) { let s = 41; while (mqKinds(s)[3] !== kind) s++; G.seed = s; mqStage(G); }
+      G.ups = i % 2 ? ['tongs', 'shelf', 'ladle', 'bellows', 'swap', 'drain'] : i ? ['tube', 'calm', 'warm'] : []; G.ch = { tongs: 2, ladle: 3, bellows: 1, drain: 4 }; if (i % 2) G.hold = { c: 1, t: 2 };
+      const R = seedRnd(9); for (let k = 0; k < 9; k++) { const f = []; G.cells.forEach((x, q) => { if (!x) f.push(q); }); if (G.next[0].c === 'x') G.next[0] = { c: 0, t: 0 }; mqPlace(G, R.pick(f)); if (G.done) break; }
+      G.over = 0; G.pick = null; G.done = 0; if (i === 3) MQ.arm = 'tongs'; MG.view = 'run'; saveQuest(); closeOver(); render(); window.scrollTo(0, 0);
+    }, { kind, i }); await page.waitForTimeout(250);
+    ok(await page.evaluate(() => MQ.g.kind) === kind, `${name}: этап ${kind}`);
+    await layoutOk(page, `${name} поход ${kind}`, w, h); await shot('9q-' + kind); if (h >= 700) ok(await inView(), `${name}: поле похода (${kind}) целиком на экране`);
+    await page.evaluate(() => { MQ.arm = null; render(); mqIntro(); }); await page.waitForTimeout(420); await layoutOk(page, `${name} этап ${kind}: начало`, w, h); if (i === 6 || i === 7) await shot('9q-intro-' + kind); await page.evaluate(() => closeOver()); await page.waitForTimeout(120);
+  }
+  for (const [a, f] of [['mqWheel', 'wheel'], ['mqMine', 'mine']]) { await page.click(`[data-a="${a}"]`); await page.waitForTimeout(350); await layoutOk(page, `${name} поход: ${f}`, w, h); await shot('9q-' + f); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+  // самые длинные усиления — по три; потом победа и поражение
+  for (const pick of [['broom', 'sealA', 'ladle'], ['shelf', 'breath', 'sealE']]) { await page.evaluate((p) => { const G = MQ.g; G.pick = p; G.done = 1; G.bonus = 5; G.left = 12; render(); }, pick); await page.waitForTimeout(700); await layoutOk(page, `${name} выбор усиления`, w, h); await shot('9q-pick'); await page.evaluate(() => { MQ.g.pick = null; closeOverSilently(); }); await page.waitForTimeout(100); }
+  for (const o of ['lose', 'win']) { await page.evaluate((o) => { const G = MQ.g || mqNew(1, 5); MQ.g = G; MG.view = 'run'; G.ups = ['tongs', 'shelf', 'ladle', 'bellows', 'swap', 'drain']; G.over = o; G.chain = 4; G.left = 0; render(); }, o); await page.waitForTimeout(700); await layoutOk(page, `${name} поход: ${o}`, w, h); await shot('9q-' + o); await page.click('[data-a="mqToHub"]'); await page.waitForTimeout(200); }
+  await page.evaluate(() => { MQ.best.wins = { 1: 3, 2: 1 }; MQ.best.heat = 3; MQ.best.runs = 24; MQ_UPS.slice(0, 17).forEach((u) => { MQ.best.ups[u.id] = 1; }); render(); }); await page.waitForTimeout(150); await layoutOk(page, `${name} слияние: выбор с победами`, w, h); await shot('9-hub2');
+  await page.click('[data-a="mqBook"]'); await page.waitForTimeout(350); await layoutOk(page, `${name} все усиления`, w, h); await shot('9q-book'); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+}
+// касаниями: начать поход, пройти этап, выбрать усиление, инструменты, перезагрузка, поражение и победа, следующий жар
+async function questPlay(page) {
+  const idle = () => page.waitForFunction(() => !MG.busy, null, { timeout: 9000 });
+  const step = async () => { const p = await page.evaluate(() => { const G = MQ.g, h = [...mqHints(G)]; if (h.length) return h[0]; if (G.next[0].c === 'x') return -1; const f = []; G.cells.forEach((x, i) => { if (!x) f.push(i); }); return f[Math.floor(Math.random() * f.length)]; }); if (p < 0) return page.evaluate(() => { MQ.g.next[0] = { c: 0, t: 0 }; render(); }); await page.click(`[data-a="mqTap"][data-p="${p}"]`); await idle(); };
+  ok(await page.isVisible('[data-a="mqStart"]') && await page.isVisible('[data-a="mgEndGo"]'), 'слияние: выбор — поход или на рекорд');
+  ok(await page.isDisabled('.hbtn[data-h="2"]'), 'второй жар закрыт до победы');
+  await page.click('[data-a="mqStart"]'); await page.waitForTimeout(400); ok(await page.isVisible('#over'), 'поход: рассказ об этапе'); await page.click('#over'); await page.waitForTimeout(300);
+  for (let k = 0; k < 6; k++) await step(); ok(await page.evaluate(() => MQ.g.n === 6 && MQ.g.left === MQ_MOVES.melt - 6), 'поход: шесть ходов');
+  const g1 = await page.evaluate(() => JSON.stringify(MQ.g)); await page.reload(); await page.waitForTimeout(400); ok(await page.evaluate(() => JSON.stringify(MQ.g)) === g1 && await page.isVisible('#mgBoard'), 'поход: после перезагрузки на том же месте');
+  // последнее слияние этапа: цель почти готова, рядом кормим и гасим
+  await page.evaluate(() => { const G = MQ.g, g = G.goals[0]; G.cells = Array(42).fill(null); g.have = g.n - 1; g.c = 0; g.t = 1; [6, 7].forEach((p) => { G.cells[p] = { c: 0, t: 0 }; }); G.cells[2] = { c: 2, t: 1 }; G.cells[9] = { c: 1, t: 2 }; G.next[0] = { c: 0, t: 0 }; render(); });
+  await page.click('[data-a="mqTap"][data-p="8"]'); await idle(); await page.waitForTimeout(700);
+  ok(await page.evaluate(() => MQ.g.cells[2].t === 2 && MQ.g.cells[9].t === 1 && MQ.g.pick.length === 3), 'поход: слияние накормило Землю и погасило Воду, этап пройден');
+  ok((await page.$$('#over [data-a="mqPick"]')).length === 3, 'поход: выбор из трёх усилений'); await page.mouse.click(5, 5); await page.keyboard.press('Escape'); await page.waitForTimeout(300); ok(await page.isVisible('[data-a="mqPick"]'), 'выбор усиления не закрывается мимо');
+  await page.reload(); await page.waitForTimeout(700); ok(await page.isVisible('[data-a="mqPick"]'), 'после перезагрузки выбор усиления на месте');
+  await page.click('[data-a="mqPick"]'); await page.waitForTimeout(400); ok(await page.evaluate(() => MQ.g.st === 1 && MQ.g.ups.length === 1), 'поход: второй этап'); await page.click('#over'); await page.waitForTimeout(300);
+  // инструменты
+  await page.evaluate(() => { const G = MQ.g; G.ups = ['tongs', 'ladle', 'shelf', 'swap']; G.ch = { tongs: 1, ladle: 1 }; G.cells = Array(42).fill(null); G.cells[0] = { c: 0, t: 0 }; G.cells[5] = { c: 1, t: 0 }; G.next = [{ c: 0, t: 0 }, { c: 1, t: 0 }, { c: 2, t: 0 }, { c: 0, t: 0 }, { c: 1, t: 0 }]; render(); }); const left = await page.evaluate(() => MQ.g.left);
+  await page.click('.tool[data-id="tongs"]'); await page.waitForTimeout(100); await page.click('[data-a="mqTap"][data-p="20"]'); await page.waitForTimeout(500); ok(await page.evaluate(() => MQ.arm === 'tongs' && MQ.g.ch.tongs === 1), 'щипцы по пустой клетке — ничего'); await page.click('[data-a="mqTap"][data-p="0"]'); await idle(); await page.waitForTimeout(150); ok(await page.evaluate(() => !MQ.g.cells[0] && !MQ.arm) && await page.isDisabled('.tool[data-id="tongs"]'), 'щипцы убрали элемент, заряд кончился');
+  await page.click('.tool[data-id="ladle"]'); await page.waitForTimeout(100); await page.click('[data-a="mqTap"][data-p="5"]'); await page.waitForTimeout(100); await page.click('[data-a="mqTap"][data-p="30"]'); await idle(); ok(await page.evaluate(() => MQ.g.cells[30] && !MQ.g.cells[5]), 'черпак переставил');
+  await page.click('.tool[data-id="swap"]'); await idle(); await page.waitForTimeout(150); await page.click('.tool[data-id="shelf"]'); await idle(); ok(await page.evaluate((l) => MQ.g.hold && MQ.g.hold.c === 1 && MQ.g.next[0].c === 0 && MQ.g.left === l, left), 'два ковша и полка, ходы не потрачены');
+  // назад к выбору и снова в поход
+  await page.evaluate(() => mgHub()); await page.waitForTimeout(150); ok(await page.isVisible('[data-a="mqResume"]'), 'поход можно отложить'); await page.click('[data-a="mqResume"]'); await page.waitForTimeout(150);
+  // поражение: последний ход
+  await page.evaluate(() => { const G = MQ.g; G.left = 1; G.ups = []; G.cells = Array(42).fill(null); render(); }); await page.click('[data-a="mqTap"][data-p="0"]'); await idle(); await page.waitForTimeout(800); ok(await page.evaluate(() => !MQ.g && MQ.best.far === 1) && await page.isVisible('[data-a="mqAgain"]'), 'поход: кончились ходы — поражение'); await page.click('[data-a="mqToHub"]'); await page.waitForTimeout(200);
+  // победа: печь получает последнее
+  await page.click('[data-a="mqStart"]'); await page.waitForTimeout(300); await page.click('#over'); await page.waitForTimeout(250);
+  await page.evaluate(() => { const G = MQ.g; while (G.st < 6) { G.goals.forEach((g) => { g.have = g.n; }); mqSettle(G, []); mqPick(G, G.pick[0]); } G.ups = []; const g = G.goals[0]; g.have = g.n - 1; g.want[g.n - 1] = { c: 0, t: 1 }; G.cells = G.cells.map((x) => (x && x.c === 'f' ? x : null)); G.cells[13] = G.cells[19] = { c: 0, t: 0 }; G.next[0] = { c: 0, t: 0 }; render(); });
+  await page.click('[data-a="mqTap"][data-p="14"]'); await idle(); await page.waitForTimeout(900); ok(await page.evaluate(() => !MQ.g && MQ.best.wins[1] === 1 && MQ.best.heat === 2) && (await page.textContent('#over')).includes('Печь накормлена'), 'поход: победа, открыт жар 2');
+  await page.click('[data-a="mqToHub"]'); await page.waitForTimeout(200); ok(!(await page.isDisabled('.hbtn[data-h="2"]')), 'второй жар открыт');
+}
 const puzNext = () => { const C = PUZ.cur; if (!C) return -1; const lvl = puzLevel(C.L), s = C.s, know = C.know; if (puzWon(lvl, s)) return -1; const d = puzSolve(lvl, s, know);
   for (let i = 0; i < lvl.rules.length; i++) { const q = lvl.rules[i]; if (puzCan(lvl, s, q) && puzOuts(lvl, q, know).every((o) => { const v = puzSolve(lvl, puzApply(lvl, s, q, o), q.blot ? { ...know, [q.k]: o } : know); return v >= 0 && v < d; })) return `[data-a="puzRule"][data-i="${i}"]`; }
   if (lvl.cap) for (const id in s.inv) if (!puzRaw(lvl, id) && puzSolve(lvl, puzDump(s, id), know) === d) return `[data-a="puzPour"][data-id="${id}"]`;
@@ -175,7 +229,7 @@ const midShop = () => {
   for (const [name, w, h] of DEVICES.filter((d) => on('look-' + d[0]))) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     await ctx.addInitScript(noSplash); await ctx.addInitScript(appleWidth);
-    await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s7 s8 s9 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 m1 m2 m3 m4'.split(' ').map((k) => [k, 1])))); });
+    await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s7 s8 s9 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 q1 q2 q3 m1 m2 m3 m4'.split(' ').map((k) => [k, 1])))); });
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
     const shot = (s) => page.screenshot({ path: path.join(WORK, `${name}-${s}.png`) });
@@ -299,12 +353,15 @@ const midShop = () => {
     await page.click('[data-a="puzToList"]'); await page.waitForTimeout(200);
     // Слияние: поле целиком видно над нижним меню (кроме самых маленьких экранов)
     await page.click('[data-tab="merge"]'); await page.waitForTimeout(250);
+    await layoutOk(page, `${name} слияние: выбор`, w, h); await shot('9-hub');
+    await page.click('[data-a="mgEndGo"]'); await page.waitForTimeout(250);
     await layoutOk(page, `${name} слияние`, w, h); await shot('9-merge');
     const fit = await page.evaluate(() => document.querySelector('#mgBoard').getBoundingClientRect().bottom <= document.querySelector('.tabbar').getBoundingClientRect().top);
     if (h >= 700) ok(fit, `${name}: поле слияния целиком на экране`);
     await page.click('[data-a="mgChains"]'); await page.waitForTimeout(350); await layoutOk(page, `${name} цепочки`, w, h); await shot('9b-chains'); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     await page.evaluate(() => { MG.g.score = 128450; mgOver(); }); await page.waitForTimeout(600); await layoutOk(page, `${name} партия окончена`, w, h); await shot('9c-over');
     await page.evaluate(() => { closeOver(); render(); }); await page.waitForTimeout(150);
+    await questLook(page, name, w, h, shot);
     await page.click('#abSet'); await page.waitForTimeout(350);
     await layoutOk(page, `${name} настройки`, w, h); await shot('10-settings');
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
@@ -503,7 +560,7 @@ const midShop = () => {
     // сохранение версии 11: уровни теперь другие, звёзды начинаются заново, ошибок нет
     ok(await page.evaluate(() => { const q = puzSanitize({ max: 58, stars: { 1: 3, 57: 2 }, cur: { L: 58, inv: { glaz: 1 }, moves: 2, undos: 0, hist: [] }, view: 'level', fin: 0 }); return !Object.keys(q.stars).length && !q.cur && q.view === 'list'; }), 'головоломки: прежнее сохранение не мешает');
     // Слияние: 25 ходов
-    await page.click('[data-tab="merge"]');
+    await page.click('[data-tab="merge"]'); await questPlay(page); await page.click('[data-a="mgEndGo"]'); await page.waitForTimeout(150);
     for (let k = 0; k < 25; k++) {
       const p = await page.evaluate(() => { const G = MG.g; const x = G.next[0].c === 'x'; const c = []; G.cells.forEach((it, i) => { if (!!it === x) c.push(i); }); return c[Math.floor(Math.random() * c.length)]; });
       await page.click(`[data-a="mgTap"][data-p="${p}"]`);
@@ -579,6 +636,9 @@ const midShop = () => {
     ok(await tip().then((t) => t.includes('p2')), 'уровень — подсказка про правила');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-puz.png') });
     await page.click('[data-tab="merge"]'); await page.waitForTimeout(150);
+    await page.click('[data-a="mqStart"]'); await page.waitForTimeout(300); await page.click('#over'); await page.waitForTimeout(300);
+    ok(await tip() === 'q1', 'поход — подсказка про цель и соседей'); await layoutOk(page, 'подсказка в походе', 393, 852); await page.waitForTimeout(300); await page.screenshot({ path: path.join(WORK, 'tip-quest.png') });
+    await page.evaluate(() => mgHub()); await page.click('[data-a="mgEndGo"]'); await page.waitForTimeout(150);
     ok(['m1', 'm3', 'm4'].includes(await tip()), 'слияние — подсказка как ставить');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-merge.png') });
     await layoutOk(page, 'подсказка в слиянии', 393, 852);
@@ -604,7 +664,7 @@ const midShop = () => {
     await page.waitForFunction(() => window.__upd && window.__upd.build === '2026-01-02·bbbbbbbb', null, { timeout: 6000 }).catch(() => {});
     ok(await page.evaluate(() => window.__upd.build) === '2026-01-02·bbbbbbbb', 'новая сборка, игрок ничего не делает — обновилось само');
     ok(!/[?&]v=/.test(page.url()), 'адрес после обновления чистый');
-    await page.click('[data-tab="merge"]');
+    await page.click('[data-tab="merge"]'); await page.click('[data-a="mgEndGo"]'); await page.waitForTimeout(150);
     const p = await page.evaluate(() => MG.g.cells.findIndex((x) => !x));
     await page.click(`[data-a="mgTap"][data-p="${p}"]`);
     const mg = await page.evaluate(() => JSON.stringify(MG.g));

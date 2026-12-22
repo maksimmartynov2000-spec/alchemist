@@ -1,6 +1,7 @@
-// ===================== «Слияние»: экран =====================
+// ===================== «Слияние»: игра на рекорд (экран) =====================
+// Выбор режима и поход — 69-quest-ui.js
 // alc:merge — текущая партия; alc:mgBest — рекорды {score, top, quint, games}
-const MG = { g: null, best: { score: 0, top: 0, quint: 0, games: 0 }, busy: false };
+const MG = { g: null, best: { score: 0, top: 0, quint: 0, games: 0 }, busy: false, view: 'hub' };
 function saveMerge() { store.set('merge', MG.g); store.set('mgBest', MG.best); }
 function mgItemMed(it, cls) {
   if (it.c === 'w') return med('sym_merc', '#d7dde6', cls);
@@ -35,7 +36,9 @@ function mgTips(G, now) {
 }
 TABS.merge = {
   render() {
-    setTitle('Слияние');
+    if (MG.view === 'run' && MQ.g) return mqRunView();
+    if (MG.view !== 'end') return mgHubView();
+    setTitle('На рекорд', mgHub);
     if (!MG.g) { MG.g = mgNew(); saveMerge(); }
     const G = MG.g;
     const hints = G.over ? new Set() : mgHints(G);

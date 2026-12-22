@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-23·5898fc82">
-<meta name="app-version" content="12">
+<meta name="app-build" content="2026-12-23·f5d51a70">
+<meta name="app-version" content="13">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -618,6 +618,42 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 #updbar small{display:block;color:var(--muted);font-size:14px}
 #updbar .x{border:0;background:transparent;color:var(--muted);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
 
+/* ---------- «Слияние»: выбор режима и поход ---------- */
+@media (max-width:699px) and (orientation:portrait){.tools{flex-wrap:nowrap}}
+.places-m{display:grid;gap:14px}.places-m>.card{margin:0}@media (min-width:700px){.places-m{grid-template-columns:1fr 1fr;align-items:start}}
+.mode{padding:0 14px 16px}.mode-h{height:112px;margin:0 -14px;border-radius:15px 15px 0 0;background-size:cover;background-position:50% 60%}
+.mode-t{display:flex;align-items:baseline;gap:10px;margin:12px 0 10px;font-family:var(--f-title);font-size:21px;color:var(--gold2)}.mode-t .small{font-family:var(--f-body)}
+.mode-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.heat{display:flex;align-items:center;gap:7px;margin:0 0 8px}.heat>.small{flex:1}
+.hbtn{width:44px;height:44px;border-radius:50%;border:2px solid #7a5230;background:radial-gradient(circle at 50% 35%,#4a2f1c,#22140c);color:var(--text);font:700 17px var(--f-title);cursor:pointer;position:relative;padding:0}
+.hbtn.on{background:radial-gradient(circle at 50% 30%,#ffd07a,#d8651c);color:#2a1206;border-color:#ffe0a0;box-shadow:0 0 16px rgba(255,130,40,.6)}.hbtn:disabled{opacity:.4;cursor:default}
+.hbtn i{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#3f7a3a;color:#fff;font:700 12px/18px var(--f-body)}
+.upl{display:grid;gap:9px}@media (min-width:700px){.upl{grid-template-columns:1fr 1fr}}.upi{display:flex;align-items:center;gap:11px;min-height:46px}.upi.far{opacity:.55}.upi .med{font-weight:700;font-size:18px}
+.goals{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:4px}.gl-p{display:inline-flex;align-items:center;gap:6px;font-size:18px;font-family:var(--f-title);color:var(--text)}.gl-p b{white-space:nowrap}.gl-p.ok b{color:#9be08a}
+.gl-p svg.soot,.gl-p svg.wheel{width:30px;height:30px}.gl-p.feed{gap:5px}.fw{position:relative;opacity:.5}.fw.now{opacity:1}.fw.ok{opacity:.8}.fw i{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:#3f7a3a;color:#fff;font:700 12px/16px var(--f-body);text-align:center}
+@media (min-width:700px){.mq .goals .med.xs{--s:40px}.mq .goals svg.soot,.mq .goals svg.wheel{width:38px;height:38px}}.goals.big{justify-content:center;margin:12px 0}.goals.big .gl-p{font-size:24px}.goals.big svg.soot,.goals.big svg.wheel{width:46px;height:46px}
+.mv{display:flex;flex-direction:column;align-items:center;min-width:42px;font-size:12px;color:var(--muted)}.mv b{font:700 27px/1.1 var(--f-title);color:var(--gold2);font-variant-numeric:tabular-nums}.mv.few b{color:#ff8a6a}
+.see{display:grid;grid-template-columns:1fr 1fr;gap:2px}.see .med.xs{--s:24px}.see .med:first-child{outline:2px solid rgba(255,215,138,.7);outline-offset:-1px}
+.mq .mg-top{padding:9px 12px;gap:10px}.mq .mg-next .med.lg{--s:54px}
+.med.f44{--s:44px;--bw:2.5px}
+.soot,.rubble{width:88%;height:88%}.soot path{fill:#0a0808;stroke:#4a4442;stroke-width:1.5}.soot .l circle{fill:#5a504c}.rubble path{fill:#7a6c60;stroke:#1c1410;stroke-width:1.6;stroke-linejoin:round}.rubble .b{fill:#645850}.rubble .c{fill:#94867a}.rubble .h{fill:none;stroke:#c8bcae;stroke-width:1.8;stroke-linecap:round}
+.cell.rk,.cell.fur{cursor:default}.cell.fur{box-shadow:none;background:none}
+.furn{position:absolute;left:0;top:0;z-index:2;width:calc(var(--cell)*2 + 6px);height:calc(var(--cell)*2 + 6px);border-radius:18px;background:radial-gradient(circle at 50% 70%,#ff8a2a 0,#6a2a10 45%,#1a0f0a 75%);box-shadow:0 0 26px rgba(255,120,40,.55);display:grid;place-items:center}
+.furn>svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}.furn .want{position:relative;margin-top:12%}.furn .want .med{--s:calc(var(--cell) - 2px);box-shadow:0 0 0 3px rgba(20,8,4,.7),0 0 18px #ffd27a}
+.furn .fl{transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite}.furn .fl.b{animation-duration:1.1s}
+@keyframes flick{0%,100%{transform:scaleY(1)}40%{transform:scaleY(1.07) scaleX(.97)}70%{transform:scaleY(.95) scaleX(1.03)}}
+.cell.fed{box-shadow:inset 0 0 0 2px #9be08a,0 0 14px rgba(140,230,130,.6)}.cell.dim{box-shadow:inset 0 0 0 2px #7ab8ff,0 0 12px rgba(110,170,255,.5)}.cell.from{box-shadow:inset 0 0 0 2.5px #ffe0a0,0 0 14px rgba(255,220,150,.7)}
+.tools{display:flex;justify-content:center;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tool{border:0;background:none;color:#d8c8ae;padding:2px;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;width:62px;line-height:1.1;flex:0 1 62px;min-width:50px}.tool span:last-child{text-shadow:0 1px 3px #000}
+.tool>i{position:absolute;right:4px;top:-2px;min-width:20px;height:20px;border-radius:99px;background:var(--gold);color:#2a1a08;font:800 13px/20px var(--f-body);text-align:center}.tool:disabled{opacity:.45;cursor:default}
+.tool.on .med{box-shadow:0 0 0 3px #ffe0a0,0 0 16px rgba(255,210,120,.8)}
+.picks{display:grid;gap:10px;width:100%;margin-top:14px}.pickb{display:flex;align-items:center;gap:13px;text-align:left;padding:12px 14px;border-radius:15px;border:1px solid #a87440;background:var(--grain) 0 0/320px 200px,linear-gradient(180deg,#46301f,#2a1b11);box-shadow:var(--edge),0 4px 12px rgba(0,0,0,.5);color:var(--text);cursor:pointer;font-size:16px}
+.pickb b{display:block;font-family:var(--f-title);font-size:18px;color:var(--gold2);margin-bottom:2px}.pickb small{display:block;font-size:14px;line-height:1.3;color:#d8c8ae}.pickb:active{transform:translateY(1px);filter:brightness(1.1)}
+.upsr{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
+.whl{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:4px auto 14px}.whl>svg{position:absolute;inset:0;width:100%;height:100%}.wn{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:14px}
+.mq .board{--cell:min(58px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 318px)/7)))}.mq.tl .board{--cell:min(58px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 390px)/7)))}
+@media (min-width:700px){.mq .board{--cell:min(84px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 318px)/7)))}.mq.tl .board{--cell:min(84px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 390px)/7)))}}
+@media (min-width:700px) and (orientation:landscape){.mq.mq .mg-top{flex-wrap:wrap;justify-content:space-between}.mq .mg-score{flex:1 1 55%}.mq .mg-next{width:100%;justify-content:center;gap:18px}.mq.mq .board{--cell:min(80px,max(44px,calc((100dvh - var(--top) - var(--tab-h) - 118px)/7)))}.mq .btns{flex-direction:column}}
 /* ---------- фон, лица, склянки, искры (рисунки — 61-scene.js, 61b-people.js, 61c-places.js) ---------- */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#120d0a 50% 0/100% 100% no-repeat;pointer-events:none}
 .cnd{position:absolute;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.34),rgba(255,140,50,.1) 45%,transparent 68%);animation:cnd 3.4s ease-in-out infinite}
@@ -1334,6 +1370,17 @@ const GLYPH = {
   tornado: '<path d="M7 9h34M10 16h28M14 23h20M17 30h14M20 37h8M23 43h3"/>',
   crucible: '<path class="f" d="M10 16h28l-4 22a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z"/><path d="M7 16h34"/><path class="s" d="M19 9c2 2 4 2 5 0s3-2 5 0"/>',
   cauldron: '<path class="f" d="M7 19h34c0 13-7 21-17 21S7 32 7 19z"/><path d="M5 19h38M12 40l-2 4M36 40l2 4"/><circle cx="18" cy="12" r="2.5"/><circle cx="27" cy="8" r="3"/>',
+  // усиления похода (версия 13)
+  tongs: '<path d="M18 6c-2 9 1 14 6 18s8 9 6 18M30 6c2 9-1 14-6 18s-8 9-6 18"/><circle class="s" cx="24" cy="24" r="2.6"/><path d="M15 6h6M27 6h6"/>',
+  ladle: '<path class="f" d="M7 27h22c0 8-5 13-11 13S7 35 7 27z"/><path d="M29 27c4-3 5-9 7-19M36 8c1-3 5-3 5 0"/>',
+  shelf: '<path class="f" d="M6 34h36v5H6z"/><path d="M10 39v4M38 39v4"/><path class="f" d="M12 34v-9l3-4v-6h5v6l3 4v9zM29 34V20h8v14z"/><path d="M29 25h8"/>',
+  spyglass: '<path class="f" d="M7 31l5 9 11-6-5-9zM19 24l5 9 10-6-5-8zM30 18l5 9 7-4-5-9z"/>',
+  glue: '<path class="f" d="M12 20h24l-2 20a3 3 0 0 1-3 2H17a3 3 0 0 1-3-2z"/><path d="M10 20h28M28 20L36 5M17 20c0 6 3 5 3 10s4 5 4 0-1-5 1-10"/>',
+  bell: '<path class="f" d="M24 8c8 0 11 6 11 14 0 7 2 9 5 12H8c3-3 5-5 5-12 0-8 3-14 11-14z"/><path d="M24 4v4M7 34h34"/><path class="s" d="M20 37h8a4 4 0 0 1-8 0z"/>',
+  broom: '<path d="M39 6L24 24"/><path class="f" d="M18 20l10 9c-1 7-8 13-19 13 1-3 1-5 0-8 4-2 6-7 9-14z"/><path d="M16 25l9 8M14 41l5-7M20 38l3-6"/>',
+  pick: '<path d="M12 42L31 17"/><path class="f" d="M14 9c10-3 21 3 27 17-5-6-10-9-14-10-4-2-8-4-13-7z"/>',
+  chain: '<rect class="f" x="5" y="18" width="18" height="12" rx="6"/><rect class="f" x="25" y="18" width="18" height="12" rx="6"/><path d="M17 24h14"/>',
+  chest: '<path class="f" d="M7 21c0-7 4-11 9-11h16c5 0 9 4 9 11z"/><path class="f" d="M7 21h34v18H7z"/><rect class="s" x="20" y="18" width="8" height="10" rx="1.5"/><path d="M13 21v18M35 21v18"/>',
   // наука и лавка (версия 5)
   bench: '<path class="f" d="M5 18h38v6H5z"/><path d="M10 24v17M38 24v17M10 34h28M15 18v-6h7v6M29 18l5-9 4 2-4 7"/>',
   glasshouse: '<path class="f" d="M7 42V21L24 8l17 13v21z"/><path d="M7 21h34M24 8v34M15.5 14.5V42M32.5 14.5V42M7 32h34"/>',
@@ -4248,6 +4295,314 @@ function mgSanitize(g) {
   return g;
 }
 
+/* ===== js/52-quest.js ===== */
+// ===================== «Слияние»: поход к печи (движок) =====================
+// Семь этапов на том же поле 6×7. У каждого — цель и запас ходов; после этапа — одно из трёх усилений до конца похода.
+// В походе стихии влияют на соседей места слияния: следующую по кругу кормят (+1 ступень), ту, что напротив, гасят (−1, слабейшая пропадает).
+// Круг: Воздух раздувает Огонь, от Огня остаётся зола — Земля, из Земли бьют ключи — Вода, Вода паром уходит в Воздух.
+// Клетка: null | { c: 0…3, t } | { c: 's' } сажа (исчезает от слияния рядом) | { c: 'b' } завал (остаётся) | { c: 'f' } печь (последний этап)
+const MQ_RING = [3, 0, 2, 1]; // номера в MG_CHAINS: Воздух, Огонь, Земля, Вода
+const mqFeeds = (c) => MQ_RING[(MQ_RING.indexOf(c) + 1) % 4];
+const mqCools = (c) => MQ_RING[(MQ_RING.indexOf(c) + 2) % 4];
+const MQ_N = 7, MQ_FURN = [20, 21, 26, 27]; // печь — четыре клетки посередине
+const MQ_HEATS = [
+  { name: 'Тёплая', d: 'Обычный поход.' },
+  { name: 'Жаркая', d: 'На каждом этапе на три хода меньше.' },
+  { name: 'Раскалённая', d: 'И завалов больше.' },
+  { name: 'Белая', d: 'И на каждом этапе оседает сажа.' },
+  { name: 'Чёрная', d: 'И печь просит четыре раза, а не три.' },
+];
+// Усиления: tool — кнопка с зарядами на этап (ch, 0 — сколько угодно), остальные действуют сами. s — короткое имя под кнопкой, max — сколько раз можно взять
+const MQ_UPS = [
+  { id: 'shelf', name: 'Полка', g: 'shelf', c: '#c98a54', tool: 1, ch: 0, d: 'Отложите элемент на полку и возьмите, когда понадобится.' },
+  { id: 'tongs', name: 'Щипцы', g: 'tongs', c: '#d7dde6', tool: 1, ch: 2, max: 2, cell: 1, d: 'Два раза за этап уберите с поля любой элемент или сажу. Ход не тратится.' },
+  { id: 'ladle', name: 'Черпак', g: 'ladle', c: '#e8b85a', tool: 1, ch: 3, max: 2, cell: 2, d: 'Три раза за этап переставьте элемент на свободную клетку. Ход не тратится.' },
+  { id: 'drain', name: 'Слив', g: 'drop', c: '#4aa3ff', tool: 1, ch: 4, max: 2, d: 'Четыре раза за этап вылейте «Сейчас», не тратя хода.' },
+  { id: 'bellows', name: 'Меха', g: 'swirl', c: '#a8e0f0', tool: 1, ch: 1, max: 2, cell: 1, d: 'Раз за этап поднимите любой элемент на ступень. Ход не тратится.' },
+  { id: 'swap', name: 'Два ковша', s: 'Ковши', g: 'crucible', c: '#ff8a3a', tool: 1, ch: 0, d: 'Меняйте местами «Сейчас» и «Потом» сколько угодно.' },
+  { id: 'tube', name: 'Подзорная труба', g: 'spyglass', c: '#9fd8ff', d: 'Видно не один, а четыре следующих элемента.' },
+  { id: 'hour', name: 'Песочные часы', g: 'hourglass', c: '#ffd78a', max: 2, d: 'На каждом этапе на четыре хода больше.' },
+  { id: 'merc', name: 'Ртутная жила', g: 'sym_merc', c: '#d7dde6', d: 'Каждый восьмой элемент из котла — Ртуть.' },
+  { id: 'twin', name: 'Клей мастера', g: 'glue', c: '#ffb04a', d: 'Элементам третьей ступени и выше хватает двух одинаковых.' },
+  { id: 'four', name: 'Щедрый котёл', g: 'cauldron', c: '#7fe0b0', d: 'Слияние четырёх и больше поднимает сразу на две ступени.' },
+  { id: 'calm', name: 'Перемирие', g: 'moon', c: '#c8b8ff', d: 'Стихии больше не гасят друг друга.' },
+  { id: 'echo', name: 'Долгое эхо', g: 'bell', c: '#ffd78a', d: 'Слияние кормит соседей и наискосок.' },
+  { id: 'warm', name: 'Тёплый котёл', g: 'heat', c: '#ff8a3a', max: 2, d: 'Из котла чаще выходят вторые и третьи ступени.' },
+  { id: 'broom', name: 'Метла', g: 'broom', c: '#d0a060', d: 'Слияние счищает сажу и наискосок, а на новом этапе её меньше.' },
+  { id: 'pick', name: 'Кирка', g: 'pick', c: '#c8c0b0', d: 'Слияние рядом с завалом разбивает его.' },
+  { id: 'scent', name: 'Чутьё', g: 'eye', c: '#7fe0b0', d: 'Нужные стихии выходят из котла чаще.' },
+  { id: 'breath', name: 'Второе дыхание', g: 'heart', c: '#ff7d6c', d: 'Один раз за поход: кончились ходы — будет ещё десять.' },
+  { id: 'chain', name: 'Цепная реакция', g: 'chain', c: '#ffb04a', d: 'Два слияния и больше за один ход — и ход не потрачен.' },
+  { id: 'stock', name: 'Кладовая', g: 'chest', c: '#c98a54', d: 'Оставшиеся ходы целиком переходят на следующий этап.' },
+  { id: 'yeast', name: 'Закваска', g: 'star', c: '#ffe08a', d: 'Этап начинается с третьей ступени нужной стихии на поле.' },
+  { id: 'sealF', name: 'Печать Огня', g: 'tri_up', c: '#ff8a3a', d: 'Слияние Огня сжигает сажу по всему ряду и столбцу.' },
+  { id: 'sealW', name: 'Печать Воды', g: 'tri_dn', c: '#4aa3ff', d: 'Каждое второе слияние Воды возвращает ход.' },
+  { id: 'sealE', name: 'Печать Земли', g: 'tri_dn_l', c: '#d0a060', d: 'Слияние Земли кормит всех соседей, какой бы стихии они ни были.' },
+  { id: 'sealA', name: 'Печать Воздуха', g: 'tri_up_l', c: '#a8e0f0', d: 'После слияния Воздуха следующий элемент из котла — на ступень выше.' },
+];
+const MQ_UP = {}; for (const u of MQ_UPS) MQ_UP[u.id] = u;
+const mqHas = (G, id) => { let n = 0; for (const x of G.ups) if (x === id) n++; return n; };
+
+// Виды этапов. need(st) — что нужно, soot/rock — сколько клеток занято, every — что случается каждые N ходов
+const MQ_KINDS = {
+  melt: { name: 'Растопка', d: 'Печь ещё молчит. Начните с малого.' },
+  ring: { name: 'Круг стихий', d: 'Слияние кормит соседей следующей стихии. Устройте это несколько раз.' },
+  soot: { name: 'Сажа в трубе', d: 'Сажа исчезает от слияния рядом.' },
+  rock: { name: 'Завал', d: 'На камни ничего не поставить.' },
+  wind: { name: 'Сквозняк', d: 'Каждые шесть ходов один элемент остывает на ступень.' },
+  damp: { name: 'Копоть', d: 'Каждые четыре хода на пустую клетку садится сажа.' },
+  two: { name: 'Двойной заказ', d: 'Нужны две стихии сразу.' },
+  furn: { name: 'Неспокойная печь', d: 'Печь глотает то, что просит, если оно окажется рядом. Голодная — выдыхает сажу, сытая — забирает её обратно.' },
+};
+const MQ_MOVES = { melt: 33, ring: 30, soot: 30, rock: 39, wind: 40, damp: 39, two: 46, furn: 64 };
+const mqRnd = (G) => { G.rc = (G.rc || 0) + 1; return seedRnd(G.seed * 13 + G.rc * 104729 + 7); };
+const mqKinds = (seed) => { const r = seedRnd(seed * 7 + 11), mid = r.shuffle(['soot', 'rock', 'wind', 'damp', 'two']); return ['melt', 'ring', ...mid.slice(0, 4), 'furn']; };
+
+function mqNew(heat, seed) {
+  const G = { v: 1, seed: seed || RND.int(1, 2 ** 30), heat: Math.min(5, Math.max(1, heat || 1)), st: 0, ups: [], cells: [], next: [], left: 0, bonus: 0, rc: 0, rn: 0, n: 0, merges: 0, chain: 0, over: 0, pick: null };
+  mqStage(G);
+  return G;
+}
+function mqStage(G) {
+  const st = G.st, kind = mqKinds(G.seed)[st], K = MQ_KINDS[kind], r = seedRnd(G.seed * 101 + st * 977 + 5), N = MG_W * MG_H;
+  G.kind = kind; G.pick = null; G.done = 0; G.hold = null; G.wt = 0; G.lift = 0; G.fire = 0; G.sn = 0;
+  // стихии этапа: соседи по кругу, иначе кормить некого
+  const from = r.int(0, 3), cn = kind === 'melt' ? 2 : st < 4 ? 3 : 4;
+  G.els = Array.from({ length: cn }, (_, i) => MQ_RING[(from + i) % 4]);
+  const el = r.shuffle(G.els.slice()), late = st >= 4 ? 1 : 0;
+  const make = (c, t, n) => ({ k: 'make', c, t, n, have: 0 });
+  G.goals = kind === 'melt' ? [make(el[0], 2, 2)] : kind === 'ring' ? [{ k: 'ring', n: 6, have: 0 }]
+    : kind === 'soot' ? [{ k: 'soot', n: 0, have: 0 }] : kind === 'two' ? [make(el[0], 2, 2 + late), make(el[1], 2, 2)]
+      : kind === 'furn' ? [{ k: 'feed', n: G.heat >= 5 ? 4 : 3, have: 0, want: Array.from({ length: G.heat >= 5 ? 4 : 3 }, (_, i) => ({ c: el[i], t: i ? 3 : 2 })) }]
+        : [make(el[0], 3, 1 + (late && kind === 'rock' ? 0 : 0)), ...(late ? [make(el[1], 2, 1)] : [])];
+  G.cells = Array(N).fill(null);
+  if (kind === 'furn') for (const p of MQ_FURN) G.cells[p] = { c: 'f' };
+  const put = (it, n) => { for (let i = 0, g = 0; i < n && g < 400; g++) { const p = r.int(0, N - 1); if (G.cells[p] || (kind === 'furn' && it.c !== 0 && it.c !== 1 && it.c !== 2 && it.c !== 3 && mgNb(p).some((q) => MQ_FURN.includes(q)))) continue; G.cells[p] = { ...it }; i++; } };
+  put({ c: 'b' }, (kind === 'rock' ? 6 + late : 0) + (G.heat >= 3 && kind !== 'melt' ? 2 : 0));
+  const soot = kind === 'soot' ? 11 + 2 * late - 3 * mqHas(G, 'broom') : 0;
+  put({ c: 's' }, soot);
+  if (kind === 'soot') G.goals[0].n = soot;
+  for (let i = 0; i < 5; i++) put({ c: r.pick(G.els), t: 0 }, 1);
+  if (mqHas(G, 'yeast')) { const w = mqWant(G); put({ c: w.length ? r.pick(w) : r.pick(G.els), t: 2 }, 1); }
+  for (let p = 0; p < N; p++) if (G.cells[p] && mqGroup(G.cells, p).length >= 3) G.cells[p] = null;
+  G.next = [];
+  while (G.next.length < 5) G.next.push(mqRoll(G));
+  G.max = G.left = MQ_MOVES[kind] + 4 * mqHas(G, 'hour') + (G.bonus || 0) - (G.heat >= 2 ? 3 : 0);
+  G.bonus = 0;
+  G.ch = {};
+  for (const u of MQ_UPS) if (u.tool && u.ch && mqHas(G, u.id)) G.ch[u.id] = u.ch * mqHas(G, u.id);
+}
+// Каких стихий ещё не хватает до цели
+function mqWant(G) {
+  const w = [];
+  for (const g of G.goals) if (g.have < g.n) { if (g.k === 'make') w.push(g.c); if (g.k === 'feed') w.push(g.want[g.have].c); }
+  return w;
+}
+function mqRoll(G) {
+  G.rn++;
+  const r = seedRnd(G.seed * 31 + G.rn * 7919 + 3), x = r(), rare = G.rn <= 5 ? 0 : G.heat >= 4 ? 0.02 : 0.035; // поход начинается с обычных элементов
+  let it;
+  if (mqHas(G, 'merc') && G.rn % 8 === 0) it = { c: 'w', t: 0 };
+  else if (x < rare) it = { c: 'w', t: 0 };
+  else if (x < rare * 2) it = { c: 'x', t: 0 };
+  else {
+    const w = mqWant(G), k = mqHas(G, 'scent') ? 4 : 1.8, ws = G.els.map((c) => (w.includes(c) ? k : 1));
+    let y = r() * ws.reduce((a, b) => a + b, 0), i = 0;
+    while (y > ws[i] && i < ws.length - 1) y -= ws[i++];
+    const h = mqHas(G, 'warm'), z = r(), p2 = 0.03 + 0.015 * G.st + 0.05 * h, p1 = 0.2 + 0.025 * G.st + 0.14 * h;
+    it = { c: G.els[i], t: z < p2 ? 2 : z < p2 + p1 ? 1 : 0 };
+  }
+  if (G.lift && typeof it.c === 'number') { it.t = Math.min(MG_TOP, it.t + 1); G.lift = 0; }
+  return it;
+}
+const mqIs = (it) => !!it && typeof it.c === 'number';
+function mqGroup(cells, p) {
+  const it = cells[p];
+  if (!mqIs(it)) return [];
+  const seen = new Set([p]), stack = [p];
+  while (stack.length) for (const n of mgNb(stack.pop())) { const x = cells[n]; if (!seen.has(n) && mqIs(x) && x.c === it.c && x.t === it.t) { seen.add(n); stack.push(n); } }
+  return [...seen];
+}
+// Соседи по сторонам и наискосок
+function mqAll(p) {
+  const x = p % MG_W, y = Math.floor(p / MG_W), out = [];
+  for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if ((a || b) && x + a >= 0 && x + a < MG_W && y + b >= 0 && y + b < MG_H) out.push(p + a + b * MG_W);
+  return out;
+}
+const mqNeed = (G, t) => (t >= 2 && mqHas(G, 'twin') ? 2 : 3);
+function mqWild(G, p) {
+  let best = null;
+  for (const n of mgNb(p)) {
+    const it = G.cells[n];
+    if (!mqIs(it)) continue;
+    const test = G.cells.slice(); test[p] = { c: it.c, t: it.t };
+    const size = mqGroup(test, p).length;
+    if (size >= mqNeed(G, it.t) && (!best || it.t > best.t || (it.t === best.t && size > best.size))) best = { c: it.c, t: it.t, size };
+  }
+  if (best) return { c: best.c, t: best.t };
+  const nb = mgNb(p).map((n) => G.cells[n]).filter(mqIs);
+  return { c: nb.length ? nb[0].c : G.els[0], t: 0 };
+}
+// Элемент появился или вырос: засчитать цели «получить»; печь глотает то, что просит
+function mqCount(G, c, was, t) { for (const g of G.goals) if (g.k === 'make' && g.c === c && t >= g.t && was < g.t) g.have = Math.min(g.n, g.have + 1); }
+function mqEat(G) {
+  const g = G.goals.find((x) => x.k === 'feed'), out = [];
+  for (let again = !!g; again && g.have < g.n;) {
+    again = false;
+    const w = g.want[g.have];
+    for (const f of MQ_FURN) for (const p of mgNb(f)) { const it = G.cells[p]; if (!again && mqIs(it) && it.c === w.c && it.t >= w.t) { out.push({ p, it }); G.cells[p] = null; g.have++; again = true; } }
+  }
+  // сытая печь вдыхает всю сажу обратно
+  if (out.length) for (let p = 0; p < G.cells.length; p++) if (G.cells[p] && G.cells[p].c === 's') G.cells[p] = null;
+  return out;
+}
+// Разобрать поле после того, как в клетках from что-то появилось. Каждый шаг — событие со снимком поля, чтобы показать цепочку по частям
+function mqResolve(G, from, ev) {
+  const q = from.slice(); let steps = 0;
+  const eat0 = mqEat(G); if (eat0.length) ev.push({ k: 'eat', eat: eat0, cells: G.cells.slice() });
+  while (q.length && steps < 40) {
+    const p = q.shift(), it = G.cells[p];
+    if (!mqIs(it)) continue;
+    const grp = mqGroup(G.cells, p);
+    if (grp.length < mqNeed(G, it.t)) continue;
+    steps++; G.merges++;
+    const t = Math.min(MG_TOP, it.t + (grp.length >= 4 && mqHas(G, 'four') ? 2 : 1)), e = { k: 'merge', p, from: grp, it: { c: it.c, t }, feed: [], cool: [], soot: [], rock: [] };
+    for (const x of grp) G.cells[x] = null;
+    G.cells[p] = e.it;
+    mqCount(G, it.c, it.t >= MG_TOP ? MG_TOP : -1, t);
+    // сажа и завалы вокруг слившихся
+    const near = new Set(); for (const x of grp) for (const n of mqHas(G, 'broom') ? mqAll(x) : mgNb(x)) near.add(n);
+    if (it.c === 0 && mqHas(G, 'sealF')) for (let n = 0; n < G.cells.length; n++) if (n % MG_W === p % MG_W || Math.floor(n / MG_W) === Math.floor(p / MG_W)) near.add(n);
+    for (const n of near) if (G.cells[n] && G.cells[n].c === 's') { G.cells[n] = null; e.soot.push(n); }
+    if (mqHas(G, 'pick')) for (const x of grp) for (const n of mgNb(x)) if (G.cells[n] && G.cells[n].c === 'b') { G.cells[n] = null; e.rock.push(n); }
+    for (const g of G.goals) if (g.k === 'soot') g.have = Math.min(g.n, g.have + e.soot.length);
+    // стихии влияют на соседей места слияния
+    const all = it.c === 2 && mqHas(G, 'sealE');
+    for (const n of mqHas(G, 'echo') ? mqAll(p) : mgNb(p)) {
+      const y = G.cells[n];
+      if (!mqIs(y)) continue;
+      if (y.c === mqFeeds(it.c) || all) {
+        if (y.t >= MG_TOP) continue;
+        G.cells[n] = { c: y.c, t: y.t + 1 }; e.feed.push(n); q.push(n); mqCount(G, y.c, y.t, y.t + 1);
+        for (const g of G.goals) if (g.k === 'ring') g.have = Math.min(g.n, g.have + 1);
+      } else if (y.c === mqCools(it.c) && !mqHas(G, 'calm') && mgNb(p).includes(n)) {
+        G.cells[n] = y.t ? { c: y.c, t: y.t - 1 } : null; e.cool.push(n); if (y.t) q.push(n);
+      }
+    }
+    if (it.c === 1 && mqHas(G, 'sealW') && ++G.wt % 2 === 0) { G.left++; e.gain = 1; }
+    if (it.c === 3 && mqHas(G, 'sealA')) G.lift = 1;
+    e.cells = G.cells.slice(); ev.push(e);
+    const eat = mqEat(G); if (eat.length) ev.push({ k: 'eat', eat, cells: G.cells.slice() });
+    q.unshift(p);
+  }
+  return steps;
+}
+const mqDone = (G) => G.goals.every((g) => g.have >= g.n);
+// Конец этапа, похода или ходов — после каждого действия
+function mqSettle(G, ev) {
+  if (mqDone(G)) {
+    G.done = 1;
+    G.bonus = mqHas(G, 'stock') ? Math.min(12, G.left) : Math.min(5, Math.floor(G.left / 2));
+    if (G.st === MQ_N - 1) { G.over = 'win'; ev.push({ k: 'win' }); } else { G.pick = mqOffer(G); ev.push({ k: 'stage' }); }
+    return;
+  }
+  if (G.left <= 0) {
+    if (mqHas(G, 'breath') && !G.used) { G.used = 1; G.left = 10; ev.push({ k: 'breath' }); } else { G.over = 'lose'; ev.push({ k: 'lose', why: 'moves' }); return; }
+  }
+  if (mqStuck(G)) { G.over = 'lose'; ev.push({ k: 'lose', why: 'full' }); }
+}
+// Ходить некуда и убрать нечем
+function mqStuck(G) {
+  if (G.cells.some((x) => !x)) return false;
+  if ([G.next[0], mqHas(G, 'swap') ? G.next[1] : null, G.hold].some((x) => x && x.c === 'x')) return false;
+  return !(G.ch.tongs > 0 || G.ch.bellows > 0);
+}
+function mqPlace(G, p) {
+  if (G.over || G.done) return null;
+  const it = G.next[0], ev = [], x = G.cells[p];
+  if (it.c === 'x') {
+    if (!x || x.c === 'f' || x.c === 'b') return null;
+    ev.push({ k: 'burn', p, it: x, cells: null }); G.cells[p] = null;
+    if (x.c === 's') for (const g of G.goals) if (g.k === 'soot') g.have = Math.min(g.n, g.have + 1);
+    ev[0].cells = G.cells.slice();
+  } else {
+    if (x) return null;
+    const cur = it.c === 'w' ? mqWild(G, p) : { c: it.c, t: it.t };
+    G.cells[p] = cur;
+    ev.push({ k: 'put', p, it: cur, cells: G.cells.slice() });
+    const m = mqResolve(G, [p], ev);
+    G.chain = Math.max(G.chain, m);
+    if (m >= 2 && mqHas(G, 'chain')) { G.left++; ev.push({ k: 'free' }); }
+  }
+  G.n++; G.sn++; G.left--;
+  G.next.shift();
+  if (!mqDone(G)) mqTick(G, ev);
+  G.next.push(mqRoll(G));
+  mqSettle(G, ev);
+  return ev;
+}
+// То, что случается само: сквозняк, копоть, дыхание печи
+function mqTick(G, ev) {
+  const r = mqRnd(G), N = G.cells.length;
+  const drop = () => { const free = []; for (let p = 0; p < N; p++) if (!G.cells[p]) free.push(p); if (free.length < 2) return; const p = r.pick(free); G.cells[p] = { c: 's' }; ev.push({ k: 'soot', p, cells: G.cells.slice() }); };
+  if (G.kind === 'wind' && G.sn % 6 === 0) {
+    const c = []; for (let p = 0; p < N; p++) if (mqIs(G.cells[p]) && G.cells[p].t) c.push(p);
+    if (c.length) { const p = r.pick(c), y = G.cells[p]; G.cells[p] = { c: y.c, t: y.t - 1 }; ev.push({ k: 'chill', p, cells: G.cells.slice() }); mqResolve(G, [p], ev); }
+  }
+  if (G.kind === 'damp' && G.sn % 4 === 0) drop();
+  if (G.kind === 'furn' && G.sn % (G.heat >= 3 ? 5 : 7) === 0) drop();
+  if (G.heat >= 4 && G.kind !== 'furn' && G.kind !== 'damp' && G.sn % 8 === 0) drop();
+}
+// Инструменты. Возвращает события или null, если нельзя
+function mqTool(G, id, p, to) {
+  if (G.over || G.done || !mqHas(G, id)) return null;
+  const ev = [], u = MQ_UP[id];
+  if (u.ch && !(G.ch[id] > 0)) return null;
+  if (id === 'shelf') {
+    if (G.hold) [G.hold, G.next[0]] = [G.next[0], G.hold]; else { G.hold = G.next.shift(); G.next.push(mqRoll(G)); }
+  } else if (id === 'swap') [G.next[0], G.next[1]] = [G.next[1], G.next[0]];
+  else if (id === 'drain') { G.next.shift(); G.next.push(mqRoll(G)); }
+  else if (id === 'tongs') {
+    const x = G.cells[p]; if (!x || (!mqIs(x) && x.c !== 's')) return null;
+    G.cells[p] = null; if (x.c === 's') for (const g of G.goals) if (g.k === 'soot') g.have = Math.min(g.n, g.have + 1);
+    ev.push({ k: 'burn', p, it: x, cells: G.cells.slice() });
+  } else if (id === 'bellows') {
+    const x = G.cells[p]; if (!mqIs(x) || x.t >= MG_TOP) return null;
+    G.cells[p] = { c: x.c, t: x.t + 1 }; mqCount(G, x.c, x.t, x.t + 1); ev.push({ k: 'lift', p, cells: G.cells.slice() }); mqResolve(G, [p], ev);
+  } else if (id === 'ladle') {
+    const x = G.cells[p]; if (!mqIs(x) || to === undefined || G.cells[to]) return null;
+    G.cells[p] = null; G.cells[to] = x; ev.push({ k: 'move', p, to, cells: G.cells.slice() }); mqResolve(G, [to], ev);
+  }
+  if (u.ch) G.ch[id]--;
+  mqSettle(G, ev);
+  return ev;
+}
+// Три усиления на выбор: не больше max, и только те, что ещё пригодятся
+function mqOffer(G) {
+  const r = seedRnd(G.seed * 57 + G.st * 331 + 9), rest = mqKinds(G.seed).slice(G.st + 1), soot = G.heat >= 4 || rest.some((k) => ['soot', 'damp', 'furn'].includes(k)), rock = G.heat >= 3 || rest.includes('rock');
+  const pool = MQ_UPS.filter((u) => mqHas(G, u.id) < (u.max || 1) && (rock || u.id !== 'pick') && (soot || (u.id !== 'broom' && u.id !== 'sealF')) && !(u.id === 'stock' && G.st > 4));
+  const out = r.shuffle(pool).slice(0, 3);
+  // хотя бы одно действует само: три инструмента сразу — это три раза одно и то же
+  if (out.every((u) => u.tool)) { const p = r.shuffle(pool.filter((u) => !u.tool))[0]; if (p) out[2] = p; }
+  return out.map((u) => u.id);
+}
+function mqPick(G, id) {
+  if (!G.pick || !G.pick.includes(id)) return false;
+  G.ups.push(id); G.st++; mqStage(G);
+  return true;
+}
+function mqSanitize(g) {
+  try {
+    if (!g || g.v !== 1 || !Number.isInteger(g.seed) || g.cells.length !== MG_W * MG_H || !(g.st >= 0 && g.st < MQ_N) || !MQ_KINDS[g.kind] || g.next.length !== 5) return null;
+    const it = (x) => x && (x.c === 'w' || x.c === 'x' || (x.c >= 0 && x.c < 4 && Number.isInteger(x.c) && Number.isInteger(x.t) && x.t >= 0 && x.t <= MG_TOP));
+    if (!g.next.every(it) || (g.hold && !it(g.hold)) || !g.cells.every((x) => x === null || ['s', 'b', 'f'].includes(x.c) || (it(x) && mqIs(x)))) return null;
+    if (!Array.isArray(g.goals) || !g.goals.length || !g.goals.every((q) => ['make', 'ring', 'soot', 'feed'].includes(q.k) && q.n > 0 && q.have >= 0) || !g.ups.every((id) => MQ_UP[id]) || !(g.heat >= 1 && g.heat <= 5) || !Number.isFinite(g.left)) return null;
+    if (g.pick && !g.pick.every((id) => MQ_UP[id])) return null;
+    if (g.done && !g.over && !g.pick) return null;
+    return g;
+  } catch (e) { return null; }
+}
+
 /* ===== js/60-ui.js ===== */
 // ===================== Оболочка: вкладки, окна, всплывашки, настройки =====================
 const UI = { tab: 'disc', sheet: null, over: null, touchedAt: 0, back: null };
@@ -4387,7 +4742,7 @@ const HELP = {
   disc: ['Открытия', '<p>Смешивайте два вещества — если такой рецепт есть, откроется новое. Начало — четыре стихии: Огонь, Вода, Земля, Воздух.</p><p>Коснитесь вещества — оно ляжет в котёл. Второе касание — смешать. Можно смешать вещество с самим собой: коснитесь его дважды.</p><h3>Если не вышло</h3><p>Котёл всё равно отвечает. <b>Искры</b> — у вещества есть пара среди того, что уже открыто, но не эта. <b>Гул</b> — вы близко: пара из того же раздела, что и второе вещество. <b>Дым</b> — ни у одного из двух сейчас пары нет, вернитесь к ним позже.</p><p>На веществе остаётся огонёк, пока его пара не найдена. Выберите такое вещество: разделы, с которыми котёл гудел, засветятся, а то, что с ним уже пробовали, побледнеет.</p><p>Потускневшие вещества уже ничего нового не дадут — все рецепты с ними найдены. Долгое касание — описание, рецепты и что уже пробовали.</p><h3>Дневник мастера</h3><p>На пергаменте — загадка о веществе, которое уже можно получить. У мастера свои прозвища для веществ, к ним привыкаешь. За каждые три разгаданные — подсказка. Ещё в дневнике появляются записи: что делал мастер и куда он пропал.</p><h3>Подсказки</h3><p>Подсказка подсвечивает одно вещество рецепта; вторая по тому же рецепту — оба. Новая подсказка — за каждые 4 открытия.</p><h3>Цель</h3><p>Великое делание: получить Философский камень. После этого можно открывать всё остальное.</p>'],
   shop: ['Лавка', '<p>У каждого ингредиента три свойства: <b>Жар / Холод</b>, <b>Жизнь / Смерть</b>, <b>Свет / Тьма</b>. В котле они складываются, а противоположные гасят друг друга: Жар 3 и Холод 2 дают Жар 1.</p><h3>Что нужно посетителю</h3><p>Чисел он не назовёт — расскажет, что случилось. Поймите сами, какое свойство поможет: согреть и растопить — <b>Жар</b>, остудить — <b>Холод</b>, вылечить и оживить — <b>Жизнь</b>, отравить и вывести — <b>Смерть</b>, осветить, прояснить голову, развеселить — <b>Свет</b>, спрятать, усыпить, заглушить — <b>Тьма</b>.</p><p>Сила — по серьёзности беды, ступеней пять: пустяк, обычное дело, серьёзно, беда на весь город и настоящее чудо. Сколько это в делениях, поймёте на опыте: ступени всегда одни и те же. «Кому что помогло» в журнале хранит все удачи.</p><p>Просят и о втором свойстве («и чтобы чуть светилось»), и чтобы чего-то не было («только не греть»), и «в меру».</p><p>Что вышло, видно <b>только после варки</b>. Похоже — предложите. Почти то — возьмут дешевле. Не то — скажут, чего не хватает. Каждая варка, ошибка и «Расспросить» — минус одно деление терпения.</p><h3>Реакции</h3><p>Некоторые пары в одном котле добавляют что-то своё. Какие — откроете сами. «Журнал» помнит всё, что вы варили, и все найденные реакции.</p><h3>День</h3><p>Утром — рынок, котёл, наука и всё, что вы успели построить. Потом посетители по одному. Вечером — аренда. Слишком большой долг — и лавку закроют.</p><p>Очень сильное зелье (на 2 больше, чем просили) — чаевые. Сварили с первого раза — лишнее знание. Репутация открывает ингредиенты и приводит людей.</p><h3>Наука</h3><p>54 исследования в шести ветвях, ветви переплетаются. Платят знаниями и золотом. На развилках выбирают один путь из двух — навсегда. Знания дают посетители, новые виды зелий, реакции, заказы, походы и рукописи.</p><h3>Цель</h3><p>В конце каждой ветви — Великая работа. Их шесть, и каждая делает лавку знаменитее. Закончить можно любую, можно все. Дальше лавка работает сколько хотите.</p>'],
   puz: ['Головоломки', '<p>Вещества и рецепты здесь свои — запасы старого мастера. В «Открытиях» их нет, подсмотреть там нечего.</p><p>В большинстве глав нужно получить вещество из цели. Правило «А + Б → В» тратит по одному А и Б; «→ 2 В» даёт сразу два. Часть правил — ловушки. Попали в тупик — отмените ход или начните заново.</p><h3>Шесть глав</h3><p><b>Расчёт.</b> Всё на виду, но запасов в обрез.</p><p><b>Тесный стол.</b> Всё сваренное занимает склянку, а их две-четыре. Запасы на полке места не занимают. Лишнее можно вылить: коснитесь склянки дважды.</p><p><b>Без этикеток.</b> Известно, какие вещества есть, но не где какое. Смешивайте склянки попарно и отмечайте в таблице, что узнали. Опыты не бесконечны.</p><p><b>Скоропортящееся.</b> Число у часов — сколько смешиваний вещество проживёт. Каждое смешивание старит всё, что стоит на столе.</p><p><b>Кляксы.</b> Чем кончаются некоторые правила, узнаете, только смешав. Есть порядок, при котором цель выходит наверняка.</p><p><b>Всё сразу.</b> Последний уровень — Великий магистерий.</p><h3>Звёзды</h3><p>★★★ — самым коротким путём и без отмен. ★★ — на одно смешивание длиннее или до трёх отмен. В склянках без этикеток: ★★★ — опытов не больше нужного, и ответ доказан, а не угадан. «Заново» — новая попытка с чистого листа: сначала разберитесь, потом пройдите чисто. Кляксы и склянки при этом перемешиваются.</p><p>Решили шесть уровней главы — открылась следующая. Решили все десять — в главе появляется свободная игра.</p>'],
-  merge: ['Слияние', '<p>Из котла выходит элемент — коснитесь свободной клетки, чтобы поставить его. Три одинаковых элемента, которые касаются сторонами, сливаются в элемент ступенью выше — на той клетке, куда вы поставили последний. Новый элемент может слиться дальше.</p><p>Четыре стихии — четыре цепочки по семь ступеней. Сначала в игре две стихии, потом три и четыре. Три высших элемента одной стихии сливаются в Квинтэссенцию: клетки освобождаются, очков много.</p><h3>Особые</h3><p><b>Ртуть</b> становится тем, что даст слияние повыше. <b>Тигель</b> сжигает любой элемент на поле.</p><p>Поле заполнилось — партия окончена. Подсвеченные клетки — там слияние будет сразу.</p>'],
+  merge: ['Слияние', '<p>Из котла выходит элемент — коснитесь свободной клетки, чтобы поставить его. Три одинаковых элемента, которые касаются сторонами, сливаются в элемент ступенью выше — на той клетке, куда вы поставили последний. Новый элемент может слиться дальше.</p><p><b>Ртуть</b> превращается в то, что даст слияние повыше. <b>Тигель</b> сжигает любой элемент на поле.</p><h3>Поход к печи</h3><p>Семь этапов, у каждого цель и запас ходов. Не успели или заполнили поле — поход окончен. После этапа выберите одно из трёх усилений, оно ваше до конца похода. Половина оставшихся ходов, но не больше пяти, переходит дальше.</p><p>В походе стихии влияют на соседей. Слияние <b>кормит</b> следующую стихию по кругу: Воздух — Огонь, Огонь — Землю, Земля — Воду, Вода — Воздух. Накормленный сосед вырастает на ступень. Стихию напротив слияние <b>гасит</b>: Огонь и Вода, Земля и Воздух.</p><p>Сажа пропадает от слияния рядом. Завалы остаются. Печь на последнем этапе глотает то, что просит, если собрать это рядом с ней.</p><p>Победили — открывается следующий жар печи, всего их пять.</p><h3>На рекорд</h3><p>Поле без конца. Сначала две стихии, потом три и четыре, соседей они не трогают. Три высших элемента одной стихии дают Квинтэссенцию — ' + fmt(MG_QUINT) + ' очков, и клетки свободны. Поле заполнилось — партия окончена.</p>'],
 };
 function openHelp() {
   const h = HELP[UI.tab];
@@ -4423,7 +4778,7 @@ ACT.doReset = (el) => {
   if (m === 'disc') { DISC = discNew(); saveDisc(); }
   if (m === 'shop') shopStart();
   if (m === 'puz') { PUZ = puzNewState(); savePuz(); }
-  if (m === 'merge') { MG.g = null; saveMerge(); }
+  if (m === 'merge') { MG.g = null; saveMerge(); MQ.g = null; MG.view = 'hub'; saveQuest(); }
   closeSheet();
   toast('Готово: ' + RESET_NAME[m] + ' — заново');
   go(m);
@@ -6055,9 +6410,10 @@ ACT.botCheck = () => {
 };
 
 /* ===== js/68-merge-ui.js ===== */
-// ===================== «Слияние»: экран =====================
+// ===================== «Слияние»: игра на рекорд (экран) =====================
+// Выбор режима и поход — 69-quest-ui.js
 // alc:merge — текущая партия; alc:mgBest — рекорды {score, top, quint, games}
-const MG = { g: null, best: { score: 0, top: 0, quint: 0, games: 0 }, busy: false };
+const MG = { g: null, best: { score: 0, top: 0, quint: 0, games: 0 }, busy: false, view: 'hub' };
 function saveMerge() { store.set('merge', MG.g); store.set('mgBest', MG.best); }
 function mgItemMed(it, cls) {
   if (it.c === 'w') return med('sym_merc', '#d7dde6', cls);
@@ -6092,7 +6448,9 @@ function mgTips(G, now) {
 }
 TABS.merge = {
   render() {
-    setTitle('Слияние');
+    if (MG.view === 'run' && MQ.g) return mqRunView();
+    if (MG.view !== 'end') return mgHubView();
+    setTitle('На рекорд', mgHub);
     if (!MG.g) { MG.g = mgNew(); saveMerge(); }
     const G = MG.g;
     const hints = G.over ? new Set() : mgHints(G);
@@ -6191,6 +6549,232 @@ ACT.mgChains = () => {
     + '<p class="small muted" style="margin-top:12px">Рекорд: ' + fmt(MG.best.score) + ' · партий: ' + MG.best.games + (MG.best.quint ? ' · больше всего Квинтэссенций за партию: ' + MG.best.quint : '') + '</p>';
   openSheet('Цепочки стихий', html);
 };
+
+/* ===== js/69-quest-ui.js ===== */
+// ===================== «Слияние»: выбор режима и поход к печи (экран) =====================
+// alc:quest — начатый поход; alc:mqBest — { wins: {жар: побед}, far: дальше всего (этапов пройдено), runs, ups: {id: 1 — встречалось}, heat: выбранный жар }
+// MG.view: 'hub' — выбор режима, 'end' — игра на рекорд, 'run' — поход
+const MQ = { g: null, best: { wins: {}, far: 0, runs: 0, ups: {}, heat: 1 }, arm: null, from: null };
+function saveQuest() { store.set('quest', MQ.g); store.set('mqBest', MQ.best); store.set('mgView', MG.view); }
+function questLoad() {
+  MQ.g = mqSanitize(store.get('quest', null));
+  if (MQ.g && MQ.g.over) MQ.g = null;
+  const b = store.get('mqBest', null) || {}, n = (x, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+x) || lo));
+  const wins = {}; for (let h = 1; h <= 5; h++) if (b.wins && b.wins[h] > 0) wins[h] = n(b.wins[h], 1, 1e6);
+  const ups = {}; for (const u of MQ_UPS) if (b.ups && b.ups[u.id]) ups[u.id] = 1;
+  MQ.best = { wins, far: n(b.far, 0, MQ_N), runs: n(b.runs, 0, 1e6), ups, heat: 1 };
+  MQ.best.heat = n(b.heat, 1, mqHeatMax());
+  const v = store.get('mgView', 'hub');
+  MG.view = v === 'end' || (v === 'run' && MQ.g) ? v : 'hub';
+}
+const mqHeatMax = () => { let h = 1; while (h < 5 && MQ.best.wins[h]) h++; return h; };
+const mqWins = () => sum(Object.values(MQ.best.wins));
+function mgGo(v) { MG.view = v; MQ.arm = MQ.from = null; saveQuest(); window.scrollTo(0, 0); render(); }
+const mgHub = () => { if (!MG.busy) mgGo('hub'); };
+
+// ---------- выбор режима ----------
+const questSkin = () => skin('quest', () => {
+  let b = ''; const R = seedRnd(5);
+  for (let y = 0; y < 5; y++) for (let x = -1; x < 10; x++) b += '<rect x="' + (x * 42 + (y % 2 ? 20 : 0)) + '" y="' + y * 26 + '" width="39" height="23" rx="4" fill="' + ['#3a2d26', '#33271f', '#41332a'][R.int(0, 2)] + '"/>';
+  let sp = ''; for (let i = 0; i < 26; i++) sp += '<circle cx="' + (96 + R() * 168).toFixed(0) + '" cy="' + (14 + R() * 82).toFixed(0) + '" r="' + (0.8 + R() * 1.6).toFixed(1) + '" fill="#ffd08a" opacity="' + (0.4 + R() * 0.6).toFixed(2) + '"/>';
+  return svgImg(360, 124, '<defs>' + rg('q', '#ff8a2a', 0.95) + rg('q2', '#ffd27a', 1) + '</defs><rect width="360" height="124" fill="#17100c"/>' + b
+    + '<path d="M104 124V74a76 76 0 0 1 152 0v50z" fill="#1a110c" stroke="#6e5a4c" stroke-width="12"/><path d="M104 124V74a76 76 0 0 1 152 0v50z" fill="none" stroke="#120c09" stroke-width="2"/><ellipse cx="180" cy="122" rx="120" ry="104" fill="url(#q)"/>'
+    + '<path d="M128 124c-4-26 12-32 14-54 12 10 12 22 12 28 6-16 20-26 18-52 20 16 26 36 24 54 6-6 8-14 7-22 14 14 22 28 18 46z" fill="#ff7a24"/><path d="M146 124c-2-18 10-22 12-36 10 8 12 16 14 22 6-10 10-18 10-28 14 14 24 26 18 42z" fill="#ffc24a"/><ellipse cx="180" cy="122" rx="30" ry="20" fill="url(#q2)"/>'
+    + '<path d="M92 124h176" stroke="#8a7464" stroke-width="7"/>' + sp, 'xMidYMid slice');
+});
+function mgHubView() {
+  setTitle('Слияние');
+  const Q = MQ.g, B = MQ.best, hm = mqHeatMax(), h = MQ_HEATS[B.heat - 1], seen = Object.keys(B.ups).length;
+  let html = '<div class="places-m"><div class="card mode"><div class="mode-h ' + questSkin() + '" aria-hidden="true"></div><div class="mode-t"><span class="grow">Поход к печи</span>' + (mqWins() ? '<span class="small muted nowrap">побед: ' + mqWins() + '</span>' : '') + '</div>'
+    + '<div class="chap-d">Семь этапов, у каждого своя цель. После этапа выберите одно из трёх усилений. Стихии влияют друг на друга.</div>';
+  if (Q) html += '<div class="small" style="margin-bottom:12px">Сейчас: этап ' + (Q.st + 1) + ' из ' + MQ_N + ' — ' + MQ_KINDS[Q.kind].name + (Q.heat > 1 ? ', жар ' + Q.heat : '') + '</div><div class="btns"><button type="button" class="btn" data-a="mqQuitAsk">Закончить</button><button type="button" class="btn pri" data-a="mqResume">Продолжить</button></div>';
+  else html += '<div class="heat"><span class="small muted">Жар печи</span>' + MQ_HEATS.map((x, i) => '<button type="button" class="hbtn' + (i + 1 === B.heat ? ' on' : '') + '" data-a="mqHeat" data-h="' + (i + 1) + '"' + (i + 1 > hm ? ' disabled' : '') + ' aria-label="Жар ' + (i + 1) + '">' + (i + 1) + (B.wins[i + 1] ? '<i>✓</i>' : '') + '</button>').join('') + '</div>'
+    + '<div class="small muted" style="margin:0 0 12px"><b style="color:var(--gold2)">' + h.name + '.</b> ' + (B.heat > 1 ? 'Всё, что раньше. ' : '') + h.d + (hm < 5 && B.heat === hm ? ' Победите — откроется жар ' + (hm + 1) + '.' : '') + '</div>'
+    + '<button type="button" class="btn pri wide" data-a="mqStart">В поход</button>';
+  html += '<div class="mode-f"><span class="small muted">' + (B.runs ? 'Походов: ' + B.runs + ' · пройдено этапов: до ' + B.far : 'Один поход — минут пятнадцать') + '</span><button type="button" class="btn sm" data-a="mqBook">Усиления ' + seen + '/' + MQ_UPS.length + '</button></div></div>';
+  const G = MG.g, on = G && !G.over && G.n > 0;
+  html += '<div class="card mode"><div class="mode-h ' + chapSkin(5) + '" aria-hidden="true"></div><div class="mode-t"><span class="grow">На рекорд</span><span class="small muted nowrap">рекорд ' + fmt(MG.best.score) + '</span></div><div class="chap-d">Одно поле без конца — пока есть куда ставить. Собирайте цепочки до высших ступеней.</div>'
+    + (on ? '<div class="small" style="margin-bottom:12px">Сейчас: ход ' + G.n + ', ' + fmt(G.score) + ' ' + plural(G.score, 'очко', 'очка', 'очков') + '</div>' : '') + '<button type="button" class="btn ' + (Q ? '' : on ? 'pri ' : '') + 'wide" data-a="mgEndGo">' + (on ? 'Продолжить' : 'Играть') + '</button></div></div>';
+  $('#app').innerHTML = html;
+}
+ACT.mgEndGo = () => { sfx('tap'); mgGo('end'); };
+ACT.mqHeat = (el) => { const h = +el.dataset.h; if (h > mqHeatMax()) return; MQ.best.heat = h; saveQuest(); sfx('tap'); render(); };
+ACT.mqStart = () => { MQ.g = mqNew(MQ.best.heat); MQ.best.runs++; sfx('bubble'); mgGo('run'); mqIntro(); };
+ACT.mqResume = () => { sfx('tap'); mgGo('run'); };
+ACT.mqQuitAsk = () => openSheet('Закончить поход?', '<p>Этот поход пропадёт вместе с усилениями. Рекорды останутся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="mqQuit">Закончить</button></div>');
+ACT.mqQuit = () => { MQ.g = null; closeSheet(); mgGo('hub'); };
+const upMed = (u, cls) => med(u.g, u.c, cls);
+ACT.mqBook = () => openSheet('Усиления', '<p class="small muted">Что встречалось в походах. Остальные ещё впереди.</p><div class="upl">' + MQ_UPS.map((u) => (MQ.best.ups[u.id] ? '<div class="upi">' + upMed(u, 'sm') + '<div class="grow"><b>' + u.name + '</b><div class="small muted">' + u.d + '</div></div></div>' : '<div class="upi far"><span class="med sm" style="--c:#6b5236">?</span><div class="grow small muted">Ещё не встречалось</div></div>')).join('') + '</div>');
+
+// ---------- поход: экран этапа ----------
+const SOOT = '<svg class="soot" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 34c-5-5-2-11 3-12-2-7 5-12 11-9 5-5 14-2 14 5 6 1 8 8 4 12 1 7-7 11-12 7-6 5-17 4-20-3z"/><g class="l"><circle cx="18" cy="24" r="3"/><circle cx="28" cy="20" r="2.2"/><circle cx="31" cy="30" r="3.2"/><circle cx="21" cy="33" r="1.8"/></g></svg>';
+const RUBBLE = '<svg class="rubble" viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M5 40l4-13 9-5 8 5 2 13z"/><path class="b" d="M22 41l3-15 9-5 9 8 1 12z"/><path class="c" d="M14 23l5-10 10-3 7 7-3 8-10 2z"/><path class="h" d="M19 13l10-3M9 27l9-5M25 26l9-5"/></svg>';
+const elC = (c) => MG_CHAINS[c].c, elN = (c) => MG_CHAINS[c].name;
+const EL_ACC = ['Огонь', 'Воду', 'Землю', 'Воздух'];
+const mqMed = (it, cls) => (it.c === 's' ? SOOT : it.c === 'b' ? RUBBLE : mgItemMed(it, cls));
+function mqGoalHtml(G, big) {
+  return G.goals.map((g) => {
+    if (g.k === 'feed') return '<span class="gl-p feed">' + g.want.map((w, i) => '<span class="fw' + (i < g.have ? ' ok' : i === g.have ? ' now' : '') + '">' + mgItemMed(w, big ? 'sm' : 'xs') + (i < g.have ? '<i>✓</i>' : '') + '</span>').join('') + '</span>';
+    return '<span class="gl-p' + (g.have >= g.n ? ' ok' : '') + '">' + (g.k === 'make' ? mgItemMed(g, big ? 'sm' : 'xs') : g.k === 'soot' ? SOOT : WHEEL) + '<b>' + (g.have >= g.n ? '✓' : g.have + '/' + g.n) + '</b>' + '</span>';
+  }).join('');
+}
+const WHEEL = '<svg class="wheel" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#e8d0a0" stroke-width="2.6" stroke-linecap="round"><path d="M31 8.500a17 17 0 0 1 8.5 8.500M39.5 31a17 17 0 0 1-8.5 8.500M17 39.500A17 17 0 0 1 8.5 31M8.5 17A17 17 0 0 1 17 8.5"/></g><circle cx="24" cy="7" r="5.5" fill="#a8e0f0"/><circle cx="41" cy="24" r="5.5" fill="#ff8a3a"/><circle cx="24" cy="41" r="5.5" fill="#d0a060"/><circle cx="7" cy="24" r="5.5" fill="#4aa3ff"/></svg>';
+const mqGoalText = (G) => G.goals.map((g, i) => (g.k === 'make' ? (i ? '' : 'Получите: ') + mgName(g) + (g.n > 1 ? ' ×' + g.n : '') : g.k === 'ring' ? 'Накормите соседей слияниями: ' + g.n + ' ' + plural(g.n, 'раз', 'раза', 'раз') : g.k === 'soot' ? 'Счистите всю сажу' : 'Дайте печи то, что просит: ' + g.want.map((w) => mgName(w)).join(', '))).join(', ') + '.';
+function mqHints(G) {
+  const it = G.next[0], out = new Set();
+  if (MQ.arm) {
+    for (let p = 0; p < G.cells.length; p++) { const x = G.cells[p]; if (MQ.arm === 'ladle' && MQ.from !== null ? !x : mqIs(x) || (MQ.arm === 'tongs' && x && x.c === 's')) out.add(p); }
+    return out;
+  }
+  for (let p = 0; p < G.cells.length; p++) {
+    const x = G.cells[p];
+    if (it.c === 'x') { if (x && (mqIs(x) || x.c === 's')) out.add(p); continue; }
+    if (x) continue;
+    const cur = it.c === 'w' ? mqWild(G, p) : it, test = G.cells.slice(); test[p] = { c: cur.c, t: cur.t };
+    if (mqGroup(test, p).length >= mqNeed(G, cur.t)) out.add(p);
+  }
+  return out;
+}
+const mqCell = (G, x, p) => {
+  if (x && x.c === 'f') return p === MQ_FURN[0] ? '<span class="furn">' + mqFurn(G) + '</span>' : '';
+  return x ? mqMed(x) + mgTier(x) : '';
+};
+function mqFurn(G) {
+  const g = G.goals.find((q) => q.k === 'feed'), w = g && g.want[Math.min(g.have, g.n - 1)];
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 96V46a44 42 0 0 1 88 0v50z" fill="#4a3a30" stroke="#1a110c" stroke-width="3"/><path d="M18 96V50a32 32 0 0 1 64 0v46z" fill="#1a0c06"/><path class="fl" d="M24 96c-3-20 9-26 11-42 9 8 9 17 9 22 5-12 14-20 13-38 15 12 20 28 19 42 4-4 6-10 5-16 8 10 8 22 3 32z" fill="#ff7a24"/><path class="fl b" d="M38 96c-2-14 8-18 9-28 8 6 9 12 11 17 4-8 7-12 7-19 9 9 13 20 9 30z" fill="#ffc24a"/><path d="M4 96h92" stroke="#8a7464" stroke-width="6"/></svg>' + (w && g.have < g.n ? '<span class="want">' + mgItemMed(w, 'md') + '</span>' : '');
+}
+function mqTips(G) {
+  return tipHtml('q1', 'Цель этапа и сколько осталось ходов — вверху. Слияние кормит соседей следующей стихии — они растут на ступень. Стихию напротив оно гасит.')
+    || (G.kind === 'furn' ? tipHtml('q3', 'Печь просит то, что нарисовано в огне. Соберите это рядом с ней — она проглотит и попросит следующее.') : '')
+    || (G.ups.some((id) => MQ_UP[id].tool) ? tipHtml('q2', 'Под полем — ваши инструменты, ход они не тратят. Коснитесь инструмента, потом клетки. Число — сколько раз ещё можно на этом этапе.') : '');
+}
+function mqRunView() {
+  const G = MQ.g;
+  setTitle('Этап ' + (G.st + 1) + ' из ' + MQ_N, mgHub);
+  const now = G.next[0], hints = G.done || G.over ? new Set() : mqHints(G), burn = MQ.arm ? MQ.arm === 'tongs' : now.c === 'x', see = mqHas(G, 'tube') ? 4 : 1;
+  const cells = G.cells.map((x, p) => '<button type="button" class="cell' + (x && x.c === 'f' ? ' fur' : x && x.c === 'b' ? ' rk' : '') + (hints.has(p) ? (burn ? ' burn' : ' can') : '') + (MQ.from === p ? ' from' : '') + '" data-a="mqTap" data-p="' + p + '"' + (x && x.c === 'b' ? ' tabindex="-1"' : '') + ' aria-label="' + (x ? (x.c === 's' ? 'Сажа' : x.c === 'b' ? 'Завал' : x.c === 'f' ? 'Печь' : esc(mgName(x))) : 'Пусто') + '">' + mqCell(G, x, p) + '</button>').join('');
+  const tools = MQ_UPS.filter((u) => u.tool && mqHas(G, u.id)), c = now.c;
+  const say = MQ.arm ? (MQ.arm === 'ladle' && MQ.from !== null ? 'Черпак: теперь свободная клетка' : MQ_UP[MQ.arm].name + ': коснитесь элемента' + (MQ.arm === 'tongs' ? ' или сажи' : ''))
+    : c === 'x' ? 'Тигель: сожгите элемент или сажу' : c === 'w' ? '<b>Ртуть</b> станет тем, что сольётся' : '<b>' + esc(mgName(now)) + '</b> · ' + elN(c) + ' <span style="color:' + elC(mqFeeds(c)) + '">кормит ' + EL_ACC[mqFeeds(c)] + '</span>' + (mqHas(G, 'calm') ? '' : ', гасит ' + EL_ACC[mqCools(c)]);
+  $('#app').innerHTML = (G.pick || G.over ? '' : mqTips(G)) + '<div class="mg2 mq' + (tools.length ? ' tl' : '') + '"><div class="mg-top"><div class="mg-score"><div class="small muted">' + MQ_KINDS[G.kind].name + '</div><div class="goals">' + mqGoalHtml(G) + '</div></div>'
+    + '<div class="mv' + (G.left <= 5 ? ' few' : '') + '"><b id="mqLeft">' + G.left + '</b><span>' + plural(G.left, 'ход', 'хода', 'ходов') + '</span></div>'
+    + '<div class="mg-next"><div class="now">' + mgItemMed(now, 'lg') + '<span>Сейчас</span></div><div class="now">' + (see > 1 ? '<div class="see">' + G.next.slice(1, 1 + see).map((x) => mgItemMed(x, 'xs')).join('') + '</div>' : mgItemMed(G.next[1], 'sm')) + '<span>Потом</span></div></div></div>'
+    + '<div class="mg-name" id="mgName">' + say + '</div>'
+    + '<div class="tray"><div class="board" id="mgBoard">' + cells + '</div></div>'
+    + '<div class="mg-btns">' + (tools.length ? '<div class="tools">' + tools.map((u) => { const n = G.ch[u.id]; return '<button type="button" class="tool' + (MQ.arm === u.id ? ' on' : '') + '" data-a="mqTool" data-id="' + u.id + '"' + (u.ch && !(n > 0) ? ' disabled' : '') + '>' + (u.id === 'shelf' && G.hold ? mgItemMed(G.hold, 'f44') : upMed(u, 'f44')) + (u.ch ? '<i>' + (n || 0) + '</i>' : '') + '<span>' + (u.s || u.name) + '</span></button>'; }).join('') + '</div>' : '')
+    + '<div class="btns"><button type="button" class="btn sm" data-a="mqWheel">Круг стихий</button><button type="button" class="btn sm" data-a="mqMine">Усиления · ' + G.ups.length + '</button></div></div></div>';
+  if ((G.pick || G.over) && !UI.over && !MG.busy) setTimeout(() => { if (UI.tab === 'merge' && MG.view === 'run' && !UI.over) (G.over ? mqFinish : mqStageOver)(); }, 0);
+}
+ACT.mqWheel = () => {
+  const P = [[50, 13], [87, 50], [50, 87], [13, 50]];
+  openSheet('Круг стихий', '<div class="whl"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#e8c890" stroke-width="1.6" stroke-linecap="round"><path d="M63 16a37 37 0 0 1 20 20M79 37l5 0 0-6"/><path d="M84 63a37 37 0 0 1-20 20M63 79l0 5 6 0"/><path d="M37 84a37 37 0 0 1-20-20M21 63l-5 0 0 6"/><path d="M16 37a37 37 0 0 1 20-20M37 21l0-5-6 0"/></g><g stroke="#ff7d6c" stroke-width="1.3" stroke-dasharray="3 3"><path d="M50 28V72M28 50H72"/></g></svg>'
+    + MQ_RING.map((c, i) => '<span class="wn" style="left:' + P[i][0] + '%;top:' + P[i][1] + '%">' + med(MG_CHAINS[c].tiers[3][1], elC(c), 'md') + '<b>' + elN(c) + '</b></span>').join('') + '</div>'
+    + '<p>Слияние влияет на четыре соседние клетки.</p><p><b style="color:var(--gold2)">По кругу — кормит.</b> Воздух раздувает Огонь. От Огня остаётся зола — Земля. Из Земли бьют ключи — Вода. Вода паром уходит в Воздух. Накормленный сосед вырастает на ступень и может слиться дальше.</p><p><b style="color:#ff9a86">Напротив — гасит.</b> Огонь и Вода, Земля и Воздух отнимают друг у друга ступень. Самый слабый пропадает, и клетка свободна.</p>');
+};
+ACT.mqMine = () => {
+  const G = MQ.g, n = {}; G.ups.forEach((id) => { n[id] = (n[id] || 0) + 1; });
+  openSheet('Усиления похода', (G.ups.length ? '<div class="upl">' + Object.keys(n).map((id) => '<div class="upi">' + upMed(MQ_UP[id], 'sm') + '<div class="grow"><b>' + MQ_UP[id].name + (n[id] > 1 ? ' ×2' : '') + '</b><div class="small muted">' + MQ_UP[id].d + '</div></div></div>').join('') + '</div>' : '<p>Пока нет. Пройдите этап — выберете одно из трёх.</p>')
+    + '<h3 class="h-sec">Этап ' + (G.st + 1) + '. ' + MQ_KINDS[G.kind].name + '</h3><p>' + MQ_KINDS[G.kind].d + '</p><p>' + mqGoalText(G) + '</p>' + (G.heat > 1 ? '<p class="small muted">Жар ' + G.heat + ' — ' + MQ_HEATS[G.heat - 1].name.toLowerCase() + '.</p>' : '') + '<button type="button" class="btn danger wide" style="margin-top:14px" data-a="mqQuitAsk">Закончить поход</button>');
+};
+
+// ---------- ходы и показ цепочки по частям ----------
+ACT.mqTap = (el) => {
+  const G = MQ.g, p = +el.dataset.p;
+  if (!G || G.over || G.done || MG.busy) return;
+  const no = () => { sfx('fail'); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); };
+  if (MQ.arm) {
+    const id = MQ.arm;
+    if (id === 'ladle' && MQ.from === null) { if (!mqIs(G.cells[p])) return no(); MQ.from = p; sfx('tap'); render(); return; }
+    if (id === 'ladle' && MQ.from === p) { MQ.from = null; render(); return; }
+    const was = G.cells.slice(), ev = id === 'ladle' ? mqTool(G, id, MQ.from, p) : mqTool(G, id, p);
+    if (!ev) return no();
+    MQ.arm = MQ.from = null; mqShow(ev, was); return;
+  }
+  const was = G.cells.slice(), ev = mqPlace(G, p);
+  if (!ev) return no();
+  mqShow(ev, was);
+};
+ACT.mqTool = (el) => {
+  const G = MQ.g, id = el.dataset.id, u = MQ_UP[id];
+  if (!G || G.over || G.done || MG.busy) return;
+  if (u.cell) { MQ.arm = MQ.arm === id ? null : id; MQ.from = null; sfx('tap'); render(); return; }
+  MQ.arm = MQ.from = null;
+  const was = G.cells.slice(), ev = mqTool(G, id); if (!ev) return;
+  sfx(id === 'drain' ? 'burn' : 'clink'); mqShow(ev, was, true);
+};
+const mqPaint = (cells) => { const b = $('#mgBoard'), G = MQ.g; if (!b) return; cells.forEach((x, p) => { const h = mqCell(G, x, p), c = b.children[p]; if (c && c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; } c.classList.remove('can', 'burn', 'from'); }); };
+const mqWait = (ms) => new Promise((r) => setTimeout(r, ms));
+const mqBump = (c, k) => { const m = c && c.querySelector('.med'); if (m) m.animate(k > 0 ? [{ transform: 'scale(.6)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }] : [{ transform: 'scale(1.1)' }, { transform: 'scale(.72)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,1.4,.4,1)' }); };
+async function mqShow(ev, was, quiet) {
+  const G = MQ.g; MG.busy = true; saveQuest();
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, on = () => UI.tab === 'merge' && MG.view === 'run' && MQ.g === G && $('#mgBoard');
+  let chain = 0;
+  for (const e of ev) {
+    if (!on()) break;
+    const b = $('#mgBoard'), at = (p) => b.children[p];
+    if (e.k === 'put') { mqPaint(e.cells); sfx('place'); if (!still) { mqBump(at(e.p), 1); if (ev.some((x) => x.k === 'merge')) await mqWait(130); } }
+    else if (e.k === 'move') { mqPaint(e.cells); sfx('place'); mqBump(at(e.to), 1); await mqWait(still ? 0 : 160); }
+    else if (e.k === 'burn') { sfx('burn'); burst(at(e.p), '#ff7a3a', 12, 50); puff(at(e.p)); mqPaint(e.cells); await mqWait(still ? 0 : 150); }
+    else if (e.k === 'lift') { mqPaint(e.cells); sfx('spark'); mqBump(at(e.p), 1); burst(at(e.p), '#ffe0a0', 9, 44); await mqWait(still ? 0 : 200); }
+    else if (e.k === 'merge') {
+      chain++;
+      if (!still) {
+        const t = at(e.p).getBoundingClientRect();
+        await Promise.all(e.from.filter((q) => q !== e.p).map((q) => { const c = at(q), m = c.querySelector('.med'), r = c.getBoundingClientRect(); return m ? m.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (t.left - r.left) + 'px,' + (t.top - r.top) + 'px) scale(.5)', opacity: 0 }], { duration: 210, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}) : 0; }));
+        if (!on()) break;
+      }
+      mqPaint(e.cells); sfx(chain > 2 ? 'big' : 'merge');
+      const c = at(e.p); mqBump(c, 1); burst(c, elC(e.it.c), e.it.t > 3 ? 18 : 11, e.it.t > 3 ? 90 : 56); wave(c, elC(e.it.c), 52);
+      e.feed.forEach((q) => { mqBump(at(q), 1); at(q).classList.add('fed'); floatText(at(q), '▲'); });
+      e.cool.forEach((q) => { mqBump(at(q), -1); at(q).classList.add('dim'); if (!e.cells[q]) puff(at(q)); floatText(at(q), '▼'); });
+      e.soot.forEach((q) => puff(at(q))); e.rock.forEach((q) => { burst(at(q), '#c8c0b0', 10, 40); puff(at(q)); });
+      if (e.gain) floatText($('#mqLeft'), '+1');
+      await mqWait(still ? 0 : e.feed.length || e.cool.length ? 420 : 240);
+      if (on()) [...e.feed, ...e.cool].forEach((q) => at(q).classList.remove('fed', 'dim'));
+    } else if (e.k === 'eat') {
+      const f = b.querySelector('.furn');
+      if (!still && f) await Promise.all(e.eat.map((x) => { const c = at(x.p); const r = c.getBoundingClientRect(), t = f.getBoundingClientRect(), d = document.createElement('div'); d.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px'; d.innerHTML = mgItemMed(x.it, 'md'); $('#fx').appendChild(d); return d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (t.left + t.width / 2 - r.left - 24) + 'px,' + (t.top + t.height / 2 - r.top - 24) + 'px) scale(.3)', opacity: 0.2 }], { duration: 420, easing: 'ease-in' }).finished.then(() => d.remove(), () => d.remove()); }));
+      if (!on()) break;
+      mqPaint(e.cells); sfx('big'); const fu = $('#mgBoard .furn'); if (fu) { burst(fu, '#ff9a3a', 22, 110); wave(fu, '#ff7a24', 90); fu.innerHTML = mqFurn(G); } toast('Печь довольна'); await mqWait(still ? 0 : 420);
+    } else if (e.k === 'soot') { mqPaint(e.cells); puff(at(e.p)); mqBump(at(e.p), 1); await mqWait(still ? 0 : 160); }
+    else if (e.k === 'chill') { mqPaint(e.cells); mqBump(at(e.p), -1); floatText(at(e.p), '▼'); toast('Сквозняк: элемент остыл'); await mqWait(still ? 0 : 260); }
+    else if (e.k === 'free') toast('Цепная реакция — ход не потрачен');
+    else if (e.k === 'breath') { sfx('big'); toast('Второе дыхание: ещё 10 ходов'); }
+  }
+  MG.busy = false; saveQuest();
+  if (UI.tab !== 'merge' || MG.view !== 'run' || MQ.g !== G) return;
+  if (G.pick || G.over) await mqWait(still ? 0 : 260);
+  if (UI.tab === 'merge' && MG.view === 'run') render();
+}
+
+// ---------- между этапами ----------
+function mqIntro() {
+  const G = MQ.g, K = MQ_KINDS[G.kind];
+  showOver('<div class="ov-kick">Этап ' + (G.st + 1) + ' из ' + MQ_N + '</div><div class="ov-name">' + K.name + '</div><div class="ov-d">' + K.d + '</div><div class="goals big">' + mqGoalHtml(G, true) + '</div><div class="ov-rec">' + mqGoalText(G) + '</div><div class="ov-d">Ходов: ' + G.left + '</div><div class="ov-hint">Коснитесь, чтобы начать</div>', null, G.kind === 'furn' ? 'hum' : 'clink');
+}
+function mqStageOver() {
+  const G = MQ.g; if (!G || !G.pick) return;
+  MQ.best.far = Math.max(MQ.best.far, G.st + 1); G.pick.forEach((id) => { MQ.best.ups[id] = 1; }); saveQuest();
+  showOver('<div class="ov-kick">Этап ' + (G.st + 1) + ' пройден</div><div class="ov-name">Выберите усиление</div>'
+    + (G.bonus ? '<div class="ov-d">Осталось ходов: ' + G.left + '. ' + (G.bonus < G.left ? G.bonus + ' ' + plural(G.bonus, 'перейдёт', 'перейдут', 'перейдут') + ' дальше.' : 'Перейдут дальше.') + '</div>' : '')
+    + '<div class="picks">' + G.pick.map((id) => { const u = MQ_UP[id]; return '<button type="button" class="pickb" data-a="mqPick" data-id="' + id + '">' + upMed(u, 'md') + '<span class="grow"><b>' + u.name + (mqHas(G, id) ? ' ×2' : '') + '</b><small>' + u.d + '</small></span></button>'; }).join('') + '</div>', null, 'win', true);
+}
+ACT.mqPick = (el) => { const G = MQ.g; if (!G || !mqPick(G, el.dataset.id)) return; closeOverSilently(); saveQuest(); render(); mqIntro(); };
+function mqFinish() {
+  const G = MQ.g; if (!G || !G.over) return;
+  const win = G.over === 'win', first = win && !MQ.best.wins[G.heat], left = G.goals.filter((g) => g.have < g.n);
+  if (win) { MQ.best.wins[G.heat] = (MQ.best.wins[G.heat] || 0) + 1; MQ.best.far = MQ_N; if (first && G.heat < 5) MQ.best.heat = G.heat + 1; } else MQ.best.far = Math.max(MQ.best.far, G.st);
+  MQ.g = null; saveQuest();
+  const ups = '<div class="upsr">' + G.ups.map((id) => upMed(MQ_UP[id], 'sm')).join('') + '</div>';
+  showOver('<div class="ov-kick">' + (win ? 'Поход окончен победой' : 'Поход окончен') + '</div>'
+    + (win ? '<div class="ov-glow ov-pop" style="--c:#ff8a3a">' + med('campfire', '#ff8a3a', 'xl') + '</div>' : '') + '<div class="ov-name">' + (win ? 'Печь накормлена' : 'Этап ' + (G.st + 1) + '. ' + MQ_KINDS[G.kind].name) + '</div>'
+    + '<div class="ov-d">' + (win ? 'Огонь горит ровно. До следующего раза печь будет спать.' : (G.left > 0 ? 'Поле заполнено, ставить некуда.' : 'Кончились ходы.') + ' Не хватило: ' + left.map((g) => (g.k === 'make' ? mgName(g) + (g.n - g.have > 1 ? ' ×' + (g.n - g.have) : '') : g.k === 'feed' ? g.want.slice(g.have).map(mgName).join(', ') : g.k === 'soot' ? 'счистить сажу, осталось ' + (g.n - g.have) : 'накормить соседей ещё ' + (g.n - g.have) + ' ' + plural(g.n - g.have, 'раз', 'раза', 'раз'))).join(', ') + '.') + '</div>'
+    + (first && G.heat < 5 ? '<div class="ov-rec">Открыт жар ' + (G.heat + 1) + ' — ' + MQ_HEATS[G.heat].name.toLowerCase() + ' печь</div>' : '')
+    + '<div class="ov-rec">Ходов: ' + G.n + ' · слияний: ' + G.merges + (G.chain > 1 ? ' · самая длинная цепочка: ' + G.chain : '') + '</div>' + (G.ups.length ? ups : '')
+    + '<div class="btns" style="width:100%;margin-top:10px"><button type="button" class="btn" data-a="mqToHub">Готово</button><button type="button" class="btn pri" data-a="mqAgain">Ещё поход</button></div>', () => { if (MG.view === 'run' && !MQ.g) mgGo('hub'); }, win ? 'final' : 'fail');
+}
+ACT.mqToHub = () => { closeOverSilently(); mgGo('hub'); };
+ACT.mqAgain = () => { closeOverSilently(); ACT.mqStart(); };
 
 /* ===== js/88-splash-art.js ===== */
 // ===================== Заставка: рисунки =====================
@@ -6595,6 +7179,7 @@ function loadAll() {
   PUZ = puzSanitize(store.get('puz', null));
   MG.g = mgSanitize(store.get('merge', null));
   MG.best = Object.assign({ score: 0, top: 0, quint: 0, games: 0 }, store.get('mgBest', {}));
+  questLoad();
   Sound.on = store.get('sound', true) !== false;
   const t = store.get('tips', {});
   TIPS_SEEN = t && typeof t === 'object' ? t : {};

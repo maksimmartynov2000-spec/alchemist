@@ -126,6 +126,17 @@ const GLYPH = {
   tornado: '<path d="M7 9h34M10 16h28M14 23h20M17 30h14M20 37h8M23 43h3"/>',
   crucible: '<path class="f" d="M10 16h28l-4 22a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z"/><path d="M7 16h34"/><path class="s" d="M19 9c2 2 4 2 5 0s3-2 5 0"/>',
   cauldron: '<path class="f" d="M7 19h34c0 13-7 21-17 21S7 32 7 19z"/><path d="M5 19h38M12 40l-2 4M36 40l2 4"/><circle cx="18" cy="12" r="2.5"/><circle cx="27" cy="8" r="3"/>',
+  // усиления похода (версия 13)
+  tongs: '<path d="M18 6c-2 9 1 14 6 18s8 9 6 18M30 6c2 9-1 14-6 18s-8 9-6 18"/><circle class="s" cx="24" cy="24" r="2.6"/><path d="M15 6h6M27 6h6"/>',
+  ladle: '<path class="f" d="M7 27h22c0 8-5 13-11 13S7 35 7 27z"/><path d="M29 27c4-3 5-9 7-19M36 8c1-3 5-3 5 0"/>',
+  shelf: '<path class="f" d="M6 34h36v5H6z"/><path d="M10 39v4M38 39v4"/><path class="f" d="M12 34v-9l3-4v-6h5v6l3 4v9zM29 34V20h8v14z"/><path d="M29 25h8"/>',
+  spyglass: '<path class="f" d="M7 31l5 9 11-6-5-9zM19 24l5 9 10-6-5-8zM30 18l5 9 7-4-5-9z"/>',
+  glue: '<path class="f" d="M12 20h24l-2 20a3 3 0 0 1-3 2H17a3 3 0 0 1-3-2z"/><path d="M10 20h28M28 20L36 5M17 20c0 6 3 5 3 10s4 5 4 0-1-5 1-10"/>',
+  bell: '<path class="f" d="M24 8c8 0 11 6 11 14 0 7 2 9 5 12H8c3-3 5-5 5-12 0-8 3-14 11-14z"/><path d="M24 4v4M7 34h34"/><path class="s" d="M20 37h8a4 4 0 0 1-8 0z"/>',
+  broom: '<path d="M39 6L24 24"/><path class="f" d="M18 20l10 9c-1 7-8 13-19 13 1-3 1-5 0-8 4-2 6-7 9-14z"/><path d="M16 25l9 8M14 41l5-7M20 38l3-6"/>',
+  pick: '<path d="M12 42L31 17"/><path class="f" d="M14 9c10-3 21 3 27 17-5-6-10-9-14-10-4-2-8-4-13-7z"/>',
+  chain: '<rect class="f" x="5" y="18" width="18" height="12" rx="6"/><rect class="f" x="25" y="18" width="18" height="12" rx="6"/><path d="M17 24h14"/>',
+  chest: '<path class="f" d="M7 21c0-7 4-11 9-11h16c5 0 9 4 9 11z"/><path class="f" d="M7 21h34v18H7z"/><rect class="s" x="20" y="18" width="8" height="10" rx="1.5"/><path d="M13 21v18M35 21v18"/>',
   // наука и лавка (версия 5)
   bench: '<path class="f" d="M5 18h38v6H5z"/><path d="M10 24v17M38 24v17M10 34h28M15 18v-6h7v6M29 18l5-9 4 2-4 7"/>',
   glasshouse: '<path class="f" d="M7 42V21L24 8l17 13v21z"/><path d="M7 21h34M24 8v34M15.5 14.5V42M32.5 14.5V42M7 32h34"/>',

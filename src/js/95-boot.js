@@ -92,6 +92,7 @@ function loadAll() {
   PUZ = puzSanitize(store.get('puz', null));
   MG.g = mgSanitize(store.get('merge', null));
   MG.best = Object.assign({ score: 0, top: 0, quint: 0, games: 0 }, store.get('mgBest', {}));
+  questLoad();
   Sound.on = store.get('sound', true) !== false;
   const t = store.get('tips', {});
   TIPS_SEEN = t && typeof t === 'object' ? t : {};
