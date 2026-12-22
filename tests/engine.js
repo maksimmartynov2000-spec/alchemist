@@ -6,7 +6,7 @@ const W = load(['SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', '
   'discNew', 'discMix', 'discSanitize', 'discHint', 'discOpen', 'discOpenAny', 'discHas',
   ...SHOP_NAMES, 'AX_CODE', 'ING_CAP', 'KINDS_N', 'TECH_KN',
   'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_FINAL', 'PUZ_FORCED', 'puzLevel', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
-  'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName']);
+  'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName', 'RIDDLE', 'NOTES', 'discRiddles', 'discMark', 'discTried', 'discPack']);
 const QUICK = process.argv.includes('quick');
 let fails = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { fails++; if (fails < 40) console.log('  ✗ ' + msg); } };
@@ -81,6 +81,56 @@ part('Открытия: от четырёх стихий до всех веще�
   ok(bad.found.filter((x) => x === 'steam').length === 1, 'sanitize: без повторов');
   ok(!bad.rec['x+y'] && bad.hints === 3 && bad.hint === null, 'sanitize: рецепты, подсказки');
   ok(W.discSanitize(null).found.length === 4 && W.discSanitize('мусор').found.length === 4, 'sanitize: мусор');
+}
+
+part('Открытия: знаки котла и дневник мастера');
+{
+  // загадка есть у каждого вещества, кроме стихий, и не называет ответ
+  const text = new Set();
+  for (const s of W.SUBS) {
+    const t = W.RIDDLE[s.id];
+    if (W.BASE.includes(s.id)) { ok(!t, 'у стихии загадки нет: ' + s.id); continue; }
+    ok(t && /[.?!]»?$/.test(t) && t.length <= 125, 'загадка: ' + s.name + (t ? ' ' + t.length : ''));
+    ok(!text.has(t), 'загадка повторяется: ' + s.name); text.add(t);
+    for (const w of s.name.toLowerCase().split(' ')) if (w.length > 2) ok(!(t || '').toLowerCase().split(/[^а-яё]+/).some((x) => x.startsWith(w.slice(0, Math.max(3, w.length - 2))) && Math.abs(x.length - w.length) < 4), 'загадка называет ответ: ' + s.name);
+  }
+  ok(Object.keys(W.RIDDLE).length === W.SUBS.length - 4, 'лишние загадки');
+  W.NOTES.forEach((n, i) => ok(n[0] <= W.SUBS.length && (!i || n[0] > W.NOTES[i - 1][0]) && n[1].length > 40, 'запись мастера ' + (i + 1)));
+  const seen = { smoke: 0, spark: 0, hum: 0 };
+  for (const seed of QUICK ? [3] : [3, 4, 5, 6]) {
+    const d = W.discNew(), r = W.seedRnd(seed);
+    W.discRiddles(d, r);
+    ok(d.rid.length === 3, 'в начале — три загадки');
+    for (let k = 0; k < 2600; k++) {
+      const a = r.pick(d.found), b = r.pick(d.found), open = W.discOpenAny(d);
+      const mates = (x) => open.filter((q) => q.a === x || q.b === x).map((q) => W.SUB[q.a === x ? q.b : q.a].cat);
+      const was = d.rid.slice(), hints = d.hints, res = W.discMix(d, a, b);
+      if (res.res === 'none') {
+        for (const [x, y] of [[a, b], [b, a]]) {
+          const g = res.signs.find((q) => q.id === x), m = mates(x);
+          ok(!!g === m.length > 0, 'искры — только если пара есть: ' + x);
+          if (g) ok(!!g.cat === m.includes(W.SUB[y].cat), 'гул — только если пара в разделе второго: ' + x + ' + ' + y);
+          if (g) { const mk = W.discMark(d, x); ok(mk && (!g.cat || mk.cats.includes(g.cat)), 'знак остаётся на веществе'); }
+        }
+        ok(W.discTried(d, a, b) && W.discTried(d, b, a), 'пробу запомнили');
+        seen[!res.signs.length ? 'smoke' : res.signs.some((q) => q.cat) ? 'hum' : 'spark']++;
+      }
+      if (res.res === 'new') { ok(res.rid === was.includes(res.out), 'разгадана ли загадка'); if (res.rid) ok(d.solved.includes(res.out) && !d.rid.includes(res.out), 'страница сменилась'); ok(d.hints - hints <= 2, 'подсказок не больше двух за раз'); }
+      const can = new Set(W.discOpen(d).map((q) => q.out));
+      ok(d.rid.every((id) => !W.discHas(d, id)) && d.rid.length === Math.min(3, Math.max(d.rid.length, can.size)), 'загадки — о неоткрытом, страница полная');
+      ok(d.rid.every((id) => can.has(id)), 'загадку можно разгадать уже сейчас');
+    }
+    // сохранение и восстановление
+    const e = W.discSanitize(JSON.parse(JSON.stringify(W.discPack(d))));
+    ok(JSON.stringify(Object.keys(e.no).sort()) === JSON.stringify(Object.keys(d.no).sort()), 'пробы пережили сохранение');
+    for (const k of ['found', 'rid', 'solved', 'sg', 'hints']) ok(JSON.stringify(e[k]) === JSON.stringify(d[k]), 'сохранение: ' + k);
+  }
+  ok(seen.smoke > 50 && seen.spark > 50 && seen.hum > 50, 'все три знака встречаются: ' + JSON.stringify(seen));
+  // сохранение версии 10 (без дневника) открывается, загадки появляются сами
+  const old = W.discSanitize({ found: ['fire', 'water', 'earth', 'air', 'steam', 'lava'], rec: { 'fire+water': 1, 'earth+fire': 1 }, hints: 5, hint: null, mixes: 9, sinceHint: 2, fin: 0 });
+  ok(old.found.length === 6 && old.hints === 5 && old.rid.length === 3 && old.seenN === 0, 'сохранение версии 10');
+  const junk = W.discSanitize({ found: ['fire'], no: 'zzzz0001!!', sg: { fire: { zzz: 1 }, nope: 1 }, rid: ['nope', 'fire'], solved: ['steam'], seenN: 99 });
+  ok(!junk.solved.length && !junk.sg.nope && !Object.keys(junk.sg.fire).length && junk.seenN <= W.NOTES.length && junk.rid.length === 3, 'мусор в сохранении дневника');
 }
 
 // ---------- лавка ----------

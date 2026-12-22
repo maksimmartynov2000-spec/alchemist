@@ -36,6 +36,8 @@ const Sound = {
       case 'new': [523, 659, 784, 1047].forEach((f, i) => T(f, 0.45, 'triangle', 0.09, i * 0.09)); T([1568, 2093], 0.6, 'sine', 0.04, 0.36); break;
       case 'known': T(660, 0.18, 'triangle', 0.07); T(880, 0.22, 'triangle', 0.05, 0.08); break;
       case 'fail': T([180, 110], 0.22, 'triangle', 0.1); break;
+      case 'spark': for (let i = 0; i < 5; i++) T([1500 + i * 260, 2300 + i * 300], 0.05, 'triangle', 0.045, i * 0.045); break;
+      case 'hum': T([98, 131], 0.7, 'triangle', 0.13); T([147, 196], 0.7, 'sine', 0.08, 0.05); T([294, 330], 0.5, 'sine', 0.03, 0.12); break;
       case 'clink': T(2093, 0.25, 'sine', 0.05); T(2637, 0.3, 'sine', 0.035, 0.02); break;
       case 'coin': T(1319, 0.09, 'square', 0.035); T(1760, 0.22, 'square', 0.03, 0.08); break;
       case 'merge': T([392, 784], 0.16, 'triangle', 0.08); T(1175, 0.2, 'sine', 0.04, 0.1); break;
