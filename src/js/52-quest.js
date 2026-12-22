@@ -280,13 +280,19 @@ function mqTool(G, id, p, to) {
   return ev;
 }
 // Три усиления на выбор: не больше max, и только те, что ещё пригодятся
-function mqOffer(G) {
-  const r = seedRnd(G.seed * 57 + G.st * 331 + 9), rest = mqKinds(G.seed).slice(G.st + 1), soot = G.heat >= 4 || rest.some((k) => ['soot', 'damp', 'furn'].includes(k)), rock = G.heat >= 3 || rest.includes('rock');
+// gift — усиление в дорогу (подарок дома): ещё до первого этапа
+function mqOffer(G, gift) {
+  const r = seedRnd(G.seed * 57 + (gift ? 77 : G.st) * 331 + 9), rest = mqKinds(G.seed).slice(G.st + 1), soot = G.heat >= 4 || rest.some((k) => ['soot', 'damp', 'furn'].includes(k)), rock = G.heat >= 3 || rest.includes('rock');
   const pool = MQ_UPS.filter((u) => mqHas(G, u.id) < (u.max || 1) && (rock || u.id !== 'pick') && (soot || (u.id !== 'broom' && u.id !== 'sealF')) && !(u.id === 'stock' && G.st > 4));
   const out = r.shuffle(pool).slice(0, 3);
   // хотя бы одно действует само: три инструмента сразу — это три раза одно и то же
   if (out.every((u) => u.tool)) { const p = r.shuffle(pool.filter((u) => !u.tool))[0]; if (p) out[2] = p; }
   return out.map((u) => u.id);
+}
+function mqGift(G, id) {
+  if (G.st || G.n || !mqOffer(G, 1).includes(id)) return false;
+  G.ups.push(id); mqStage(G);
+  return true;
 }
 function mqPick(G, id) {
   if (!G.pick || !G.pick.includes(id)) return false;

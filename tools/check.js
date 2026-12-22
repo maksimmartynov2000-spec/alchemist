@@ -116,6 +116,58 @@ async function layoutOk(page, label, w, h) {
 // утром может случиться встреча или случай у прилавка: выбрать первое и закрыть
 const choose = async (page) => { while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); } };
 // следующее касание в головоломке по решателю: правило, склянка, которую вылить, или -1 — готово
+// ---------- «Дом мастера» ----------
+async function homeLook(page, name, w, h, shot) {
+  const say = async (label, pic) => { await layoutOk(page, `${name} ${label}`, w, h); if (pic) await shot(pic); };
+  await page.evaluate(() => { HOME = homeNew(); go('disc'); HOME.lit = { lab: 0, cab: 0, shop: 0, cel: 0 }; }); await page.click('#abHome'); await page.waitForTimeout(900);
+  for (let i = 0; i < 3; i++) { await say('дом: вступление ' + i, i ? '' : '12-home-intro'); await page.click('[data-a="homeIn"]'); await page.waitForTimeout(150); }
+  await say('дом в начале', '12-home0');
+  const set = (o) => page.evaluate((o) => { Object.assign(HOME, { intro: 1, seen: {}, got: {}, ends: {}, end: '', mem: {} }, o); HM.room = ''; closeOverSilently(); render(); window.scrollTo(0, 0); }, o);
+  const mem = { aglaya: 1, tishka: 1, prohor: 1, marta: 1, nikodim: 1, irma: 1, foma: 1, gugo: 1 };
+  await set({ lit: { lab: 3, cab: 1, shop: 2, cel: 2 }, mem: { aglaya: 1, tishka: 1 } }); await page.waitForTimeout(150); await say('дом в середине', '12-home1');
+  await set({ lit: { lab: 4, cab: 4, shop: 4, cel: 4 }, mem }); await page.waitForTimeout(150); await say('дом: дверца открывается', '12-home2'); await page.screenshot({ path: path.join(WORK, `${name}-12-home2-all.png`), fullPage: true });
+  for (const r of ['attic', 'lab', 'cab', 'shop', 'hall', 'cel']) {
+    await page.click(`.hr[data-r="${r}"]`); await page.waitForTimeout(200); await say('комната ' + r, '12-room-' + r);
+    const keys = await page.evaluate(() => [...document.querySelectorAll('.hit[data-k]')].map((x) => x.dataset.k));
+    for (const k of keys) { await page.click(`.hit[data-k="${k}"]`); await page.waitForTimeout(k === 'clock' ? 350 : 60); await say('вещь ' + k, ['lab3', 'attic1', 'm_marta', 'cel4'].includes(k) ? '12-item-' + k : ''); if (k === 'clock') { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } else await page.evaluate(() => { closeOver(); }); }
+    await page.click('#abBack'); await page.waitForTimeout(80);
+  }
+  for (const e of ['a', 'b', 'c']) {
+    await page.evaluate(() => { HM.end = ''; homeStory(0); });
+    if (e === 'a') for (let i = 0; i < 5; i++) { await page.waitForTimeout(i ? 80 : 750); await say('финал ' + i, i === 2 ? '12-fin' : ''); await page.click('[data-a="homePage"]'); } else await page.evaluate(() => ACT.homePage({ dataset: { i: 5 } }));
+    await page.waitForTimeout(100); await say('выбор', e === 'a' ? '12-choice' : ''); await page.click(`[data-e="${e}"]`);
+    for (let i = 0; i < 3; i++) { await page.waitForTimeout(80); await say('развязка ' + e + i); await page.click('[data-a="homePage"]'); }
+    await page.waitForTimeout(500); await say('развязка ' + e, '12-end-' + e); await page.evaluate(() => { closeOver(); window.scrollTo(0, 0); }); await page.waitForTimeout(120); await say('дом после ' + e, '12-home-' + e);
+  }
+  await page.evaluate(() => { MQ.g = null; MQ.best.gift = 3; MQ.best.heat = 1; go('merge'); mgGo('hub'); ACT.mqStart(); }); await page.waitForTimeout(500); await say('усиление в дорогу', '12-gift'); await page.click('[data-a="mqGiftNo"]'); await page.waitForTimeout(100);
+  await page.evaluate(() => { closeOver(); MQ.g = null; mgGo('hub'); PUZ.aid = 2; go('puz'); ACT.puzPlay({ dataset: { l: 25 } }); const C = PUZ.cur, l = puzLevel(25), N = l.items.length; for (let i = 0; i < N && C.log.length < l.lim; i++) for (let j = i + 1; j < N && C.log.length < l.lim; j++) C.log.push({ i, j, out: botOut(l, C.p[i], C.p[j]) }); render(); }); await page.waitForTimeout(250);
+  ok(await page.isVisible('[data-a="puzAid"]'), `${name}: запасная склянка предложена`); await say('запасная склянка', '12-aid'); await page.click('[data-a="puzAid"]'); ok(await page.evaluate(() => PUZ.aid === 1 && PUZ.cur.plus === 1) && !(await page.isVisible('[data-a="puzAid"]')), `${name}: запасная склянка дала опыт`);
+  await page.evaluate(() => { PUZ.cur = null; PUZ.view = 'list'; go('disc'); }); await page.waitForTimeout(100);
+  await page.click('#abHome'); await page.click('#abHelp'); await page.waitForTimeout(350); await say('правила дома', '11-help-home'); await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.evaluate(() => go('disc'));
+}
+// касаниями: свеча зажглась сама, вещь, подарок пришёл, перезагрузка, дверца, развязка и вторая
+async function homePlay(page) {
+  await page.evaluate(() => { closeOverSilently(); closeSheet(); HOME = homeNew(); saveHome(); shopStart(); MQ.best = { wins: {}, far: 0, runs: 0, ups: {}, heat: 1, gift: 0 }; MQ.g = null; saveQuest(); DISC = discNew(); PUZ = puzNewState(); savePuz(); const r = seedRnd(3); while (DISC.found.length < 14) discMix(DISC, r.pick(DISC.found), r.pick(DISC.found)); $('#toast').hidden = true; go('disc'); saveDisc(); });
+  await page.waitForTimeout(150); ok(await page.evaluate(() => HOME.lit.lab === 0 && !document.querySelector('#abHome').classList.contains('new')), 'дом: 14 веществ — темно');
+  await page.evaluate(() => { const r = discOpen(DISC)[0]; discMix(DISC, r.a, r.b); saveDisc(); render(); }); await page.waitForTimeout(150);
+  ok((await page.textContent('#toast')).includes('зажглась свеча') && await page.isVisible('#abHome.new'), 'дом: пятнадцатое вещество зажгло свечу, на значке огонёк');
+  await page.click('#abHome'); await page.waitForTimeout(200); await page.mouse.click(5, 5); await page.waitForTimeout(100); ok(await page.isVisible('[data-a="homeIn"]'), 'дом: вступление не закрывается мимо'); for (let i = 0; i < 3; i++) { await page.click('[data-a="homeIn"]'); await page.waitForTimeout(80); }
+  ok(!(await page.isVisible('[data-a="homeDoorGo"]')), 'дом: дверца заперта'); await page.click('.hr-lab'); await page.waitForTimeout(100); ok((await page.$$('.hit[data-k]')).length === 1 && (await page.$$('.hit.off')).length === 3, 'лаборатория: одна вещь');
+  const inv = await page.evaluate(() => invN(SHOP, 'ognecvet')); await page.click('.hit[data-k="lab1"]'); await page.waitForTimeout(100); await page.keyboard.press('Escape'); await page.waitForTimeout(80); ok(await page.evaluate(() => HOME.seen.lab1 === 1 && !HOME.got.lab1), 'посмотреть, но не взять'); await page.click('.hit[data-k="lab1"]'); await page.waitForTimeout(100);
+  await page.click('[data-a="homeTake"]'); await page.waitForTimeout(150); ok(await page.evaluate((n) => HOME.got.lab1 === 1 && invN(SHOP, 'ognecvet') === n + 3, inv), 'подарок пришёл в «Лавку»');
+  await page.click('.hit[data-k="lab1"]'); await page.waitForTimeout(100); ok(!(await page.isVisible('[data-a="homeTake"]')), 'второй раз подарка нет'); await page.click('#over'); await page.waitForTimeout(80);
+  await page.reload(); await page.waitForTimeout(400); ok(await page.evaluate(() => UI.tab === 'home' && HOME.got.lab1 === 1 && HOME.lit.lab === 1), 'дом: после перезагрузки на месте');
+  // подсказки, склянки, усиление
+  await page.evaluate(() => { HOME.lit = { lab: 3, cab: 3, shop: 3, cel: 3 }; saveHome(); render(); }); const h0 = await page.evaluate(() => [DISC.hints, PUZ.aid, MQ.best.gift]);
+  for (const k of ['cab1', 'lab2', 'lab3']) { await page.evaluate((k) => ACT.homeSee({ dataset: { k } }), k); await page.waitForTimeout(80); await page.click('[data-a="homeTake"]'); await page.waitForTimeout(80); } ok(await page.evaluate((h) => DISC.hints === h[0] + 1 && PUZ.aid === h[1] + 2 && MQ.best.gift === h[2] + 2, h0), 'подсказка, склянки и усиления пришли');
+  // дверца и развязка
+  await page.click('[data-a="homeDoorGo"]'); for (let i = 0; i < 5; i++) { await page.waitForTimeout(60); await page.click('[data-a="homePage"]'); } await page.waitForTimeout(80); ok((await page.$$('[data-a="homeEnd"]')).length === 3, 'дверца: три решения'); await page.click('[data-e="b"]'); for (let i = 0; i < 3; i++) { await page.waitForTimeout(60); await page.click('[data-a="homePage"]'); } await page.waitForTimeout(100);
+  ok(await page.evaluate((h) => HOME.end === 'b' && HOME.ends.b === 1 && HOME.got.end === 1 && DISC.hints === h[0] + 4, h0) && (await page.textContent('#over')).includes('Вечный огонь'), 'развязка записана, подарки пришли'); await page.click('#over'); await page.waitForTimeout(100);
+  await page.click('[data-a="homeDoorGo"]'); await page.evaluate(() => ACT.homePage({ dataset: { i: 5 } })); await page.waitForTimeout(80); ok((await page.textContent('[data-e="b"]')).includes('было'), 'увиденная развязка помечена'); await page.click('[data-e="a"]'); for (let i = 0; i < 3; i++) { await page.waitForTimeout(60); await page.click('[data-a="homePage"]'); } await page.waitForTimeout(80); ok(await page.evaluate((h) => HOME.end === 'a' && Object.keys(HOME.ends).length === 2 && DISC.hints === h[0] + 4, h0), 'к дверце можно вернуться, подарок один раз'); await page.click('#over'); await page.waitForTimeout(80);
+  // усиление в дорогу
+  await page.evaluate(() => { MQ.g = null; mgGo('hub'); go('merge'); }); const g0 = await page.evaluate(() => MQ.best.gift); await page.click('[data-a="mqStart"]'); await page.waitForTimeout(200); await page.click('[data-a="mqGiftGo"]'); await page.waitForTimeout(150); ok(await page.evaluate((g) => MQ.g.ups.length === 1 && MQ.best.gift === g - 1, g0), 'поход начат с усилением из дома'); await page.click('#over'); await page.waitForTimeout(80);
+  await page.evaluate(() => { MQ.g = null; mgGo('hub'); }); await page.click('#abSet'); await page.waitForTimeout(300); await page.click('[data-a="askReset"][data-m="home"]'); await page.waitForTimeout(300); await page.click('[data-a="doReset"]'); await page.waitForTimeout(200); ok(await page.evaluate(() => !HOME.end && HOME.got.lab1 === 1 && HOME.lit.lab === 1), 'сброс дома: история заново, подарки — нет');
+}
 // ---------- «Слияние»: поход к печи ----------
 // на всех экранах: каждый вид этапа с полным набором инструментов, выбор усиления, итоги, круг стихий, усиления
 async function questLook(page, name, w, h, shot) {
@@ -362,10 +414,11 @@ const midShop = () => {
     await page.evaluate(() => { MG.g.score = 128450; mgOver(); }); await page.waitForTimeout(600); await layoutOk(page, `${name} партия окончена`, w, h); await shot('9c-over');
     await page.evaluate(() => { closeOver(); render(); }); await page.waitForTimeout(150);
     await questLook(page, name, w, h, shot);
+    await homeLook(page, name, w, h, shot);
     await page.click('#abSet'); await page.waitForTimeout(350);
     await layoutOk(page, `${name} настройки`, w, h); await shot('10-settings');
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
-    for (const t of ['disc', 'shop', 'puz', 'merge']) { await page.click(`[data-tab="${t}"]`); await page.waitForTimeout(120); await page.click('#abHelp'); await page.waitForTimeout(350); await layoutOk(page, `${name} правила ${t}`, w, h); await shot('11-help-' + t); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    for (const t of ['disc', 'shop', 'puz', 'merge']) { await page.click(`[data-tab="${t}"]`); await page.waitForTimeout(120); ok(await page.isVisible('#abHome'), `${name}: значок дома (${t})`); await page.click('#abHelp'); await page.waitForTimeout(350); await layoutOk(page, `${name} правила ${t}`, w, h); await shot('11-help-' + t); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
     ok(errs.length === 0, `${name}: без ошибок JS ${errs.join('; ')}`);
     await ctx.close();
   }
@@ -589,6 +642,7 @@ const midShop = () => {
     await page.evaluate(() => { localStorage.setItem('alc:shop', JSON.stringify({ day: 12, gold: 300, rep: 40, up: { slot3: 1 }, inv: { romashka: 3 }, phase: 'morning', slots: [] })); });
     await page.reload(); await page.waitForTimeout(300);
     ok(await page.evaluate(() => SHOP.day === 1 && SHOP.v === 2 && SHOP.news.length === 1), 'прежняя лавка — открывается новая, с пояснением');
+    await homePlay(page);
     ok(errs.length === 0, 'игра без ошибок JS ' + errs.join('; '));
     await ctx.close();
   }
@@ -787,10 +841,13 @@ const midShop = () => {
     ok(await page.evaluate(() => SPLASH.done && !document.getElementById('splash')), 'касание открывает игру');
     ok(t2 < 9500, `открылось раньше 10 секунд (${Math.round(t2)} мс)`);
     ok(await page.evaluate(() => !UI.over && DISC.mixes === 0 && document.querySelectorAll('.slot .med').length === 0), 'касание не нажало ничего в игре');
-    await page.goto(url + '?scene=2');
+    // прежние успехи зажигают свечу в доме, но надпись ждёт, пока уйдёт заставка
+    await page.evaluate(() => { while (DISC.found.length < 16) { const r = discOpen(DISC)[0]; discMix(DISC, r.a, r.b); } saveDisc(); HOME = homeNew(); saveHome(); });
+    await page.goto(url + '?scene=2'); await page.waitForTimeout(1500); ok(await page.evaluate(() => HOME.lit.lab === 1 && $('#toast').hidden), 'свеча засчитана, под заставкой надписи нет');
     await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 16000 }).catch(() => {});
     const t3 = await page.evaluate(() => performance.now());
     ok(t3 >= 9990 && t3 < 12500, `без касания заставка уходит сама через 10 секунд (${Math.round(t3)} мс)`);
+    ok(await page.evaluate(() => !$('#toast').hidden && $('#toast').textContent.includes('Загляните')), 'после заставки — надпись про дом');
     await ctx.close();
   }
   // полоса в живом времени: идёт вместе со сценой, без загрузки ждёт у девяти десятых

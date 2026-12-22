@@ -50,6 +50,9 @@ const LOOKS = {
   'Библиотекарь': 's:3 f:1 h:#2a1a14 hs:bun hat:none w:#6a4a2f x:glass',
   'Фокусник': 's:0 h:#1f1a2a hs:short b:goat hat:top hc:#2a2438 w:#4a2f8a x:bow',
   // гости с историями
+  // те, кто жил в доме (версия 14)
+  'Северин': 's:0 o:1 h:#8f8478 hs:mid b:goat w:#3a4a52 x:glass',
+  'Лея': 's:0 f:1 h:#a2562a hs:long hat:band hc:#e8b85a w:#a8453a x:freck',
   aglaya: 's:0 f:1 o:1 h:#cfc6ba hs:fr hat:scarf hc:#3f7a4a w:#5a7a3c x:leaf',
   tishka: 's:0 h:#e08a3a hs:messy hat:cap hc:#8a5a34 w:#b87a3a x:freck',
   prohor: 's:2 h:#2a1c14 hs:bald b:full w:#4a3a30 x:apron',
