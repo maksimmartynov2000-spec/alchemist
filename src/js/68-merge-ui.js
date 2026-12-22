@@ -6,7 +6,7 @@ function mgItemMed(it, cls) {
   if (it.c === 'w') return med('sym_merc', '#d7dde6', cls);
   if (it.c === 'x') return med('crucible', '#ff7d6c', cls);
   const ch = MG_CHAINS[it.c];
-  return med(ch.tiers[it.t][1], ch.c, cls);
+  return med(ch.tiers[it.t][1], ch.c, (cls || '') + (it.t > 3 ? ' top' : it.t > 1 ? ' mid' : ''));
 }
 function mgTier(it) {
   if (typeof it.c !== 'number') return '';
@@ -52,7 +52,7 @@ TABS.merge = {
     $('#app').innerHTML = mgTips(G, now) + '<div class="mg2"><div class="mg-top"><div class="mg-score"><div class="small muted">Очки</div><b id="mgScore">' + fmt(G.score) + '</b><div class="small muted">Рекорд ' + fmt(Math.max(MG.best.score, G.score)) + '</div></div>'
       + '<div class="mg-next"><div class="now">' + mgItemMed(now, 'lg') + '<span>Сейчас</span></div><div class="now">' + mgItemMed(then, 'sm') + '<span>Потом</span></div></div></div>'
       + '<div class="mg-name" id="mgName">' + (now.c === 'x' ? 'Тигель: коснитесь элемента, чтобы сжечь его' : 'Ставите: <b>' + esc(mgName(now)) + '</b>' + (now.c === 'w' ? ' — станет тем, что сольётся' : '')) + '</div>'
-      + '<div class="board" id="mgBoard">' + cells + '</div>'
+      + '<div class="tray"><div class="board" id="mgBoard">' + cells + '</div></div>'
       + '<div class="btns mg-btns"><button type="button" class="btn sm" data-a="mgChains">Цепочки</button><button type="button" class="btn sm" data-a="mgNewAsk">Новая партия</button></div>'
       + '<p class="small muted mg-info">Ход ' + G.n + (nextIn > 0 ? ' · новая стихия через ' + nextIn + ' ' + plural(nextIn, 'ход', 'хода', 'ходов') : ' · все четыре стихии в игре') + (G.quint ? ' · Квинтэссенций: ' + G.quint : '') + (hints.size && !burn ? '<br>Светится клетка — там сразу будет слияние' : '') + '</p></div>';
   },
@@ -98,6 +98,12 @@ function mgAfter(G, ev, p, prevTop) {
   const m = c && c.querySelector('.med');
   if (m && ev.some((e) => e.k === 'merge')) m.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.4,.4,1)' });
   const pts = sum(ev.filter((e) => e.pts).map((e) => e.pts));
+  const last = ev.filter((e) => e.k === 'merge').pop(), hot = ev.find((e) => e.k === 'quint') || last;
+  if (hot && UI.tab === 'merge') {
+    const col = MG_CHAINS[hot.k === 'quint' ? hot.c : hot.it.c].c, big = hot.k === 'quint' || hot.it.t > 3;
+    burst(c, col, big ? 20 : 11, big ? 96 : 58); wave(c, col, big ? 100 : 52);
+    if (pts) floatText(c, '+' + fmt(pts));
+  } else if (ev.some((e) => e.k === 'burn')) { burst(c, '#ff7a3a', 12, 50); puff(c); }
   const q = ev.find((e) => e.k === 'quint');
   if (q) toast('Квинтэссенция ' + MG_CHAINS[q.c].name.toLowerCase() + '! +' + fmt(q.pts), 3000);
   else if (G.top > prevTop && G.top >= 3) toast('Новая вершина: ' + mgName(ev.filter((e) => e.k === 'merge').pop().it) + ' · +' + fmt(pts), 2600);

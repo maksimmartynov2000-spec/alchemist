@@ -15,7 +15,8 @@ function puzSanitize(p) {
   return out;
 }
 function savePuz() { store.set('puz', PUZ); }
-const puzStarStr = (n) => '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i>';
+const starSvg = (cls) => '<svg class="' + cls + '" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6.200 12.900 14.100 1.900-10.300 9.800 2.600 14L24 35.800 11.400 42.600l2.600-14L3.700 18.800l14.100-1.900z"/><path class="hi" d="M24 9.500l4.600 9.500 5 .7L24 24z"/></svg>';
+const puzStarStr = (n) => [0, 1, 2].map((i) => starSvg('st' + (i < n ? ' on' : '') + ' s' + i)).join('');
 
 TABS.puz = {
   render() {
@@ -26,16 +27,16 @@ TABS.puz = {
       + '<button type="button" class="btn pri" data-a="puzPlay" data-l="' + Math.min(PUZ.max, PUZ.max) + '">' + (PUZ.cur ? 'Продолжить ' + PUZ.cur.L : 'Уровень ' + PUZ.max) + '</button></div>';
     for (let c = 0; c < PUZ_CHAPTERS.length; c++) {
       const from = c * 10 + 1;
-      html += '<div class="chap"><div class="h-sec">' + (c + 1) + '. ' + PUZ_CHAPTERS[c] + '</div><div class="lvls">';
+      html += '<div class="chap card' + (from > PUZ.max ? ' far' : '') + '"><div class="chap-h ' + chapSkin(c) + '" aria-hidden="true"></div><div class="chap-t"><b class="seal" style="--c:' + CHAP_C[c] + '">' + (c + 1) + '</b><span class="grow">' + PUZ_CHAPTERS[c] + '</span><span class="small muted nowrap">' + sum(Object.keys(PUZ.stars).filter((k) => +k >= from && +k < from + 10).map((k) => PUZ.stars[k])) + ' из 30</span></div><div class="lvls">';
       for (let L = from; L < from + 10; L++) {
         const lock = L > PUZ.max;
         const st = PUZ.stars[L] || 0;
-        html += '<button type="button" class="lv' + (lock ? ' lock' : '') + (L === PUZ.max ? ' cur' : '') + '"' + (lock ? ' disabled' : ' data-a="puzPlay" data-l="' + L + '"') + '>' + (L === PUZ_FINAL ? medP(PUZ_FORCED[PUZ_FINAL], 'xs') : L) + '<small>' + (st ? '★'.repeat(st) : lock ? '' : '·') + '</small></button>';
+        html += '<button type="button" class="lv' + (lock ? ' lock' : '') + (L === PUZ.max ? ' cur' : '') + (st ? ' win' : '') + '"' + (lock ? ' disabled' : ' data-a="puzPlay" data-l="' + L + '"') + '>' + (L === PUZ_FINAL ? medP(PUZ_FORCED[PUZ_FINAL], 'xs') : L) + (st ? '<small>' + '★'.repeat(st) + '</small>' : '') + '</button>';
       }
       html += '</div></div>';
     }
     if (PUZ.max > PUZ_FINAL) {
-      html += '<div class="chap"><div class="h-sec">Свободная игра</div><p class="muted small">Уровни без конца — всё труднее. Пройдено сверх шестидесяти: ' + (PUZ.max - PUZ_FINAL - 1) + '.</p><button type="button" class="btn pri wide" data-a="puzPlay" data-l="' + PUZ.max + '">Уровень ' + PUZ.max + '</button></div>';
+      html += '<div class="chap card"><div class="h-sec" style="margin-top:0">Свободная игра</div><p class="muted small">Уровни без конца — всё труднее. Пройдено сверх шестидесяти: ' + (PUZ.max - PUZ_FINAL - 1) + '.</p><button type="button" class="btn pri wide" data-a="puzPlay" data-l="' + PUZ.max + '">Уровень ' + PUZ.max + '</button></div>';
     }
     $('#app').innerHTML = html;
   },
@@ -62,11 +63,11 @@ function puzLevelView() {
     + cellHtml(q.a, 1) + '<span class="p">+</span>' + cellHtml(q.b, 1) + '<span class="arr">→</span>' + cellHtml(q.out, q.n) + '</button>').join('');
   $('#app').innerHTML = tipHtml('p2', 'Цель — вверху. Правило тратит оба вещества слева и даёт то, что справа; бледное сейчас не сделать. Есть ловушки — они тратят нужное. Ошиблись — «Отменить».')
     + '<div class="puz2"><div>'
-    + '<div class="card"><div class="small muted">' + esc(puzChapter(C.L)) + (C.L === PUZ_FINAL ? ' · финал' : '') + '</div><div class="goal" style="margin-top:6px">' + medP(lvl.target, 'lg') + '<div class="grow"><div class="small muted">Получите</div><div class="t">' + esc(PSUB[lvl.target].name) + (lvl.goalN > 1 ? ' ×' + lvl.goalN : '') + '</div>'
+    + '<div class="card"><div class="small muted">' + esc(puzChapter(C.L)) + (C.L === PUZ_FINAL ? ' · финал' : '') + '</div><div class="goal" style="margin-top:6px"><span class="aim" style="--c:' + PSUB[lvl.target].c + '">' + spCircle('#e8b85a') + medP(lvl.target, 'lg') + '</span>' + '<div class="grow"><div class="small muted">Получите</div><div class="t">' + esc(PSUB[lvl.target].name) + (lvl.goalN > 1 ? ' ×' + lvl.goalN : '') + '</div>'
     + '<div class="small"><span style="color:var(--gold2)">★★★</span> <span class="muted">— за ' + lvl.min + ' ' + plural(lvl.min, 'смешивание', 'смешивания', 'смешиваний') + ' без отмен</span></div></div></div></div>'
     + '<div class="card"><div class="row" style="margin-bottom:12px"><div class="grow"><div class="small muted">Смешиваний</div><div class="nowrap"><b>' + C.moves + '</b>' + (PUZ.stars[C.L] ? ' <span class="small" style="color:var(--gold2)">' + '★'.repeat(PUZ.stars[C.L]) + '</span>' : '') + '</div></div>'
     + '<button type="button" class="btn sm" data-a="puzUndo"' + (C.hist.length ? '' : ' disabled') + '>Отменить</button><button type="button" class="btn sm" data-a="puzRestart"' + (C.moves ? '' : ' disabled') + '>Заново</button></div>'
-    + '<div class="small muted" style="margin-bottom:8px">Есть сейчас</div><div class="inv" id="pInv">' + (invIds.length ? invIds.map((id) => '<div class="iv" data-id="' + id + '">' + medP(id, 'md') + '<span class="n">' + C.inv[id] + '</span><span class="nm">' + esc(PSUB[id].name) + '</span></div>').join('') : '<span class="muted">Ничего не осталось</span>') + '</div>'
+    + '<div class="small muted" style="margin-bottom:8px">Есть сейчас</div><div class="inv cabs" id="pInv">' + (invIds.length ? invIds.map((id) => '<div class="iv" data-id="' + id + '">' + medP(id, 'md') + '<span class="n">' + C.inv[id] + '</span><span class="nm">' + esc(PSUB[id].name) + '</span></div>').join('') : '<span class="muted">Ничего не осталось</span>') + '</div>'
     + (!canAny && !won ? '<div class="card dead" style="margin-top:12px;box-shadow:none">Тупик: смешивать больше нечего. Отмените ход или начните заново.</div>' : '')
     + '</div></div>'
     + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать. Оба вещества слева тратятся</div><div class="rules">' + rules + '</div></div></div>';
@@ -82,7 +83,7 @@ ACT.puzRule = (el) => {
   sfx(q.n > 1 ? 'merge' : 'bubble');
   render();
   const iv = $('#pInv .iv[data-id="' + q.out + '"]');
-  if (iv) iv.classList.add('flash');
+  if (iv) { iv.classList.add('flash'); burst(iv.querySelector('.med'), PSUB[q.out].c, 9, 44); }
   if (puzWon(lvl, C.inv)) setTimeout(puzWin, 450);
   else if (!lvl.rules.some((r) => puzCan(C.inv, r))) sfx('fail');
 };
