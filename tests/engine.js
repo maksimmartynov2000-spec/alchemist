@@ -1,6 +1,9 @@
 // Проверка движков всех четырёх режимов (без браузера). Запуск: node tests/engine.js   (быстрее: node tests/engine.js quick)
 // Должно закончиться строкой «Всё прошло».
 const { load } = require('./load');
+// поход «Слияния» проверяется в соседнем процессе, чтобы было быстрее
+const quest = require('child_process').spawn(process.execPath, [require('path').join(__dirname, 'quest.js'), ...process.argv.slice(2)], { stdio: ['ignore', 'pipe', 'inherit'] });
+let questOut = ''; quest.stdout.on('data', (d) => { questOut += d; });
 const { shopBot, SHOP_NAMES } = require('./shopbot');
 const W = load(['SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', 'USES', 'GLYPH', 'CATS', 'pairKey', 'seedRnd',
   'discNew', 'discMix', 'discSanitize', 'discHint', 'discOpen', 'discOpenAny', 'discHas',
@@ -438,5 +441,8 @@ part('Слияние: правила поля');
   const qe = W.mgPlace(Q, 2); ok(qe.some((e) => e.k === 'quint') && Q.cells.every((x) => !x) && Q.quint === 1, 'три высших — Квинтэссенция');
 }
 
-console.log(fails ? `Не прошло: ${fails} из ${checks}` : `Всё прошло (${checks} проверок)`);
-process.exit(fails ? 1 : 0);
+quest.on('close', (code) => {
+  process.stdout.write(questOut); if (code) fails++;
+  console.log(fails ? `Не прошло: ${fails} из ${checks}` : `Всё прошло (${checks} проверок)`);
+  process.exit(fails ? 1 : 0);
+});
