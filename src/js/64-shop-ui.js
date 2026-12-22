@@ -117,7 +117,7 @@ function shopMorningHtml(S) {
   const tm = folkDone(S, 'foma') ? eventFor(S, S.day + 1) : null;
   const line = (g, c, t) => '<div class="nw">' + med(g, c, 'xs') + '<span>' + esc(t) + '</span></div>';
   const soon = S.deals.filter((o) => o.due - S.day <= 1);
-  return '<div class="card"><div class="row"><h2 class="grow" style="font-size:24px;color:var(--gold2)">Утро · день ' + S.day + '</h2><span class="small muted" style="text-align:right">' + RANKS[shopRank(S)][1] + '</span></div>'
+  return '<div class="card"><div class="row" style="flex-wrap:wrap;row-gap:0"><h2 class="nowrap" style="flex:1 0 auto;font-size:24px;color:var(--gold2)">Утро · день ' + S.day + '</h2><span class="small muted" style="text-align:right">' + RANKS[shopRank(S)][1] + '</span></div>'
     + '<p class="muted" style="margin:6px 0 0">Сегодня придут ' + n + ' ' + plural(n, 'посетитель', 'посетителя', 'посетителей') + '. Аренда вечером — ' + goldN(shopRent(S)) + '.</p>'
     + (ev || S.news.length || soon.length || folkDone(S, 'foma') ? '<div class="news">'
       + (ev ? '<div class="nw evn">' + med(ev.g, '#ffd78a', 'sm') + '<span><b>' + ev.name + '.</b> ' + ev.d + (S.today.tax ? ' Ушло ' + S.today.tax + '.' : '') + (S.trader ? ' Сегодня это ' + ING[S.trader].name + '.' : '') + '</span></div>' : '')
