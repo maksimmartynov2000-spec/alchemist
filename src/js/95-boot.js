@@ -83,8 +83,12 @@ function loadAll() {
   DISC = discSanitize(store.get('disc', null));
   const s = store.get('shop', null);
   SHOP = s ? shopSanitize(s) : null;
-  if (!SHOP) { SHOP = shopNew(); shopMorning(SHOP); }
-  SHOP_BEST = Object.assign({ days: 0, earned: 0, runs: 0, fin: 0 }, store.get('shopBest', {}));
+  if (!SHOP) {
+    SHOP = shopNew(); shopMorning(SHOP);
+    // до версии 5 лавка была другой — её сохранение не переносится (решение владельца от 22.12.2026)
+    if (s) SHOP.news.push({ g: 'cauldron', c: '#ff8a3a', t: 'Лавка стала другой и открывается заново: теперь здесь наука, огород, походы и постоянные гости.' });
+  }
+  SHOP_BEST = Object.assign({ days: 0, earned: 0, runs: 0, fin: 0 }, store.get('shopBest2', {}));
   PUZ = puzSanitize(store.get('puz', null));
   MG.g = mgSanitize(store.get('merge', null));
   MG.best = Object.assign({ score: 0, top: 0, quint: 0, games: 0 }, store.get('mgBest', {}));

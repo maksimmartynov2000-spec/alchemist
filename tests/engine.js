@@ -1,11 +1,11 @@
 // Проверка движков всех четырёх режимов (без браузера). Запуск: node tests/engine.js   (быстрее: node tests/engine.js quick)
 // Должно закончиться строкой «Всё прошло».
 const { load } = require('./load');
+const { shopBot, SHOP_NAMES } = require('./shopbot');
 const W = load(['SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', 'USES', 'GLYPH', 'CATS', 'pairKey', 'seedRnd',
   'discNew', 'discMix', 'discSanitize', 'discHint', 'discOpen', 'discOpenAny', 'discHas',
-  'ING', 'INGS', 'UPGRADES', 'EVENTS', 'CUSTOMERS', 'shopNew', 'shopSanitize', 'shopMorning', 'shopOpen', 'shopCur', 'shopBuy', 'shopBrew', 'shopSkip',
-  'shopNextDay', 'shopCheapest', 'shopUpgrade', 'shopSlots', 'shopRent', 'brewVec', 'orderOk', 'potionName', 'reqText',
-  'PUZ_FINAL', 'PUZ_FORCED', 'puzLevel', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
+  ...SHOP_NAMES, 'AX_CODE', 'ING_CAP', 'KINDS_N', 'TECH_KN',
+  'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_FINAL', 'PUZ_FORCED', 'puzLevel', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
   'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName']);
 const QUICK = process.argv.includes('quick');
 let fails = 0, checks = 0;
@@ -84,57 +84,124 @@ part('Открытия: от четырёх стихий до всех веще�
 }
 
 // ---------- лавка ----------
-part('Лавка: заказы, варка, экономика');
+part('Лавка: ингредиенты, наука, реакции, истории');
 {
   for (const x of W.INGS) {
     ok(W.GLYPH[x.g], 'нет знака у ингредиента ' + x.id);
     ok(x.price > 0 && Number.isInteger(x.price), 'цена ' + x.id);
+    ok(x.v.length === 3 && x.v.every((n) => Number.isInteger(n) && Math.abs(n) <= W.ING_CAP) && x.v.some(Boolean), 'свойства ' + x.id);
+    for (const m of W.METHODS) { const v = W.ingVec(x.id + '.' + m.id); ok(v.every((n) => Number.isInteger(n) && Math.abs(n) <= W.ING_CAP), 'обработка не выходит за пределы: ' + x.id + '.' + m.id); }
   }
-  const up = ['slot3', 'sign1', 'herb', 'book', 'still', 'cozy', 'slot4', 'sign2', 'smug'];
-  const runs = QUICK ? 4 : 16;
-  let royalDays = [], closedRuns = 0, unsat = 0, orders = 0, badBrew = 0;
-  for (let k = 1; k <= runs; k++) {
-    const S = W.shopNew(k * 977); W.shopMorning(S);
-    for (let day = 0; day < 60 && !S.closed; day++) {
-      for (const u of up) { const U = W.UPGRADES.find((x) => x.id === u); if (!S.up[u] && S.gold - U.cost >= 40) W.shopUpgrade(S, u); }
-      W.shopOpen(S);
-      while (S.phase === 'day') {
-        const o = W.shopCur(S); orders++;
-        const any = W.shopCheapest(S, o, true, true);
-        if (!any) { unsat++; if (unsat < 4) console.log('    нет состава:', JSON.stringify(o.req), o.royal ? 'royal' : '', 'день', S.day, 'ev', S.ev, 'up', Object.keys(S.up).join()); }
-        const b = W.shopCheapest(S, o, true);
-        if (b && (b.c < o.pay * 0.8 || o.royal) && S.gold >= b.c) {
-          for (const id of b.ids) if ((S.inv[id] || 0) < b.ids.filter((x) => x === id).length) W.shopBuy(S, id, 1);
-          S.slots = b.ids.slice();
-          ok(W.orderOk(o, W.brewVec(S.slots, !!S.up.still)), 'подобранный состав не подходит под заказ');
-          const r = W.shopBrew(S);
-          if (!r.ok) badBrew++;
-          if (r.royal && r.ok && !royalDays[k]) royalDays[k] = S.day;
-        } else W.shopSkip(S);
-        ok(Number.isInteger(S.gold) && S.rep >= 0 && S.rep <= 100, 'золото целое, репутация 0…100');
-      }
-      if (S.closed) { closedRuns++; break; }
-      W.shopNextDay(S);
-    }
-    const S2 = W.shopSanitize(JSON.parse(JSON.stringify(S)));
-    ok(S2.gold === S.gold && S2.day === S.day && JSON.stringify(S2.inv) === JSON.stringify(S.inv), 'sanitize сохраняет партию лавки');
+  ok(new Set(W.INGS.map((x) => x.name)).size === W.INGS.length, 'ингредиенты без повторов');
+  // наука: 6 ветвей по 9 ступеней, нужное всегда выше, всё достижимо, ветви переплетаются
+  ok(W.TECHS.length === 54, 'исследований 54: ' + W.TECHS.length);
+  const at = new Set(); let cross = 0;
+  for (const t of W.TECHS) {
+    ok(W.GLYPH[t.g], 'нет знака у исследования ' + t.id);
+    ok(t.name && t.s && t.d, 'подписи исследования ' + t.id);
+    ok(t.s.split(' ').every((w) => w.length <= 9), 'короткое имя не длиннее 9 букв в слове: ' + t.s);
+    ok(!at.has(t.col + ':' + t.row), 'место в дереве занято: ' + t.id); at.add(t.col + ':' + t.row);
+    ok(t.row === 1 ? !t.needs.length : t.needs.length > 0, 'условия исследования ' + t.id);
+    for (const n of t.needs) { ok(W.TECH[n] && W.TECH[n].row < t.row, 'нужное — ступенью выше: ' + t.id + ' ← ' + n); if (W.TECH[n] && W.TECH[n].col !== t.col) cross++; }
+    ok(t.kn === W.TECH_KN[t.row] && t.gold > 0, 'цена исследования ' + t.id);
+    if (t.fork) ok(t.fork.length === 2 && t.fork.every((f) => f.id && f.name && f.d), 'развилка ' + t.id);
   }
-  ok(unsat === 0, 'заказов, которые нельзя выполнить ничем с рынка: ' + unsat + ' из ' + orders);
-  ok(badBrew === 0, 'сварено правильно, а посетитель недоволен: ' + badBrew);
-  ok(closedRuns === 0, 'бот разорился: ' + closedRuns);
-  const rd = royalDays.filter(Boolean);
-  ok(rd.length >= runs * 0.75, 'королевский заказ выполнен в ' + rd.length + ' из ' + runs + ' партий за 60 дней');
-  ok(rd.every((d) => d >= 12), 'королевский заказ слишком рано: ' + rd.join(','));
-  console.log('  королевский заказ — дни: ' + rd.join(', '));
-  // мусорное сохранение
-  const z = W.shopSanitize({ gold: 'x', inv: { nope: 5 }, phase: 'nonsense', day: -4 });
-  ok(z.phase === 'morning' && !z.inv.nope && z.day >= 1, 'sanitize лавки: мусор');
-  ok(W.shopRent(1) === 10 && W.shopRent(200) === 90, 'аренда растёт и упирается в 90');
+  ok(cross >= 20, 'ветви переплетаются: связей между ветвями ' + cross);
+  // реакции
+  const rk = new Set();
+  for (const r of W.REACTS) { ok(W.ING[r.a] && W.ING[r.b] && r.a !== r.b && r.v.some(Boolean), 'реакция ' + r.k); ok(!rk.has(r.k), 'реакция повторяется ' + r.k); rk.add(r.k); }
+  // походы, встречи, гости, события
+  for (const p of W.PLACES) { ok(W.TECH[p.tech] && W.GLYPH[p.g] && p.loot.every(([id]) => W.ING[id]), 'поход ' + p.id); }
+  for (const x of W.INGS.filter((q) => q.kind === 'w')) ok(W.PLACES.some((p) => p.loot.some((l) => l[0] === x.id)), 'дикий ингредиент нигде не найти: ' + x.id);
+  const S0 = W.shopNew(3); W.TECHS.forEach((t) => { S0.tech[t.id] = t.fork ? t.fork[1].id : 1; });
+  const good = (list, what) => { ok(Array.isArray(list) && list.every((t) => typeof t === 'string' && t.length > 1 && !/undefined|NaN|null|\[object/.test(t)), what + ': ' + JSON.stringify(list)); };
+  for (const m of W.MEETS) { ok(W.PLACE[m.p] && m.t && m.a.length === 3 && m.b.length === 3, 'встреча ' + m.id); for (const o of [m.a, m.b]) good(W.shopReward(S0, o[2]), 'награда встречи ' + m.id); }
+  for (const f of W.FOLK) {
+    ok(W.GLYPH[f.g] && f.perk && f.steps.length === 5, 'гость ' + f.id);
+    for (const s of f.steps) { ok(s.say && s.ans && s.req.length, 'шаг истории ' + f.id); good(W.shopReward(S0, s.get || {}), 'награда ' + f.id); if (s.ask) for (const o of [s.ask.a, s.ask.b]) good(W.shopReward(S0, o[2]), 'выбор ' + f.id); }
+  }
+  for (const e of W.EVENTS) ok(W.GLYPH[e.g] && e.name && e.d, 'событие ' + e.id);
+}
+
+part('Лавка: правила котла, посетителей и вечера');
+{
+  const S = W.shopNew(11); W.shopMorning(S);
+  ok(W.shopSlots(S) === 2 && W.shopPorMax(S) === 1, 'в начале — два места и одна порция');
+  const inv0 = JSON.stringify(S.inv);
+  ok(W.shopPut(S, 'romashka') && W.shopPut(S, 'krapiva') && !W.shopPut(S, 'myata'), 'в котёл входит ровно два');
+  W.shopTake(S, 0); W.shopTake(S, 0); ok(!S.pot.length && JSON.stringify(S.inv) === inv0, 'вынули — запасы не тронуты');
+  W.shopPut(S, 'romashka'); W.shopPut(S, 'krapiva');
+  const b = W.shopBrew(S);
+  ok(b && b.v.join() === [0, 1, 2].map((a) => W.ING.romashka.v[a] + W.ING.krapiva.v[a]).join() && S.inv.romashka === 1, 'варка складывает свойства и тратит запасы');
+  ok(b.kn >= 2 && S.log.length === 1 && Object.keys(S.kinds).length === 1, 'новый вид зелья — знания, варка в журнале');
+  ok(!W.shopPut(S, 'myata') && !W.shopBrew(S), 'пока зелье не убрано, варить нельзя');
+  W.shopShelve(S); ok(S.shelf.length === 1, 'на полку');
+  // посетитель ждёт столько варок, сколько у него терпения, потом уходит
+  W.shopOpen(S); const o = W.shopCur(S); o.req = W.reqP('S9'); o.pat = 2; o.folk = null; const rep = S.rep, oi = S.oi;
+  S.inv = { sol: 9 };
+  for (let k = 0; k < 2; k++) { W.shopPut(S, 'sol'); W.shopPut(S, 'sol'); const x = W.shopBrew(S); ok(!x.fit, 'не подошло'); ok(!W.shopGive(S).ok, 'неподходящее не отдать'); W.shopPour(S); }
+  ok(S.oi === oi + 1 && S.rep === rep - 3 && S.today.bad === 1, 'терпение кончилось — посетитель ушёл, репутация −3');
+  // с полки можно отдать подходящее
+  const o2 = W.shopCur(S); o2.req = W.reqP('L1'); o2.folk = null; const g0 = S.gold;
+  const g = W.shopGive(S, 0); ok(g.ok && S.gold === g0 + g.pay && !S.shelf.length, 'отдали с полки, золото пришло');
+  while (S.phase === 'day') W.shopSkip(S);
+  ok(S.today.rent === W.shopRent(S), 'вечером — аренда');
+  // разориться можно: лавка, которая всем отказывает
+  const Z = W.shopNew(5); W.shopMorning(Z); let d = 0;
+  while (!Z.closed && d++ < 200) { W.shopOpen(Z); while (Z.phase === 'day') W.shopSkip(Z); W.shopNextDay(Z); }
+  ok(Z.closed && Z.gold < -W.shopDebt(Z), 'кто всем отказывает — разоряется (день ' + Z.day + ')');
+  ok(Z.day >= 8, 'но не за пару дней: день ' + Z.day);
+  // прежнее сохранение и мусор — новая лавка
+  ok(W.shopSanitize({ day: 9, gold: 500, up: { slot3: 1 }, inv: {} }) === null && W.shopSanitize('мусор') === null && W.shopSanitize(null) === null, 'прежнее сохранение не переносится');
+  const z = W.shopSanitize({ v: 2, day: -4, gold: 'x', inv: { nope: 5, 'romashka.zz': 2 }, tech: { k1: 1, k5: 'нет', nope: 1 }, phase: 'nonsense', pot: ['nope'], shelf: [{ v: 1 }], log: [{ k: 'nope+x' }], beds: [{ id: 'nope' }], jobs: [{}], trips: [{ p: 'x' }], deals: [{}], ask: { f: 'x', s: 9 }, meet: 999, work: { k9: 5 }, brew: { v: 5 } });
+  ok(z && z.day === 1 && z.phase === 'morning' && !Object.keys(z.inv).length && Object.keys(z.tech).join() === 'k1' && !z.pot.length && !z.shelf.length && !z.log.length && !z.jobs.length && !z.deals.length && !z.ask && z.meet === null && !z.brew, 'мусор в сохранении отброшен');
+}
+
+part('Лавка: Великие работы и истории выполнимы');
+{
+  // каждую Великую работу можно сварить (с обработкой), но не из одних сырых ингредиентов рынка все сразу
+  const S = W.shopNew(5); S.rep = 100; S.day = 70;
+  for (const t of W.TECHS) S.tech[t.id] = t.fork ? t.fork[0].id : 1;
+  W.shopMorning(S);
+  const pool = [];
+  for (const x of W.INGS) for (const k of [x.id, ...W.METHODS.map((m) => x.id + '.' + m.id)]) { const v = W.ingVec(k); if (!pool.some((p) => p.v.join() === v.join() && p.c <= x.price)) pool.push({ k, v, c: x.price + (k.includes('.') ? 3 : 0) }); }
+  for (const w of W.WORKS) for (const n of w.needs) {
+    const q = W.findBrew(S, n.r, pool, 6, 22);
+    ok(q, 'Великую работу не сварить: ' + w.id + ' ' + n.req);
+    if (q) ok(W.orderOk({ req: n.r }, W.brewCalc(S, q.keys).v), 'состав Великой работы подходит: ' + w.id);
+  }
+  for (const f of W.FOLK) for (const s of f.steps) ok(W.findBrew(S, s.req, pool, 6, 15), 'историю не закончить: ' + f.id + ' ' + s.req.map(W.reqText).join(', '));
+}
+
+part('Лавка: партии бота');
+{
+  const runs = QUICK ? [[1, 22, 0.3]] : [[1, 45, 0.3], [2, 30, 0.75], [3, 30, 0.3]];
+  for (const [seed, days, miss] of runs) {
+    const S = W.shopNew(seed * 977 + 5); W.shopMorning(S);
+    const errs = {}; let trips = 0;
+    const st = shopBot(W, S, { days, miss, seed, check: (c, m) => { if (!c) errs[m] = (errs[m] || 0) + 1; },
+      onDay: (q) => { if (q.day % 4 === 0) { trips++; const a = JSON.parse(JSON.stringify(q)), z = W.shopSanitize(JSON.parse(JSON.stringify(q))); const st = (v) => JSON.stringify(v, (_, o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).sort((x, y) => (x[0] < y[0] ? -1 : 1))) : o)); for (const k in a) ok(st(a[k]) === st(z[k]), 'сохранение не меняет партию: ' + k + ' (день ' + q.day + ')'); } } });
+    ok(!Object.keys(errs).length, 'бот нашёл ошибки: ' + JSON.stringify(errs));
+    ok(!st.closed, 'бот разорился на ' + st.closed + '-й день');
+    ok(st.unsat === 0, 'заказов, которые нельзя выполнить с рынка: ' + st.unsat + ' из ' + st.orders);
+    ok(W.techN(S) >= (miss > 0.5 ? days * 0.4 : days * 0.6), 'наука движется: ' + W.techN(S) + ' за ' + days + ' дней');
+    ok(W.techN(S) < W.TECHS.length, 'за ' + days + ' дней всё не изучить');
+    console.log('  день ' + S.day + ': золото ' + S.gold + ', изучено ' + W.techN(S) + ', репутация ' + S.rep + ', историй закончено ' + W.folkDoneN(S));
+  }
 }
 
 // ---------- головоломки ----------
-part('Головоломки: каждый уровень решается');
+part('Головоломки: каждый уровень решается, рецепты «Открытий» не выдают');
 {
+  const norm = (n) => n.toLowerCase().replace(/ё/g, 'е');
+  const open = new Set(W.SUBS.map((x) => norm(x.name))), mine = new Set(), pairs = new Set();
+  W.PSUBS.forEach((x) => {
+    ok(!open.has(norm(x.name)), 'вещество головоломок есть в «Открытиях»: ' + x.name);
+    ok(!mine.has(norm(x.name)), 'повтор названия: ' + x.name); mine.add(norm(x.name));
+    ok(W.GLYPH[x.g] && /^#[0-9a-f]{6}$/i.test(x.c), 'знак и цвет: ' + x.id);
+    ok(W.PMAKES[x.id].length === Math.min(2, W.PDEPTH[x.id]), 'рецептов у вещества головоломок: ' + x.id);
+    for (const r of W.PMAKES[x.id]) { ok(W.PSUB[r.a] && W.PSUB[r.b] && W.PDEPTH[r.a] < W.PDEPTH[x.id] && W.PDEPTH[r.b] < W.PDEPTH[x.id], 'рецепт головоломок ' + r.k); ok(!pairs.has(r.k), 'пара повторяется ' + r.k); pairs.add(r.k); }
+  });
   const last = QUICK ? 30 : W.PUZ_FINAL + 20;
   const targets = {};
   for (let L = 1; L <= last; L++) {
@@ -143,7 +210,7 @@ part('Головоломки: каждый уровень решается');
     ok(Number.isInteger(d) && d > 0, 'уровень ' + L + ' не решается');
     ok(d === lvl.min, 'уровень ' + L + ': кратчайшее ' + d + ', записано ' + lvl.min);
     ok(!W.puzWon(lvl, lvl.start), 'уровень ' + L + ' решён с самого начала');
-    for (const q of lvl.rules) ok(W.SUB[q.a] && W.SUB[q.b] && W.SUB[q.out], 'уровень ' + L + ': правило с неизвестным веществом');
+    for (const q of lvl.rules) ok(W.PSUB[q.a] && W.PSUB[q.b] && W.PSUB[q.out], 'уровень ' + L + ': правило с неизвестным веществом');
     if (W.PUZ_FORCED[L]) ok(lvl.target === W.PUZ_FORCED[L], 'уровень ' + L + ' должен вести к ' + W.PUZ_FORCED[L]);
     ok(JSON.stringify(W.puzLevel(L)) === JSON.stringify(lvl), 'уровень ' + L + ' не повторяется одинаково');
     // проходим жадно по кратчайшему пути

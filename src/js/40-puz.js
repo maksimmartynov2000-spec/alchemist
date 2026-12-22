@@ -1,10 +1,11 @@
 // ===================== «Головоломки»: генератор уровней и решатель =====================
+// Вещества и рецепты — свои (38-puz-world.js), с «Открытиями» не пересекаются.
 // Уровень: стартовые вещества (со счётом), правила «А + Б → В» (иногда «→ 2 В») и цель — получить вещество (×N).
 // Смешивание расходует по одному А и Б. Есть правила-ловушки: они тратят нужное. Уровни строятся по номеру (зерно), без интернета.
 // Каждый уровень проверяется решателем (поиск в ширину): он решаем, и известен самый короткий путь.
 const PUZ_CHAPTERS = ['Ученик', 'Подмастерье', 'Аптекарь', 'Алхимик', 'Магистр', 'Великое делание'];
 const PUZ_FINAL = 60;
-const PUZ_FORCED = { 10: 'gold', 20: 'homunculus', 30: 'potablegold', 40: 'grimoire', 50: 'azoth', 60: 'stone_ph' };
+const PUZ_FORCED = { 10: 'ugolek', 20: 'govor', 30: 'karman', 40: 'chasy', 50: 'klyuch', 60: 'magist' };
 const puzChapter = (L) => (L <= PUZ_FINAL ? PUZ_CHAPTERS[Math.floor((L - 1) / 10)] : 'Свободная игра');
 
 function puzParams(L) {
@@ -21,13 +22,13 @@ function puzParams(L) {
 function puzBuild(L, tryN) {
   const r = seedRnd(L * 7919 + 101 + (tryN || 0) * 104729);
   const P = puzParams(L);
-  const forward = (rc) => DEPTH[rc.a] < DEPTH[rc.out] && DEPTH[rc.b] < DEPTH[rc.out];
+  const forward = (rc) => PDEPTH[rc.a] < PDEPTH[rc.out] && PDEPTH[rc.b] < PDEPTH[rc.out];
   let target = PUZ_FORCED[L];
   if (!target) {
     // в каждой десятке уровней цели разные: свой перемешанный список на десятку
     const band = Math.floor((L - 1) / 10);
-    const lo = band < 4 ? 2 + band * 2 : band < 6 ? 7 : 4, hi = band < 4 ? 4 + band * 2 : 13;
-    const pool = SUBS.filter((s) => DEPTH[s.id] >= lo && DEPTH[s.id] <= hi && s.id !== FINAL_ID && !Object.values(PUZ_FORCED).includes(s.id)).map((s) => s.id);
+    const lo = band < 4 ? 2 + band * 2 : 7, hi = band < 4 ? 4 + band * 2 : 13;
+    const pool = PSUBS.filter((s) => PDEPTH[s.id] >= lo && PDEPTH[s.id] <= hi && !Object.values(PUZ_FORCED).includes(s.id)).map((s) => s.id);
     seedRnd(band * 4241 + 17).shuffle(pool);
     target = pool[((L - 1) % 10 + (tryN || 0) * 3) % pool.length];
   }
@@ -36,16 +37,16 @@ function puzBuild(L, tryN) {
   const rules = {}; // ключ рецепта → {a, b, out, n}
   const order = [];
   let steps = 0;
-  const canExpand = (id) => MAKES[id].some(forward);
+  const canExpand = (id) => PMAKES[id].some(forward);
   while (steps < P.steps) {
     const cands = Object.keys(need).filter((id) => need[id] > 0 && canExpand(id));
     if (!cands.length) break;
     // раскрываем самое «сложное» (самое глубокое) вещество, при равенстве — случайное
-    cands.sort((a, b) => DEPTH[b] - DEPTH[a] || r() - 0.5);
+    cands.sort((a, b) => PDEPTH[b] - PDEPTH[a] || r() - 0.5);
     const id = cands[0];
     let rule = Object.values(rules).find((q) => q.out === id);
     if (!rule) {
-      const rc = r.pick(MAKES[id].filter(forward));
+      const rc = r.pick(PMAKES[id].filter(forward));
       rule = { a: rc.a, b: rc.b, out: id, n: r() < P.double ? 2 : 1, k: rc.k };
       rules[rc.k] = rule;
       order.push(rc.k);
@@ -61,7 +62,7 @@ function puzBuild(L, tryN) {
   for (const id in need) if (need[id] > 0) start[id] = need[id];
   // ловушки: другие рецепты из тех же веществ
   const seen = new Set(Object.keys(start).concat(Object.values(rules).map((q) => q.out)));
-  const trapPool = RECIPES.filter((rc) => !rules[rc.k] && seen.has(rc.a) && seen.has(rc.b) && rc.out !== target);
+  const trapPool = PRECIPES.filter((rc) => !rules[rc.k] && seen.has(rc.a) && seen.has(rc.b) && rc.out !== target);
   r.shuffle(trapPool);
   for (const rc of trapPool.slice(0, P.traps)) rules[rc.k] = { a: rc.a, b: rc.b, out: rc.out, n: 1, k: rc.k, trap: 1 };
   const list = r.shuffle(Object.values(rules));

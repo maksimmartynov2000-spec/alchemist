@@ -26,6 +26,7 @@ TABS.disc = {
       + '<div class="mix" id="dMix">' + slot(0) + '<span class="op">+</span>' + slot(1) + '<span class="op">=</span>' + resHtml + '</div>'
       + (!DUI.sel.length && !r ? '<div class="lab-hint">Коснитесь двух веществ ниже</div>' : '')
       + '<div class="lab-bar"><div class="prog"><div class="muted small">Открыто</div><div class="nowrap"><b>' + n + '</b> <span class="muted small">из ' + total + '</span></div><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div>'
+      + '<button type="button" class="btn sm sq" data-a="discLeft" aria-label="Ещё не открыто"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
       + '<button type="button" class="btn sm" data-a="discHint"' + (D.hints || D.hint ? '' : ' disabled') + '>Подсказка' + (D.hints ? ' · ' + D.hints : '') + '</button>'
       + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div>'
       + '</section>'
@@ -44,9 +45,19 @@ TABS.disc = {
 // одноразовые подсказки «Открытий»
 function discTips(D) {
   return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
-    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Долгое касание вещества — описание и рецепты.') : '')
+    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Глаз — список того, что ещё не открыто. Долгое касание вещества — описание и рецепты.') : '')
     || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены, его можно не пробовать.') : '');
 }
+// «Ещё не открыто»: только названия и тёмные силуэты — без рецептов (решение владельца от 22.12.2026)
+ACT.discLeft = () => {
+  const D = DISC, left = discTotal() - D.found.length;
+  openSheet('Ещё не открыто', '<p class="muted" style="margin:0 0 4px">' + (left ? 'Осталось ' + left + ' ' + plural(left, 'вещество', 'вещества', 'веществ') + '. Как их получить — придумайте сами.' : 'Открыто всё!') + '</p>'
+    + CATS.map((c) => {
+      const all = SUBS.filter((s) => s.cat === c.id), l = all.filter((s) => !discHas(D, s.id));
+      if (!l.length) return '';
+      return '<div class="h-sec">' + c.name + ' <span class="small muted" style="font-family:var(--f-body)">' + l.length + ' из ' + all.length + '</span></div><div class="grid">' + l.map((s) => '<div class="it sil">' + med(s.g, '#6b5a4a') + '<span class="nm">' + esc(s.name) + '</span></div>').join('') + '</div>';
+    }).join(''));
+};
 ACT.discCat = (el) => { DUI.cat = el.dataset.c; render(); };
 ACT.discUnsel = (el) => {
   const i = +el.dataset.i;
