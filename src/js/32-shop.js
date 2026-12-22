@@ -1,6 +1,6 @@
 // ===================== «Лавка»: движок =====================
 // День: утро (рынок, котёл, мастерская, огород, походы, заказы, наука) → посетители по одному → вечер (аренда, итог).
-// Свойства зелья игрок узнаёт только после варки. Долг больше shopDebt — лавку закрывают. Экрана здесь нет: движок грузит tests/load.js.
+// Свойства зелья игрок узнаёт только после варки, а что нужно посетителю — из его слов (31b-shop-say): чисел требования экран не показывает нигде. Долг больше shopDebt — лавку закрывают. Экрана здесь нет: движок грузит tests/load.js.
 const SHOP_START_GOLD = 60;
 const SHOP_DEBT = 80;
 const SHELF = [4, 12];
@@ -14,6 +14,7 @@ function shopNew(seed) {
     tech: {}, phase: 'morning', ev: null, trader: null, orders: [], oi: 0, pot: [], por: 1, brew: null, today: shopToday(),
     shelf: [], log: [], rx: {}, kinds: {}, beds: [], jobs: [], trips: [], meets: [], meet: null, news: [], offers: [], deals: [], oid: 1,
     folk: {}, ask: null, work: {}, fresh: null, closed: 0, served: 0, earned: 0, brews: 0,
+    said: [], seen: [], met: {}, told: [], cases: [], case: null, trk: {}, // что уже звучало, кто заходил, кому помогли, кому что подошло, случаи у прилавка, чем помогли в походах
   };
 }
 
@@ -274,7 +275,7 @@ function payMul(S, q) {
   return m;
 }
 const strengthOf = (req) => sum(req.map((q) => q.min || 0));
-function payOf(S, req, c, rnd) { return Math.round((c * (1.6 + rnd() * 0.45) + 1.5 * strengthOf(req) + 2 * req.length) * payMul(S, req[0])); }
+function payOf(S, req, c, rnd) { return Math.round((c * (1.8 + rnd() * 0.5) + 2 * strengthOf(req) + 2 * req.length) * payMul(S, req[0])); }
 // Требование из случайного состава: такой состав точно существует, а findBrew проверит его с реакциями
 function genReq(S, rnd, pool, slots, o) {
   const bias = o.bias, hard = o.hard || 0;
@@ -282,7 +283,8 @@ function genReq(S, rnd, pool, slots, o) {
     const k = o.full ? slots : rnd.int(2, slots);
     // чем опытнее лавка, тем чаще просят сильное: из нескольких случайных составов берём самый сильный
     let v = null;
-    for (let z = 0; z <= hard; z++) {
+    const pulls = o.full ? hard : rnd.int(0, hard);
+    for (let z = 0; z <= pulls; z++) {
       const w = [0, 0, 0];
       const few = rnd.int(1, 3), pick = [];
       for (let i = 0; i < few; i++) pick.push(rnd.pick(pool));
@@ -293,37 +295,122 @@ function genReq(S, rnd, pool, slots, o) {
     if (!axes.length) continue;
     const main = axes[0];
     if (bias && tries < 40 && main + (v[main] > 0 ? '+' : '-') !== bias) continue;
-    const slack = () => (rnd() < 0.55 ? 1 : 0);
-    const cap = o.cap || 15;
-    const req = [{ ax: main, dir: Math.sign(v[main]), min: clamp(Math.abs(v[main]) - slack(), 2, cap) }];
-    if (S.day >= 3 && axes[1] !== undefined && rnd() < 0.55) {
-      const a = axes[1];
-      req.push({ ax: a, dir: Math.sign(v[a]), min: clamp(Math.abs(v[a]) - slack(), 1, cap) });
-    }
+    // сила — всегда одна из пяти ступеней: только их слышно в словах посетителя
+    const step = (a, top) => TIERS[Math.min(top, tierOf(Math.abs(v[a])))];
+    const req = [{ ax: main, dir: Math.sign(v[main]), min: step(main, 4) }];
+    // и в академию приходят с пустяками: часть просьб слабее, чем лавка умеет
+    if (!o.full && rnd() < 0.35) req[0].min = TIERS[rnd.int(0, tierOf(req[0].min))];
+    if (S.day >= 3 && axes[1] !== undefined && rnd() < 0.5) req.push({ ax: axes[1], dir: Math.sign(v[axes[1]]), min: step(axes[1], 2) });
     if (S.day >= 2 && rnd() < 0.4) {
       const a = rnd.pick([0, 1, 2].filter((x) => !req.some((q) => q.ax === x)));
       req.push({ ax: a, dir: v[a] > 0 ? -1 : v[a] < 0 ? 1 : (rnd() < 0.5 ? 1 : -1), no: 1 });
     }
-    // «от 3 до 5» — сильнее не значит лучше
+    // «в меру» — сильнее не значит лучше
     if (S.day >= 8 && !o.full && rnd() < 0.2) req[0].max = req[0].min + 2;
     const b = findBrew(S, req, pool, slots);
     if (b) return { req, b };
   }
   return null;
 }
-const needKey = (q) => q.ax + (q.dir > 0 ? '+' : '-');
+
+// ---------- разговор: рассказ посетителя вместо чисел ----------
+const SAID_MAX = 260, SEEN_MAX = 12, TOLD_MAX = 60;
+const ring = (a, x, max) => { a.push(x); if (a.length > max) a.splice(0, a.length - max); };
+// ситуация под главное свойство: сначала те, что давно не звучали
+function pickSit(S, rnd, q, C) {
+  const all = SIT_BY[dirC(q) + (tierOf(q.min) + 1)], mine = C ? all.filter((x) => sitFits(x, C)) : all;
+  const l = mine.length ? mine : all.filter((x) => x.by === 'a'), fresh = l.filter((x) => !S.said.includes(x.id));
+  const s = fresh.length ? rnd.pick(fresh) : l.slice().sort((a, b) => S.said.lastIndexOf(a.id) - S.said.lastIndexOf(b.id))[0];
+  ring(S.said, s.id, SAID_MAX);
+  return s;
+}
+function pickWho(S, rnd, sit) {
+  const l = CUSTOMERS.map((C, i) => i).filter((i) => sitFits(sit, CUSTOMERS[i])), fresh = l.filter((i) => !S.seen.includes(i));
+  const w = fresh.length ? rnd.pick(fresh) : l.slice().sort((a, b) => S.seen.lastIndexOf(a) - S.seen.lastIndexOf(b))[0];
+  ring(S.seen, w, SEEN_MAX);
+  return w;
+}
+// остальные условия — отдельными фразами
+const sayMore = (rnd, req, f) => req.slice(1).map((q) => saySex(rnd.pick(q.no ? NO_SAY[dirC(q)] : EXTRA_SAY[dirC(q)][Math.min(2, tierOf(q.min))]), f)).concat(req[0].max ? [rnd.pick(MAX_SAY)] : []);
+function pickMood(S, rnd) {
+  const l = Object.keys(MOODS).filter((m) => S.day >= MOODS[m].from), bag = [];
+  for (const m of l) for (let i = 0; i < MOODS[m].w; i++) bag.push(m);
+  return bag.length && rnd() < 0.27 ? rnd.pick(bag) : null;
+}
+// чем расплатится, когда нет золота: находки из походов и то, что ещё не продаётся
+function pickGoods(S, rnd, worth) {
+  const l = INGS.filter((x) => x.kind !== 'r' && x.price <= Math.max(8, worth) && (x.kind === 'w' || !ingOpen(S, x)));
+  const x = rnd.pick(l);
+  return { [x.id]: clamp(Math.round(worth / x.price), 1, 5) };
+}
 function genOrder(S, rnd, bias) {
   const slots = shopSlots(S);
-  const g = genReq(S, rnd, marketPool(S), slots, { bias, hard: Math.min(3, Math.floor(shopRank(S) / 2)) });
-  const who = rnd.int(0, CUSTOMERS.length - 1), C = CUSTOMERS[who];
+  const g = genReq(S, rnd, marketPool(S), slots, { bias, hard: Math.min(4, 1 + Math.floor(shopRank(S) / 2)) });
   const req = g ? g.req : [{ ax: 1, dir: 1, min: 2 }];
-  const why = rnd.pick(NEED[needKey(req[0])]);
-  let txt = 'Мне нужно зелье' + (why.startsWith('чтобы') ? ', ' : ' ') + why;
-  if (req[1] && !req[1].no) txt += ' — и ' + rnd.pick(NEED[needKey(req[1])]);
-  txt += req[0].max ? '. Только не слишком крепкое.' : '.';
-  return { who, txt, req, pay: Math.round((g ? payOf(S, req, g.b.c, rnd) : 18) * (C.pay || 1) * (req[0].max ? 1.15 : 1)), pat: patOf(S, C.pat) };
+  const sit = pickSit(S, rnd, req[0]), who = pickWho(S, rnd, sit), C = CUSTOMERS[who];
+  const core = [saySex(sit.t, C.f)].concat(sayMore(rnd, req, C.f));
+  const o = { who, core: core.join(' '), txt: '', req, pay: Math.round((g ? payOf(S, req, g.b.c, rnd) : 18) * (C.pay || 1) * (req[0].max ? 1.15 : 1)), pat: patOf(S, C.pat) };
+  const say = core.slice(), mood = say.length < 3 ? pickMood(S, rnd) : null;
+  if (mood) {
+    o.mood = mood; say.push(rnd.pick(MOODS[mood].say));
+    if (mood === 'hurry') { o.pat = 1; o.pay = Math.round(o.pay * 1.6); }
+    if (mood === 'poor') o.pay = Math.max(2, Math.round(o.pay * 0.4));
+    if (mood === 'goods') { o.give = pickGoods(S, rnd, o.pay * 0.9); o.pay = Math.max(1, Math.round(o.pay * 0.4)); }
+  }
+  if (say.length < 3 && rnd() < 0.6) say.unshift(saySex(rnd.pick(S.met[C.name] > 0 ? AGAIN_SAY : S.met[C.name] < 0 ? SORRY_SAY : C.hi), C.f));
+  o.txt = say.join(' ');
+  return o;
 }
-const patOf = (S, d) => Math.max(2, 3 + (d || 0) + (has(S, 'l1') ? 1 : 0));
+const patOf = (S, d) => Math.max(2, 4 + (d || 0) + (has(S, 'l1') ? 1 : 0));
+
+// ---------- что не так с зельем ----------
+// Для каждого невыполненного условия: k — none (нет совсем), far (мало), near (чуть-чуть не хватает), no (лишнее), over (перебор), mix (нужно чистое); d — на сколько
+function reqMiss(req, v) {
+  const out = [];
+  req.forEach((q, i) => {
+    if (reqOk(q, v)) return;
+    const x = q.z ? Math.abs(v[q.ax]) : v[q.ax] * q.dir;
+    if (q.z) out.push({ i, q, k: 'mix', d: x });
+    else if (q.no) out.push({ i, q, k: 'no', d: x });
+    else if (x >= q.min) out.push({ i, q, k: 'over', d: x - q.max });
+    else out.push({ i, q, k: x <= 0 ? 'none' : q.min - x <= Math.max(1, Math.round(q.min * 0.2)) ? 'near' : 'far', d: q.min - x });
+  });
+  return out;
+}
+// Словами посетителя: что в порядке, а что нет. Без чисел и названий свойств
+function missText(req, v, rnd, f) {
+  const m = reqMiss(req, v), out = [], first = MISS_SAY[dirC(req[0])];
+  if (!m.length) return '';
+  if (m[0].i > 0) out.push(rnd.pick(first.good));
+  for (const x of m.slice(0, 2)) {
+    out.push(rnd.pick(x.k === 'over' ? OVER_SAY : MISS_SAY[dirC(x.q)][x.k]));
+    if (x.k === 'none' && !x.i) break;
+  }
+  return saySex(out.join(' '), f);
+}
+// Почти то, что нужно: такое возьмут, но дешевле
+const NEAR_PAY = 0.6;
+const nearOk = (req, v) => { const m = reqMiss(req, v); return m.length > 0 && m.every((x) => x.k !== 'none') && sum(m.map((x) => x.d)) <= (req[0].min >= 9 ? 2 : 1); };
+// «Расспросить»: то же самое прямыми словами, стоит одной варки терпения
+function askText(req, rnd, f) {
+  const out = [rnd.pick(ASK_SAY[dirC(req[0])]), rnd.pick(ASK_TIER[tierOf(req[0].min)])];
+  for (const q of req.slice(1)) out.push(q.no ? DEAL_NO[dirC(q)] : dealExtra(q));
+  if (req[0].max) out.push('И не крепче, чем нужно.');
+  return saySex(out.join(' '), f);
+}
+const dealExtra = (q) => 'И чтобы ' + ['немного ', '', 'сильно '][Math.min(2, tierOf(q.min))] + DEAL_VERB[dirC(q)] + '.';
+const sayRnd = (S) => seedRnd(S.seed * 5 + S.day * 409 + S.brews * 31 + S.served * 7 + S.oi * 3 + S.shelf.length);
+const custSex = (o) => (o.folk ? FOLK_F.includes(o.folk) : !!(CUSTOMERS[o.who] || {}).f);
+const FOLK_F = ['aglaya', 'marta', 'irma'];
+function shopAskMore(S) {
+  const o = shopCur(S);
+  if (!o || S.brew) return { ok: false, why: 'Сейчас не время' };
+  if (o.asked) return { ok: false, why: 'Больше ничего не расскажет' };
+  if (o.pat <= 1) return { ok: false, why: 'На расспросы не осталось терпения' };
+  o.asked = 1; o.pat--; o.near = null;
+  o.hint = askText(o.req, sayRnd(S), custSex(o));
+  return { ok: true };
+}
 
 // ---------- постоянные гости ----------
 function folkReady(S) {
@@ -333,10 +420,16 @@ function folkOrder(S, f, rnd) {
   const st = f.steps[(S.folk[f.id] || { s: 0 }).s];
   const b = findBrew(S, st.req, marketPool(S), shopSlots(S));
   if (!b) return null; // пока не сварить из того, что продаётся, — человек подождёт
-  return { folk: f.id, txt: st.say, req: st.req.map((q) => ({ ...q })), pay: payOf(S, st.req, b.c, rnd), pat: patOf(S, 1) };
+  return { folk: f.id, core: st.say, txt: st.say, req: st.req.map((q) => ({ ...q })), pay: payOf(S, st.req, b.c, rnd), pat: patOf(S, 1) };
 }
 
 // ---------- большие заказы и знатные гости ----------
+function dealText(rnd, req, noble) {
+  const c = dirC(req[0]), out = [rnd.pick((noble ? NOBLE_SAY : DEAL_SAY)[c]), rnd.pick(DEAL_TIER[tierOf(req[0].min)])];
+  for (const q of req.slice(1)) out.push(q.no ? DEAL_NO[dirC(q)] : dealExtra(q));
+  if (req[0].max) out.push(DEAL_MAX_SAY);
+  return out.join(' ');
+}
 function genOffer(S, rnd, noble) {
   const slots = shopSlots(S);
   if (noble) {
@@ -344,12 +437,12 @@ function genOffer(S, rnd, noble) {
     const g = genReq(S, rnd, pool, slots, { full: 1, hard: 4 });
     if (!g) return null;
     const m = folkDone(S, 'gugo') ? 1.3 : 1;
-    return { id: S.oid++, noble: 1, from: rnd.pick(NOBLE_FROM), req: g.req, n: 1, got: 0, days: rnd.int(4, 6), pay: Math.round((payOf(S, g.req, g.b.c, rnd) * 2 + 25) * m), rep: 4, kn: 8 };
+    return { id: S.oid++, noble: 1, from: rnd.pick(NOBLE_FROM), txt: dealText(rnd, g.req, 1), req: g.req, n: 1, got: 0, days: rnd.int(4, 6), pay: Math.round((payOf(S, g.req, g.b.c, rnd) * 2 + 25) * m), rep: 4, kn: 8 };
   }
   const g = genReq(S, rnd, marketPool(S), slots, { hard: 1 });
   if (!g) return null;
   const n = rnd.int(3, 4 + Math.floor(shopRank(S) / 3));
-  return { id: S.oid++, from: rnd.pick(BIG_FROM), req: g.req, n, got: 0, days: 2 + Math.ceil(n / 2), pay: Math.round(payOf(S, g.req, g.b.c, rnd) * n), rep: 3, kn: 2 * n };
+  return { id: S.oid++, from: rnd.pick(BIG_FROM), txt: dealText(rnd, g.req, 0), req: g.req, n, got: 0, days: 2 + Math.ceil(n / 2), pay: Math.round(payOf(S, g.req, g.b.c, rnd) * n), rep: 3, kn: 2 * n };
 }
 const DEAL_MAX = 3;
 function shopAccept(S, id) {
@@ -362,13 +455,15 @@ function shopAccept(S, id) {
   return { ok: true };
 }
 const dealFit = (S, o) => S.shelf.filter((p) => orderOk(o, p.v)).length;
-// Сдать с полки всё, что подходит
-function shopDeliver(S, id) {
-  const o = S.deals.find((x) => x.id === id);
-  if (!o) return null;
+// Отправить зелье с полки (at — номер): подошло — уходят все такие же, сколько нужно; нет — одно ушло на пробу, а в ответ написали, что не так
+function shopDeliver(S, id, at) {
+  const o = S.deals.find((x) => x.id === id), p = S.shelf[at];
+  if (!o || !p) return null;
+  if (!orderOk(o, p.v)) { S.shelf.splice(at, 1); o.hint = missText(o.req, p.v, sayRnd(S), 0); return { ok: false, hint: o.hint }; }
   let n = 0;
-  for (let i = S.shelf.length - 1; i >= 0 && o.got < o.n; i--) if (orderOk(o, S.shelf[i].v)) { S.shelf.splice(i, 1); o.got++; n++; }
-  if (!n) return { ok: false, n: 0 };
+  const same = p.v.join();
+  for (let i = S.shelf.length - 1; i >= 0 && o.got < o.n; i--) if (S.shelf[i].v.join() === same) { S.shelf.splice(i, 1); o.got++; n++; }
+  o.hint = '';
   if (o.got < o.n) return { ok: true, n, done: false };
   S.deals.splice(S.deals.indexOf(o), 1);
   S.gold += o.pay; S.today.inc += o.pay; S.earned += o.pay; S.served += o.n;
@@ -385,16 +480,31 @@ function workLeft(S, id) {
   if (w.rep && S.rep < w.rep) return 'Нужна репутация ' + w.rep + ' (сейчас ' + S.rep + ')';
   return '';
 }
-function workGive(S, id, i) {
+// мастера говорят прямо: чего мало и что лишнее, но без чисел
+function workText(req, v) {
+  return reqMiss(req, v).map((x) => {
+    const need = x.q.z ? '' : AX_GEN[x.q.ax][x.q.dir > 0 ? 0 : 1];
+    if (x.k === 'mix') return 'Лишнее: ' + axName(x.q.ax, Math.sign(v[x.q.ax])) + '.';
+    if (x.k === 'no') return 'Лишнее: ' + axName(x.q.ax, x.q.dir) + '.';
+    if (x.k === 'none') return need + ' нет совсем.';
+    if (x.k === 'near') return need + ' не хватает самую малость.';
+    return x.d * 2 >= x.q.min ? need + ' меньше половины нужного.' : need + ' не хватает.';
+  }).join(' ');
+}
+// at — номер зелья на полке; не подошло — уходит на пробу
+function workGive(S, id, i, at) {
   const w = WORK[id], st = S.work[id];
   if (!st || st.done || st.go) return { ok: false, why: 'Уже сдано' };
   const why = workLeft(S, id);
   if (why) return { ok: false, why };
   if (st.got[i] >= w.needs[i].n) return { ok: false, why: 'Этих уже достаточно' };
   if (w.gap && st.last === S.day) return { ok: false, why: 'На сегодня хватит — приходите завтра' };
-  const k = S.shelf.findIndex((p) => w.needs[i].r.every((q) => reqOk(q, p.v)));
-  if (k < 0) return { ok: false, why: 'На полке нет подходящего зелья' };
-  S.shelf.splice(k, 1); st.got[i]++; st.last = S.day;
+  const p = S.shelf[at];
+  if (!p) return { ok: false, why: 'Выберите зелье на полке' };
+  S.shelf.splice(at, 1);
+  if (!w.needs[i].r.every((q) => reqOk(q, p.v))) { (st.hint = st.hint || [])[i] = workText(w.needs[i].r, p.v); return { ok: false, hint: st.hint[i] }; }
+  if (st.hint) st.hint[i] = null;
+  st.got[i]++; st.last = S.day;
   if (!w.needs.every((n, j) => st.got[j] >= n.n)) return { ok: true, done: false };
   if (w.days) { st.go = w.days; return { ok: true, done: false, go: w.days }; }
   st.done = S.day;
@@ -477,24 +587,26 @@ function shopPick(S, i) {
 const tripDays = (S, p) => Math.max(1, p.days - (forkIs(S, 'p5', 'mule') ? 1 : 0));
 const tripCost = (S, p) => Math.round(p.cost * (folkDone(S, 'marta') ? 0.5 : 1));
 const tripN = (S, p, pot) => Math.round((p.n + (has(S, 'p2') ? 2 : 0) + (forkIs(S, 'p5', 'scout') ? 3 : 0) + (folkDone(S, 'marta') ? 2 : 0)) * (pot ? 1.5 : 1));
+// какое зелье подошло бы: только для проверок и бота, игрок выбирает сам
 const tripPotion = (S, p) => S.shelf.findIndex((x) => p.r.every((q) => reqOk(q, x.v)));
-function shopTrip(S, pid, withPot) {
+// at — номер зелья на полке, которое берут с собой (или ничего). Пригодилось ли оно, узнаем, когда вернутся
+function shopTrip(S, pid, at) {
   const p = PLACE[pid];
   if (!p || !has(S, p.tech)) return { ok: false, why: 'Дорога туда пока неизвестна' };
   if (S.trips.length >= tripMax(S)) return { ok: false, why: tripMax(S) > 1 ? 'Оба путника в дороге' : 'Подмастерье уже в дороге' };
   const c = tripCost(S, p);
   if (S.gold < c) return { ok: false, why: 'Не хватает золота' };
-  const i = withPot ? tripPotion(S, p) : -1;
-  if (withPot && i < 0) return { ok: false, why: 'На полке нет подходящего зелья' };
-  if (i >= 0) S.shelf.splice(i, 1);
+  const take = at !== undefined && at !== null && at !== false, pot = take ? S.shelf[at] : null;
+  if (take && !pot) return { ok: false, why: 'Такого зелья на полке нет' };
+  if (pot) S.shelf.splice(at, 1);
   S.gold -= c; S.today.spent += c;
-  S.trips.push({ p: pid, left: tripDays(S, p), pot: i >= 0 ? 1 : 0 });
+  S.trips.push({ p: pid, left: tripDays(S, p), pot: !pot ? 0 : p.r.every((q) => reqOk(q, pot.v)) ? 1 : 2, v: pot ? pot.v : null });
   return { ok: true };
 }
 function tripLoot(S, t, rnd) {
   const p = PLACE[t.p], bag = [], got = {};
   for (const [id, w] of p.loot) for (let i = 0; i < w; i++) bag.push(id);
-  for (let i = tripN(S, p, t.pot); i > 0; i--) { const id = rnd.pick(bag); got[id] = (got[id] || 0) + 1; }
+  for (let i = tripN(S, p, t.pot === 1); i > 0; i--) { const id = rnd.pick(bag); got[id] = (got[id] || 0) + 1; }
   return got;
 }
 function shopMeet(S, second) {
@@ -503,6 +615,22 @@ function shopMeet(S, second) {
   if (!m) return null;
   const c = second ? m.b : m.a;
   return { t: c[1], got: shopReward(S, c[2]) };
+}
+
+// ---------- случаи у прилавка ----------
+const caseGold = (S, g) => Math.round(g * (1 + 0.35 * shopRank(S)));
+function pickCase(S, rnd) {
+  const can = CASES.filter((c) => S.day >= (c.day || 0));
+  let l = can.filter((c) => !S.cases.includes(c.id));
+  if (!l.length) { S.cases = S.cases.slice(-8); l = can.filter((c) => !S.cases.includes(c.id)); }
+  S.case = rnd.pick(l).id; S.cases.push(S.case);
+}
+function shopCase(S, second) {
+  const m = CASES[S.case];
+  S.case = null;
+  if (!m) return null;
+  const c = second ? m.b : m.a, w = c[2];
+  return { t: c[1], got: shopReward(S, w.g ? { ...w, g: caseGold(S, w.g) } : w) };
 }
 
 // ---------- утро ----------
@@ -518,7 +646,7 @@ function shopMorning(S) {
   S.ev = eventFor(S, S.day); S.trader = null; S.news = [];
   S.today = shopToday();
   S.today.rep0 = S.rep;
-  S.phase = 'morning'; S.orders = []; S.oi = 0; S.pot = []; S.por = 1; S.brew = null; S.ask = null;
+  S.phase = 'morning'; S.orders = []; S.oi = 0; S.pot = []; S.por = 1; S.brew = null; S.ask = null; S.case = null;
   if (S.ev === 'trader') S.trader = r.pick(INGS.filter((x) => x.kind === 'r')).id;
   if (S.ev === 'tax' && S.gold > 0) { const t = Math.max(5, Math.round(S.gold * 0.1)); S.gold -= t; S.today.tax = t; }
   const news = (g, c, t) => S.news.push({ g, c, t });
@@ -546,9 +674,12 @@ function shopMorning(S) {
     for (const id in got) invAdd(S, id, got[id]);
     shopKn(S, p.kn);
     news(p.g, p.c, p.name + ': ' + Object.keys(got).map((id) => ING[id].name + ' × ' + got[id]).join(', ') + ', +' + p.kn + ' ' + plural(p.kn, 'знание', 'знания', 'знаний') + '.');
+    if (t.pot === 1) { if (t.v) S.trk[p.id] = t.v; news('flask', '#86dc8e', p.name + ': зелье пригодилось, находок в полтора раза больше.'); }
+    if (t.pot === 2) news('flask', '#ff9d8c', p.name + ': зелье не помогло. ' + (t.v ? '«' + missText(p.r, t.v, r, 0) + '»' : ''));
     const ms = MEETS.filter((m) => m.p === t.p && !S.meets.includes(m.id));
     if (S.meet === null && ms.length && r() < 0.6) { S.meet = r.pick(ms).id; S.meets.push(S.meet); }
   }
+  if (S.meet === null && S.day > 1 && r() < 0.42) pickCase(S, r);
   // великая работа «Край света»
   for (const w of WORKS) { const st = S.work[w.id]; if (st && st.go && !--st.go) { st.done = S.day; S.fresh = w.id; } }
   // сроки заказов
@@ -616,10 +747,9 @@ function shopBrew(S) {
   if (e) { e.n += n; e.d = S.day; S.log.splice(S.log.indexOf(e), 1); S.log.unshift(e); } else S.log.unshift({ k: lk, n, d: S.day });
   if (S.log.length > 120) S.log.length = 120;
   S.brews++;
-  const fit = !!o && orderOk(o, v);
-  S.brew = { keys, v, n, name, rx, fresh, kind, kn, fit: fit ? 1 : 0 };
+  S.brew = { keys, v, n, name, rx, fresh, kind, kn, shown: 0 }; // shown — уже предлагали посетителю
   S.pot = []; S.por = 1;
-  if (o) { o.tried = (o.tried || 0) + 1; if (!fit) o.pat--; }
+  if (o) { o.tried = (o.tried || 0) + 1; o.near = null; }
   return S.brew;
 }
 // Сваренное — на полку (что не поместилось, пропадает)
@@ -629,6 +759,7 @@ function shopShelve(S) {
   const n = Math.min(b.n, shelfFree(S));
   for (let i = 0; i < n; i++) S.shelf.push({ v: b.v.slice(), k: potKey(b.keys) });
   S.brew = null;
+  shopWait(S, b);
   return { n, lost: b.n - n, left: shopImpatient(S) };
 }
 function shopPour(S) {
@@ -637,42 +768,84 @@ function shopPour(S) {
   let back = 0;
   if (forkIs(S, 'k5', 'care')) for (let i = 0; i < b.keys.length * b.n; i += 2) { invAdd(S, b.keys[i % b.keys.length], 1); back++; }
   S.brew = null;
+  shopWait(S, b);
   return { back, left: shopImpatient(S) };
 }
+// каждая варка — одна единица терпения: если предлагали, она уже потрачена
+function shopWait(S, b) { const o = shopCur(S); if (o) { if (!b.shown) o.pat--; o.near = null; } }
 // терпение кончилось — посетитель уходит
 function shopImpatient(S) {
   const o = shopCur(S);
   if (!o || o.pat > 0) return null;
   const dRep = shopRepAdd(S, -3);
   S.today.bad++;
-  if (o.folk) folkLater(S, o.folk);
+  if (o.folk) folkLater(S, o.folk); else S.met[CUSTOMERS[o.who].name] = -1;
   shopNextCust(S);
   return { dRep, o };
 }
 function folkLater(S, id) { const f = S.folk[id] || (S.folk[id] = { s: 0, at: 0 }); f.at = S.day + 3; }
 function shopNextCust(S) { S.pot = []; S.por = 1; S.oi++; if (S.oi >= S.orders.length) shopEvening(S); }
-// Отдать посетителю: from — номер зелья на полке, иначе — только что сваренное
-function shopGive(S, from) {
+// Предложить посетителю: from — номер зелья на полке, иначе только что сваренное.
+// Подошло — забирает; почти подошло — торгуется; нет — говорит, что не так, и терпения меньше
+function shopOffer(S, from) {
+  const o = shopCur(S);
+  if (!o) return null;
+  const shelf = from !== undefined && from !== null;
+  if (shelf ? S.brew : !S.brew || S.brew.shown) return null;
+  const v = shelf ? (S.shelf[from] || {}).v : S.brew.v;
+  if (!v) return null;
+  if (orderOk(o, v)) return shopGive(S, from);
+  const rnd = sayRnd(S);
+  o.pat--; o.fails = (o.fails || 0) + 1; o.near = null;
+  o.hint = missText(o.req, v, rnd, custSex(o));
+  if (!shelf) S.brew.shown = 1;
+  if (!o.folk && nearOk(o.req, v)) {
+    o.near = { pay: Math.max(1, Math.round(o.pay * NEAR_PAY)), at: shelf ? from : -1 };
+    o.hint += ' ' + rnd.pick(NEAR_BUY).replace('{N}', o.near.pay);
+  }
+  return { ok: false, hint: o.hint, near: o.near, left: shelf && !o.near ? shopImpatient(S) : null };
+}
+// согласиться на меньшую цену
+function shopLow(S) {
+  const o = shopCur(S);
+  return o && o.near ? shopGive(S, o.near.at < 0 ? null : o.near.at, true) : null;
+}
+// не отдавать дешевле (для зелья с полки)
+function shopKeep(S) {
+  const o = shopCur(S);
+  if (!o || !o.near) return null;
+  o.near = null;
+  return { left: S.brew ? null : shopImpatient(S) };
+}
+// Отдать посетителю; low — почти подходящее, по сниженной цене
+function shopGive(S, from, low) {
   const o = shopCur(S);
   if (!o) return null;
   const shelf = from !== undefined && from !== null;
   if (!shelf && !S.brew) return null;
   if (shelf && S.brew) return null;
   const v = shelf ? (S.shelf[from] || {}).v : S.brew.v;
-  if (!v || !orderOk(o, v)) return { ok: false };
+  if (!v || !(low ? o.near : orderOk(o, v))) return { ok: false };
   let left = 0, lost = 0;
   if (shelf) S.shelf.splice(from, 1);
   else { S.brew.n--; left = Math.min(S.brew.n, shelfFree(S)); lost = S.brew.n - left; for (let i = 0; i < left; i++) S.shelf.push({ v: v.slice(), k: potKey(S.brew.keys) }); S.brew = null; }
-  const q = o.req[0];
-  const tip = !q.max && v[q.ax] * q.dir >= q.min + 2 ? Math.max(1, Math.round(o.pay * (has(S, 'l4') ? 0.3 : 0.2))) : 0;
-  const first = !shelf && (o.tried || 0) === 1;
-  const pay = o.pay + tip, kn = (S.ev === 'exam' ? 2 : 1) + (first ? 1 : 0);
+  const q = o.req[0], clean = !low && !o.fails && !o.asked && (o.tried || 0) <= 1;
+  const tip = !low && !q.max && v[q.ax] * q.dir >= q.min + 2 ? Math.max(1, Math.round(o.pay * (has(S, 'l4') ? 0.3 : 0.2))) : 0;
+  const first = clean && !shelf, bet = clean && o.mood === 'bet';
+  const pay = low ? o.near.pay : o.pay * (bet ? 2 : 1) + tip, kn = low ? 0 : (S.ev === 'exam' ? 2 : 1) + (first ? 1 : 0) + (o.mood === 'poor' ? 2 : 0);
   S.gold += pay; S.today.inc += pay; S.today.ok++; S.served++; S.earned += pay;
   shopKn(S, kn);
   // чем выше репутация, тем труднее её поднять: до 40 — каждый довольный посетитель, до 70 — каждый второй, дальше — каждый третий (с «Уютной лавкой» — на ступень чаще)
   const every = Math.max(1, (S.rep < 40 ? 1 : S.rep < 70 ? 2 : 3) - (has(S, 'l4') ? 1 : 0));
-  const dRep = S.served % every ? 0 : shopRepAdd(S, 1);
-  const out = { ok: true, pay, tip, dRep, kn, first, left, lost, name: potionName(v) };
+  const dRep = (low || S.served % every ? 0 : shopRepAdd(S, 1)) + (o.mood === 'poor' && !low ? shopRepAdd(S, 2) : 0);
+  const out = { ok: true, pay, tip, dRep, kn, first, bet, low: low ? 1 : 0, left, lost, name: potionName(v), who: o.who };
+  if (o.give && !low) { for (const id in o.give) invAdd(S, id, o.give[id]); out.give = o.give; }
+  if (!low) { S.told.unshift({ w: o.folk || CUSTOMERS[o.who].name, t: o.core || o.txt, v: v.slice(), d: S.day }); if (S.told.length > TOLD_MAX) S.told.length = TOLD_MAX; }
+  if (!o.folk) {
+    const C = CUSTOMERS[o.who], rnd = sayRnd(S);
+    S.met[C.name] = 1;
+    out.bye = low ? '' : saySex(rnd() < 0.5 ? rnd.pick(THANKS[dirC(q)]) : rnd.pick(C.by), C.f);
+  }
   if (o.folk) {
     const F = FOLKS[o.folk], f = S.folk[o.folk] || (S.folk[o.folk] = { s: 0, at: 0 }), st = F.steps[f.s];
     out.folk = o.folk; out.ans = st.ans; out.step = f.s;
@@ -694,6 +867,7 @@ function shopAnswer(S, second) {
 function shopSkip(S) {
   const o = shopCur(S);
   if (!o || S.brew) return null;
+  if (o.pat <= 0) { const x = shopImpatient(S); return { dRep: x.dRep }; }
   const dRep = folkDone(S, 'nikodim') ? 0 : shopRepAdd(S, -2);
   if (o.folk) folkLater(S, o.folk);
   S.today.skip++;
@@ -727,6 +901,16 @@ function shopNextDay(S) {
 // ---------- проверка сохранения ----------
 const isVec = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 const isReq = (r) => Array.isArray(r) && r.length > 0 && r.every((q) => q && [0, 1, 2].includes(q.ax) && (q.z || ((q.dir === 1 || q.dir === -1) && (q.no || q.min > 0))));
+// сохранение версии 9 и раньше: в заказе были числа, а не рассказ — округляем силу вниз до ступени и рассказываем заново
+function toSteps(o) {
+  o.req = o.req.filter((q, i) => !i || q.no || q.min >= TIERS[0]).map((q) => (q.no ? q : { ax: q.ax, dir: q.dir, min: TIERS[tierOf(q.min)], ...(q.max ? { max: TIERS[tierOf(q.min)] + 2 } : {}) }));
+}
+function shopRetell(S, o) {
+  if (o.folk) { const st = FOLKS[o.folk].steps[(S.folk[o.folk] || { s: 0 }).s] || FOLKS[o.folk].steps[0]; o.req = st.req.map((q) => ({ ...q })); o.core = o.txt = st.say; return; }
+  toSteps(o);
+  const C = CUSTOMERS[o.who], rnd = seedRnd(S.seed + S.day * 11 + o.who);
+  o.core = o.txt = [saySex(pickSit(S, rnd, o.req[0], C).t, C.f)].concat(sayMore(rnd, o.req, C.f)).join(' ');
+}
 // null — сохранение прежней лавки (до версии 5) или мусор: начинаем новую
 function shopSanitize(s) {
   if (!s || typeof s !== 'object' || s.v !== 2 || !Number.isFinite(s.day)) return null;
@@ -741,7 +925,15 @@ function shopSanitize(s) {
   S.phase = ['morning', 'day', 'evening'].includes(s.phase) ? s.phase : 'morning';
   S.ev = EVT[s.ev] ? s.ev : null;
   S.trader = ING[s.trader] ? s.trader : null;
-  S.orders = arr(s.orders, (o) => isReq(o.req) && Number.isFinite(o.pay) && (o.folk ? FOLKS[o.folk] : CUSTOMERS[o.who]));
+  for (const f of FOLK) { const x = obj(s.folk)[f.id]; if (x && Number.isFinite(x.s)) S.folk[f.id] = { s: clamp(Math.round(x.s), 0, f.steps.length), at: +x.at || 0 }; }
+  const nums = (a, n) => arr(a, (i) => Number.isInteger(i) && i >= 0 && i < n);
+  S.said = nums(s.said, SITS.length); S.seen = nums(s.seen, CUSTOMERS.length); S.cases = nums(s.cases, CASES.length);
+  S.case = CASES[s.case] ? s.case : null;
+  for (const k in obj(s.met)) if (CUSTOMERS.some((c) => c.name === k)) S.met[k] = s.met[k] > 0 ? 1 : -1;
+  S.told = arr(s.told, (x) => isVec(x.v) && typeof x.t === 'string' && (FOLKS[x.w] || CUSTOMERS.some((c) => c.name === x.w))).slice(0, TOLD_MAX);
+  for (const k in obj(s.trk)) if (PLACE[k] && isVec(s.trk[k])) S.trk[k] = s.trk[k];
+  S.orders = arr(s.orders, (o) => isReq(o.req) && Number.isFinite(o.pay) && Number.isFinite(o.pat) && (o.folk ? FOLKS[o.folk] : CUSTOMERS[o.who]));
+  for (const o of S.orders) if (typeof o.core !== 'string') shopRetell(S, o);
   S.pot = arr(s.pot, keyOk).slice(0, shopSlots(S));
   S.por = clamp(Math.round(+s.por) || 1, 1, 5);
   S.shelf = arr(s.shelf, (p) => isVec(p.v) && typeof p.k === 'string');
@@ -757,12 +949,13 @@ function shopSanitize(s) {
   S.news = arr(s.news, (n) => typeof n.t === 'string');
   const deal = (o) => isReq(o.req) && o.n > 0 && Number.isFinite(o.pay) && typeof o.from === 'string';
   S.offers = arr(s.offers, deal); S.deals = arr(s.deals, (o) => deal(o) && Number.isFinite(o.due));
-  for (const f of FOLK) { const x = obj(s.folk)[f.id]; if (x && Number.isFinite(x.s)) S.folk[f.id] = { s: clamp(Math.round(x.s), 0, f.steps.length), at: +x.at || 0 }; }
+  for (const o of S.offers.concat(S.deals)) if (typeof o.txt !== 'string') { toSteps(o); o.txt = dealText(seedRnd(S.seed + o.id), o.req, o.noble); }
   S.ask = s.ask && FOLKS[s.ask.f] && (FOLKS[s.ask.f].steps[s.ask.s] || {}).ask ? { f: s.ask.f, s: s.ask.s } : null;
   for (const w of WORKS) {
     if (!S.tech[w.id]) continue;
     const x = obj(obj(s.work)[w.id]);
     S.work[w.id] = { got: w.needs.map((n, i) => clamp(Math.round(+(x.got || [])[i]) || 0, 0, n.n)), last: +x.last || 0, go: +x.go || 0, done: +x.done || 0 };
+    if (Array.isArray(x.hint)) S.work[w.id].hint = x.hint.map((h) => (typeof h === 'string' ? h : null));
   }
   if (WORK[s.fresh]) S.fresh = s.fresh;
   if (s.brew && isVec(s.brew.v) && Array.isArray(s.brew.keys) && s.brew.keys.every(keyOk) && s.brew.n > 0) S.brew = { rx: [], fresh: [], ...s.brew };

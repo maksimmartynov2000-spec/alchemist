@@ -22,7 +22,7 @@ SHOP_VIEWS.lab = {
 ACT.shopPotInfo = (el) => {
   const p = SHOP.shelf[+el.dataset.i];
   if (!p) return;
-  openSheet(potionName(p.v), '<div class="row" style="margin-bottom:12px">' + potionMed(p.v, 'lg') + '<div class="grow">' + vecText(p.v) + '</div></div>' + gaugesHtml(p.v, [])
+  openSheet(potionName(p.v), '<div class="row" style="margin-bottom:12px">' + potionMed(p.v, 'lg') + '<div class="grow">' + vecText(p.v) + '</div></div>' + gaugesHtml(p.v)
     + '<div class="btns" style="margin-top:16px">' + btn('shopPotDrop', 'Вылить одно', { cls: 'sm danger', d: { i: el.dataset.i } }) + '</div>');
 };
 ACT.shopPotDrop = (el) => { SHOP.shelf.splice(+el.dataset.i, 1); saveShop(); closeSheet(); sfx('drop'); render(); };
@@ -152,36 +152,41 @@ SHOP_VIEWS.trips = {
       + '<div class="places">' + PLACES.map((p) => {
         const land = '<div class="land ' + landSkin(p.id) + '" aria-hidden="true"></div>';
         if (!has(S, p.tech)) return '<div class="card place lock">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">Откроет наука: «' + TECH[p.tech].name + '»</div></div></div></div>';
-        const pot = tripPotion(S, p) >= 0, c = tripCost(S, p);
+        const c = tripCost(S, p);
         return '<div class="card place">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ' · +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
           + '<div class="loot">' + p.loot.map(([id]) => '<button type="button" data-a="shopIngInfo" data-id="' + id + '">' + ingMed(id, 'sm') + '<small>' + ING[id].name + '</small></button>').join('') + '</div>'
-          + '<div class="small muted" style="margin:8px 0 10px">Зелье в дорогу (' + p.why + ') — находок в полтора раза больше: <b style="color:var(--ink)">' + p.r.map(reqText).join(', ') + '</b></div>'
-          + '<div class="btns">' + btn('shopTripGo', 'Отправить', { cls: pot ? '' : 'pri', d: { p: p.id }, off: !free || S.gold < c }) + (pot ? btn('shopTripGo', 'С зельем', { cls: 'pri', d: { p: p.id, z: 1 }, off: !free || S.gold < c }) : '') + '</div></div>';
+          + '<div class="small say2">«' + p.ask + '»' + (S.trk[p.id] ? '<div class="muted" style="margin-top:4px">В прошлый раз помогло: ' + vecText(S.trk[p.id]) + '</div>' : '') + '</div>'
+          + '<div class="btns">' + btn('shopTripGo', 'Отправить', { cls: 'pri', d: { p: p.id }, off: !free || S.gold < c }) + btn('shopTripAsk', 'Дать зелье…', { d: { p: p.id }, off: !free || S.gold < c || !S.shelf.length }) + '</div></div>';
       }).join('') + '</div>'
-      + tipHtml('t1', 'Подмастерье уходит на несколько дней и приносит то, чего нет на рынке. В дороге бывают встречи — решать вам.');
+      + tipHtml('t2', 'Подмастерье уходит на несколько дней и приносит то, чего нет на рынке. Дайте с собой верное зелье с полки — находок будет в полтора раза больше. Угадали ли, узнаете, когда вернутся.');
   },
 };
-ACT.shopTripGo = (el) => { const p = PLACE[el.dataset.p]; shopDo(shopTrip(SHOP, p.id, !!el.dataset.z), p.name + ': вернутся через ' + daysN(tripDays(SHOP, p))); };
+ACT.shopTripGo = (el) => { const p = PLACE[el.dataset.p]; closeSheet(); shopDo(shopTrip(SHOP, p.id, el.dataset.i === undefined ? null : +el.dataset.i), p.name + ': вернутся через ' + daysN(tripDays(SHOP, p))); };
+// какое зелье с полки: в дорогу, заказчику или мастерам
+ACT.shopTripAsk = (el) => { const p = PLACE[el.dataset.p]; sfx('tap'); openSheet('Что дать в дорогу?', '<p class="say2">«' + p.ask + '»</p>' + potionsHtml(SHOP, 'shopTripGo', ' data-p="' + p.id + '"')); };
 
 // ---------- доска заказов ----------
 SHOP_VIEWS.deals = {
   title: 'Доска заказов',
   html: (S) => {
-    const head = (o) => '<div class="row">' + med(o.noble ? 'ring' : 'paper', o.noble ? '#ff8ac8' : '#ffd78a', 'md') + '<div class="grow"><b>' + esc(o.from) + '</b><div class="small muted">' + (o.noble ? 'Одно зелье, но сильное' : o.n + ' одинаковых ' + plural(o.n, 'зелье', 'зелья', 'зелий')) + '</div></div><span class="pay">' + goldN(o.pay) + '</span></div><div style="margin:10px 0">' + reqChips(o.req) + '</div>';
+    const head = (o) => '<div class="row">' + med(o.noble ? 'ring' : 'paper', o.noble ? '#ff8ac8' : '#ffd78a', 'md') + '<div class="grow"><b>' + esc(o.from) + '</b><div class="small muted">' + (o.noble ? 'Одно зелье, но сильное' : o.n + ' одинаковых ' + plural(o.n, 'зелье', 'зелья', 'зелий')) + '</div></div><span class="pay">' + goldN(o.pay) + '</span></div><div class="letter">«' + esc(o.txt) + '»</div>' + (o.hint ? '<div class="letter re">Ответ на пробу: «' + esc(o.hint) + '»</div>' : '');
     return purse(S) + (S.deals.length ? '<div class="h-sec" style="margin-top:4px">Вы взялись</div>' + S.deals.map((o) => {
-      const fit = Math.min(dealFit(S, o), o.n - o.got), left = o.due - S.day;
-      return '<div class="card parch">' + head(o) + '<div class="row"><span class="grow small" style="color:' + (left <= 1 ? 'var(--bad)' : 'var(--muted)') + '">' + (left === 0 ? 'Последний день' : 'Ещё ' + daysN(left)) + '. Сдано ' + o.got + ' из ' + o.n + '</span>' + btn('shopDeliverGo', fit ? 'Сдать с полки: ' + fit : 'На полке нет', { cls: fit ? 'sm pri' : 'sm', d: { id: o.id }, off: !fit }) + '</div></div>';
+      const left = o.due - S.day;
+      return '<div class="card parch">' + head(o) + '<div class="row"><span class="grow small" style="color:' + (left <= 1 ? 'var(--bad)' : 'var(--muted)') + '">' + (left === 0 ? 'Последний день' : 'Ещё ' + daysN(left)) + '. Сдано ' + o.got + ' из ' + o.n + '</span>' + btn('shopDeliverAsk', S.shelf.length ? 'Отправить…' : 'Полка пуста', { cls: S.shelf.length ? 'sm pri' : 'sm', d: { id: o.id }, off: !S.shelf.length }) + '</div></div>';
     }).join('') : '')
       + '<div class="h-sec">Новые заказы</div>'
       + (S.offers.length ? S.offers.map((o) => '<div class="card parch">' + head(o) + '<div class="row"><span class="grow small muted">Срок — ' + daysN(o.days) + '. Сверху +' + knN(o.kn) + '</span>' + btn('shopAcceptGo', 'Взяться', { d: { id: o.id }, off: S.deals.length >= DEAL_MAX }) + '</div></div>').join('') : '<p class="muted">Доска пуста. Загляните завтра.</p>')
-      + tipHtml('b1', 'Взялись — сварите нужное утром на полку и сдайте в срок. Не успели — пострадает репутация. Отказываться можно сколько угодно.');
+      + tipHtml('b2', 'Что нужно, поймите из письма. Взялись — варите впрок и отправляйте с полки. Не то — одно зелье уйдёт на пробу, а в ответ напишут, что не так. Не успели в срок — пострадает репутация.');
   },
 };
 ACT.shopAcceptGo = (el) => shopDo(shopAccept(SHOP, +el.dataset.id), 'Договорились');
+ACT.shopDeliverAsk = (el) => { const o = SHOP.deals.find((x) => x.id === +el.dataset.id); if (!o) return; sfx('tap'); openSheet('Что отправить?', '<p class="say2">«' + esc(o.txt) + '»</p>' + potionsHtml(SHOP, 'shopDeliverGo', ' data-id="' + o.id + '"')); };
 ACT.shopDeliverGo = (el) => {
-  const r = shopDeliver(SHOP, +el.dataset.id);
-  if (!r || !r.ok) { toast('На полке нет подходящих зелий'); return; }
-  shopDo({ ok: true }, r.done ? 'Заказ сдан: +' + goldN(r.pay) + ', +' + knN(r.kn) : 'Сдано: ' + r.n, r.done ? 'coin' : 'clink');
+  const r = shopDeliver(SHOP, +el.dataset.id, +el.dataset.i);
+  if (!r) return;
+  closeSheet();
+  if (!r.ok) { shopSave(); sfx('fail'); toast('Не подошло. Ответ — в письме.'); render(); return; }
+  shopDo({ ok: true }, r.done ? 'Заказ сдан: +' + goldN(r.pay) + ', +' + knN(r.kn) : 'Приняли: ' + r.n, r.done ? 'coin' : 'clink');
 };
 
 // ---------- гости ----------
@@ -208,14 +213,17 @@ SHOP_VIEWS.works = {
       return '<div class="card' + (st.done ? '' : ' royal') + '"><div class="row" style="align-items:flex-start">' + med(w.g, w.c, 'md') + '<div class="grow"><b>' + TECH[w.id].name + '</b><div class="small muted">' + (st.done ? 'Закончено на ' + st.done + '-й день. Вы — ' + w.title.toLowerCase() + '.' : w.d) + '</div></div></div>'
         + (st.done ? '' : st.go ? '<p style="margin:12px 0 0;font-weight:600">В пути. Вернутся через ' + daysN(st.go) + '.</p>'
           : w.needs.map((n, i) => {
-            const full = st.got[i] >= n.n, fit = S.shelf.some((p) => orderOk({ req: n.r }, p.v));
-            return '<div class="wneed"><div class="grow"><b>' + n.t + '</b> <span class="small muted">' + st.got[i] + ' из ' + n.n + '</span>' + reqChips(n.r) + '</div>' + (full ? '<span class="gok">✓</span>' : btn('shopWorkGo', 'Сдать', { cls: fit ? 'sm pri' : 'sm', d: { id: w.id, i }, off: !fit || !!why })) + '</div>';
+            const full = st.got[i] >= n.n, wait = w.gap && st.last === S.day, off = !S.shelf.length || !!why || wait;
+            return '<div class="wneed"><div class="grow"><b>' + n.t + '</b> <span class="small muted">' + st.got[i] + ' из ' + n.n + '</span><div class="small" style="margin-top:3px">' + n.say + '</div>' + (st.hint && st.hint[i] && !full ? '<div class="small" style="margin-top:4px;color:#ffb0a0">Последняя проба. ' + st.hint[i] + '</div>' : '') + '</div>' + (full ? '<span class="gok">✓</span>' : btn('shopWorkAsk', wait ? 'Завтра' : 'Сдать…', { cls: off ? 'sm' : 'sm pri', d: { id: w.id, i }, off })) + '</div>';
           }).join('') + (why ? '<p class="small" style="color:var(--bad);margin:10px 0 0">' + why + '.</p>' : '')) + '</div>';
     }).join('')
-    + tipHtml('u1', 'Великая работа — финал ветви. Нужны очень сильные зелья: обрабатывайте ингредиенты, ищите реакции, варите на полку и сдавайте отсюда.'),
+    + tipHtml('u2', 'Великая работа — финал ветви. Нужны очень сильные зелья: обрабатывайте ингредиенты, ищите реакции, варите на полку и сдавайте отсюда. Не подошло — проба пропадёт, зато мастера скажут, чего мало и что лишнее.'),
 };
+ACT.shopWorkAsk = (el) => { const n = WORK[el.dataset.id].needs[+el.dataset.i]; sfx('tap'); openSheet(n.t, '<p class="say2">' + n.say + '</p>' + potionsHtml(SHOP, 'shopWorkGo', ' data-id="' + el.dataset.id + '" data-n="' + el.dataset.i + '"')); };
 ACT.shopWorkGo = (el) => {
-  const id = el.dataset.id, r = workGive(SHOP, id, +el.dataset.i);
+  const id = el.dataset.id, r = workGive(SHOP, id, +el.dataset.n, +el.dataset.i);
+  closeSheet();
+  if (r.hint) { shopSave(); sfx('fail'); toast('Не подошло. ' + r.hint, 3400); render(); return; }
   if (!shopDo(r, r.done ? '' : r.go ? 'Всё собрано. В путь! Вернутся через ' + daysN(r.go) : 'Принято', 'big')) return;
   if (r.done) shopWorkDone(id);
 };

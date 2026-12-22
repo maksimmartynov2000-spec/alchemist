@@ -24,6 +24,31 @@ const LOOKS = {
   'Писарь': 's:0 h:#5a4a3a hs:short hat:beret hc:#3c3c5c w:#4c4c72 x:glass b:goat',
   'Пастух': 's:1 h:#b07a3a hs:messy hat:straw hc:#dcb765 w:#7f8f5a',
   'Трактирщик': 's:0 h:#a04a28 hs:bald b:mus w:#efe2cc x:apron',
+  // с версии 10
+  'Бабушка': 's:0 f:1 o:1 h:#ece6dc hs:fr hat:scarf hc:#8a6ab0 w:#7a5a8a x:glass',
+  'Няня': 's:0 f:1 h:#b0703a hs:bun hat:bonnet hc:#f4ede0 w:#5f86a8 x:bib',
+  'Прачка': 's:1 f:1 h:#c8782e hs:fr hat:band hc:#5aa8c8 w:#dfe8ee x:bib',
+  'Портниха': 's:2 f:1 h:#2e1e18 hs:bun hat:none w:#8a4a8a x:tape',
+  'Повариха': 's:1 f:1 h:#7a3a24 hs:fr hat:toque hc:#fbf4e6 w:#e8a87a x:bib',
+  'Плотник': 's:1 h:#a8682e hs:short b:stub hat:cap hc:#7a8a5a w:#8a6a3a x:apron',
+  'Сапожник': 's:0 o:1 h:#8a8078 hs:bald b:mus w:#6a4a3a x:apron',
+  'Часовщик': 's:0 o:1 h:#d8d2c8 hs:short b:goat hat:none w:#2f3a4a x:mono',
+  'Рудокоп': 's:2 h:#2a201a b:full hat:mine hc:#c89a3a w:#5a5048 x:soot',
+  'Фонарщик': 's:1 h:#5a3a20 hs:mid hat:cap hc:#2f3f6a w:#3a4a78 x:lamp',
+  'Ямщик': 's:1 h:#9a5a2a b:full hat:furh hc:#8a6a4a w:#8a2f2a',
+  'Гонец': 's:2 h:#3a2418 hs:messy hat:band hc:#3aa890 w:#2f7a6a x:strap',
+  'Сторож': 's:0 o:1 h:#a8a098 b:mus hat:hood hc:#3f4a68 w:#38405a x:lamp',
+  'Путешественница': 's:2 f:1 h:#4a2a1a hs:long hat:straw hc:#d8b070 w:#3f8a7a x:strap',
+  'Учительница': 's:0 f:1 h:#6a4a30 hs:bun hat:none w:#4a6a4a x:glass',
+  'Актриса': 's:0 f:1 h:#c83a3a hs:long hat:none w:#7a1f4a x:pearl',
+  'Гадалка': 's:2 f:1 h:#1f1520 hs:long hat:turban hc:#7a3fa8 w:#a83f5a x:pearl',
+  'Невеста': 's:0 f:1 h:#d8a050 hs:long hat:veil hc:#ffffff w:#f6eef2 x:pearl',
+  'Цветочница': 's:1 f:1 h:#8a4a20 hs:long hat:wreath hc:#ff9ad0 w:#c86a9a x:leaf',
+  'Молочница': 's:0 f:1 h:#e8c060 hs:fr hat:bonnet hc:#dff0ff w:#5a8ac8 x:freck',
+  'Садовник': 's:1 o:1 h:#c8c0b0 b:full hat:straw hc:#c8a858 w:#5a8a4a x:leaf',
+  'Пчеловод': 's:1 h:#6a4a2a b:stub hat:net hc:#e8d090 w:#e0c878',
+  'Библиотекарь': 's:3 f:1 h:#2a1a14 hs:bun hat:none w:#6a4a2f x:glass',
+  'Фокусник': 's:0 h:#1f1a2a hs:short b:goat hat:top hc:#2a2438 w:#4a2f8a x:bow',
   // гости с историями
   aglaya: 's:0 f:1 o:1 h:#cfc6ba hs:fr hat:scarf hc:#3f7a4a w:#5a7a3c x:leaf',
   tishka: 's:0 h:#e08a3a hs:messy hat:cap hc:#8a5a34 w:#b87a3a x:freck',
@@ -69,6 +94,12 @@ const HATS = {
   bucket: ['', '<path d="M22 19c0-9 4-12 10-12s10 3 10 12z" fill="{c}"/><path d="M14 24c4-7 32-7 36 0-9-2.600-27-2.600-36 0z" fill="{d}"/>'],
   straw: ['', '<path d="M22 19c0-8 4-11 10-11s10 3 10 11z" fill="{c}"/><path d="M9 21.500c8-5 38-5 46 0-9 4-37 4-46 0z" fill="{c}"/><path d="M22 17.500c6-1.600 14-1.600 20 0" stroke="#a8453a" stroke-width="2.800" fill="none"/><path d="M12 21.500c9 2 31 2 40 0" stroke="{d}" fill="none"/>'],
   tric: ['', '<path d="M11 19C19 8 27 6 32 6s13 2 21 13c-7 4-13 4.500-21 4.500S18 23 11 19z" fill="{c}"/><path d="M12 19c12-6 28-6 40 0" stroke="#e8c060" stroke-width="1.800" fill="none"/><circle cx="32" cy="13" r="2.200" fill="#e8c060"/>'],
+  bonnet: ['<path d="M17.500 30c-2-15 5-22 14.500-22s16.500 7 14.500 22c-.6 4-2 7-3.600 9H21c-1.600-2-3-5-3.500-9z" fill="{d}"/>', '<path d="M18.600 25C18 13 24 7.500 32 7.500S46 13 45.400 25c-3-5-7-7-13.400-7s-10.400 2-13.400 7z" fill="{c}"/><path d="M18.400 25.500c3-5.500 7.400-7.600 13.600-7.600s10.600 2.100 13.600 7.600" stroke="#fff" stroke-width="2.200" stroke-dasharray="2.600 1.600" fill="none"/><path d="M28 43l4 3 4-3 1 5-5-1.500L27 48z" fill="{c}"/>'],
+  veil: ['<path d="M12 60c-2-30 6-50 20-50s22 20 20 50z" fill="{c}" fill-opacity=".55"/>', '<path d="M20 21c3-9 21-9 24 0-7-4-17-4-24 0z" fill="{c}"/><path d="M17 50c-1-18 1-28 5-31M47 50c1-18-1-28-5-31" stroke="{c}" stroke-opacity=".8" stroke-width="2" fill="none"/><g fill="#ffd0e0"><circle cx="26" cy="16.500" r="2.200"/><circle cx="32" cy="14.800" r="2.500"/><circle cx="38" cy="16.500" r="2.200"/></g>'],
+  mine: ['', '<path d="M19 23c-.6-10 5-15 13-15s13.600 5 13 15c-8-3-18-3-26 0z" fill="{c}"/><path d="M16.500 24c8-4 23-4 31 0l-1-3c-9-3-20-3-29 0z" fill="{d}"/><circle cx="32" cy="14.500" r="4" fill="#fff3b0" stroke="{d}" stroke-width="1.600"/><circle cx="32" cy="14.500" r="7" fill="#ffe27a" opacity=".22"/>'],
+  furh: ['', '<path d="M20 17c0-7 5-10 12-10s12 3 12 10z" fill="{c}"/><path d="M17 24c-1.500-6 2-8 5-8h20c3 0 6.500 2 5 8-8-3-22-3-30 0z" fill="{d}"/><path d="M19 21l2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2" stroke="#fff" stroke-opacity=".25" fill="none"/>'],
+  net: ['<path d="M13 48c-1-18 2-28 6-31h26c4 3 7 13 6 31-10 6-28 6-38 0z" fill="#f4ecd0" fill-opacity=".25"/>', '<path d="M22 17c0-7 4-10 10-10s10 3 10 10z" fill="{c}"/><path d="M10 20c8-5 36-5 44 0-8 3-36 3-44 0z" fill="{d}"/><path d="M15 22v24M21 23v27M43 23v27M49 22v24M14 30q18 5 36 0M14 40q18 6 36 0" stroke="#f4ecd0" stroke-opacity=".35" stroke-width=".9" fill="none"/>'],
+  top: ['', '<path d="M22.500 18L21 2c7-2.400 15-2.400 22 0l-1.500 16z" fill="{c}"/><path d="M22.300 14c6 1.600 13.400 1.600 19.400 0l-.3 4H22.600z" fill="#c23a5a"/><path d="M14 20c7-4.500 29-4.500 36 0-8 3-28 3-36 0z" fill="{d}"/><path d="M25 4v11" stroke="#fff" stroke-opacity=".25" stroke-width="1.600"/>'],
   coron: ['', '<path d="M20 21l-1.600-10 6 4.500L32 7l7.600 8.500 6-4.500L44 21c-7-2.600-17-2.600-24 0z" fill="{c}"/><path d="M20 21.500c7-2.600 17-2.600 24 0" stroke="{d}" stroke-width="2" fill="none"/><circle cx="32" cy="15.500" r="1.900" fill="#d8324a"/><circle cx="25" cy="17" r="1.300" fill="#5ab4e6"/><circle cx="39" cy="17" r="1.300" fill="#5ab4e6"/>'],
 };
 const XTRA = {
@@ -82,12 +113,19 @@ const XTRA = {
   pearl: '<g fill="#fff5ea"><circle cx="24" cy="48" r="1.700"/><circle cx="27.500" cy="50.500" r="1.700"/><circle cx="32" cy="51.500" r="2"/><circle cx="36.500" cy="50.500" r="1.700"/><circle cx="40" cy="48" r="1.700"/></g><circle cx="21" cy="33" r="1.500" fill="#ffd27a"/><circle cx="43" cy="33" r="1.500" fill="#ffd27a"/>',
   fur: '<path d="M10 62c2-10 8-14 22-14s20 4 22 14q-10-6-22-6t-22 6z" fill="#f3ead8"/><g fill="#3a2a20"><circle cx="19" cy="56" r="1.200"/><circle cx="27" cy="53" r="1.200"/><circle cx="37" cy="53" r="1.200"/><circle cx="45" cy="56" r="1.200"/></g>',
   freck: '<g fill="#b8643a" opacity=".7"><circle cx="25" cy="31" r=".7"/><circle cx="27" cy="32.200" r=".7"/><circle cx="37" cy="32.200" r=".7"/><circle cx="39" cy="31" r=".7"/></g>',
-  glass: '',
+  bib: '<path d="M23 67l2-14q7 4 14 0l2 14z" fill="#f7f1e6"/><path d="M25 53q-1-4-2-5M39 53q1-4 2-5" stroke="#d8cfc0" stroke-width="1.800" fill="none"/>',
+  tape: '<path d="M22 49q1 8 0 15M42 49q-1 8 0 15" stroke="#ffd84a" stroke-width="3.200" fill="none"/><path d="M21 52h2.400M21 56h2.400M21 60h2.400M40.600 52H43M40.600 56H43M40.600 60H43" stroke="#7a5a10" stroke-width=".9"/>',
+  lamp: '<path d="M46 50v4" stroke="#3a2a1a" stroke-width="1.600"/><circle cx="46" cy="57" r="8" fill="#ffd84a" opacity=".25"/><path d="M42.500 54h7l1 8h-9z" fill="#ffe89a" stroke="#6a4a1a" stroke-width="1.300"/>',
+  strap: '<path d="M16 52L42 66" stroke="#6a4024" stroke-width="4"/><path d="M29 57l5 2.700" stroke="#e8c060" stroke-width="4.400"/>',
+  bow: '<path d="M32 51l-7-3.500v7zM32 51l7-3.500v7z" fill="#c23a5a"/><circle cx="32" cy="51" r="1.700" fill="#8a1f3a"/>',
+  glass: '', mono: '', soot: '',
 };
 const shade = (hex, k) => '#' + [1, 3, 5].map((i) => clamp(Math.round(parseInt(hex.substr(i, 2), 16) * k), 0, 255).toString(16).padStart(2, '0')).join('');
+// mood 'sad' — попробовал и не то
 const FACES = {};
-function faceSvg(id) {
-  if (FACES[id]) return FACES[id];
+function faceSvg(id, mood) {
+  const fk = id + (mood || '');
+  if (FACES[fk]) return FACES[fk];
   const L = {}; (LOOKS[id] || LOOKS['Крестьянка']).split(' ').forEach((p) => { const i = p.indexOf(':'); L[p.slice(0, i)] = p.slice(i + 1); });
   const [sk, sd] = SKIN_T[+L.s || 0], hr = L.h || '#5a3a20', hat = HATS[L.hat] || ['', ''], col = (t) => t.replace(/\{c\}/g, L.hc).replace(/\{d\}/g, L.hc ? shade(L.hc, 0.68) : '');
   const f = +L.f, o = +L.o, brow = shade(hr, o ? 0.85 : 0.75);
@@ -103,10 +141,12 @@ function faceSvg(id) {
     + '<path d="M32.300 28.500l-1.500 4q1.200 1 2.500.3" stroke="' + sd + '" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
     + (o ? '<path d="M23.600 31q1.600 1.400 3.400 1.200M40.400 31q-1.600 1.400-3.400 1.200" stroke="' + sd + '" stroke-width=".9" fill="none"/>' : '');
   if (L.b && BEARD[L.b]) s += '<g fill="' + hr + '">' + BEARD[L.b] + '</g>';
-  s += '<path d="M29 36.300q3 ' + (f ? 2.400 : 1.900) + ' 6 0" stroke="' + (f ? '#b8443a' : '#8a4a3a') + '" stroke-width="' + (f ? 1.700 : 1.400) + '" stroke-linecap="round" fill="none"/>';
+  s += '<path d="' + (mood === 'sad' ? 'M29.200 37.600q2.800-2.200 5.600 0' : 'M29 36.300q3 ' + (f ? 2.400 : 1.900) + ' 6 0') + '" stroke="' + (f ? '#b8443a' : '#8a4a3a') + '" stroke-width="' + (f ? 1.700 : 1.400) + '" stroke-linecap="round" fill="none"/>';
   if (L.x === 'glass') s += '<g fill="#cfe8f0" fill-opacity=".25" stroke="#d9b45a" stroke-width="1.100"><circle cx="27.400" cy="28.200" r="3.700"/><circle cx="36.600" cy="28.200" r="3.700"/><path d="M31.100 27.800q.9-.6 1.800 0"/></g>';
   if (L.x === 'freck') s += XTRA.freck;
+  if (L.x === 'mono') s += '<circle cx="36.600" cy="28.200" r="4" fill="#cfe8f0" fill-opacity=".25" stroke="#d9b45a" stroke-width="1.300"/><path d="M40 30.500q3 8 1 17" stroke="#d9b45a" stroke-width=".9" fill="none"/>';
+  if (L.x === 'soot') s += '<g fill="#1a1410" opacity=".3"><path d="M22.500 31q3-1 4.500 1-1 2-4 1zM37 33q3-2 5-1-1 3-4 2.600z"/><circle cx="33" cy="20" r="1.400"/></g>';
   s += '<g fill="' + hr + '">' + (HAIR[L.hs] || '') + '</g>' + col(hat[1]) + (L.x === 'feather' ? XTRA.feather : '');
-  return (FACES[id] = '<svg class="fc" viewBox="0 -3 64 64" aria-hidden="true">' + s + '</svg>');
+  return (FACES[fk] = '<svg class="fc" viewBox="0 -3 64 64" aria-hidden="true">' + s + '</svg>');
 }
-const faceMed = (id, c, cls) => '<span class="med face' + (cls ? ' ' + cls : '') + '" style="--c:' + c + '">' + faceSvg(id) + '</span>';
+const faceMed = (id, c, cls, mood) => '<span class="med face' + (cls ? ' ' + cls : '') + '" style="--c:' + c + '">' + faceSvg(id, mood) + '</span>';
