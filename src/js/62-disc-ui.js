@@ -1,6 +1,6 @@
 // ===================== «Открытия»: экран =====================
 let DISC = null;
-const DUI = { sel: [], cat: 'all', lastNew: null, res: null };
+const DUI = { sel: [], cat: 'all', lastNew: null, res: null, busy: false };
 function saveDisc() { store.set('disc', DISC); }
 
 TABS.disc = {
@@ -20,10 +20,11 @@ TABS.disc = {
         + (id ? medSub(id) + '<span class="slot-n">' + esc(SUB[id].name) + '</span>' : '') + '</button>';
     };
     const r = DUI.res;
-    const resHtml = '<div class="slot res" id="dRes">' + (r && r.out ? medSub(r.out) + '<span class="slot-n">' + esc(SUB[r.out].name) + '</span>' : '<svg class="ico" viewBox="0 0 24 24" style="color:var(--dim)"><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.25c-.7.35-1.1.95-1.1 1.7v.55M12 17.5v.5"/></svg>') + '</div>';
+    const out = r && r.out ? SUB[r.out] : null;
+    const resHtml = '<div class="kot" id="dKot">' + caulHtml(out && out.c) + '<div class="slot res" id="dRes">' + (out ? medSub(r.out) + '<span class="slot-n">' + esc(out.name) + '</span>' : '') + '</div></div>';
     $('#app').innerHTML = '<div class="disc">'
       + '<section class="lab" id="dLab">'
-      + '<div class="mix" id="dMix">' + slot(0) + '<span class="op">+</span>' + slot(1) + '<span class="op">=</span>' + resHtml + '</div>'
+      + '<div class="mix" id="dMix">' + slot(0) + slot(1) + resHtml + '</div>'
       + (!DUI.sel.length && !r ? '<div class="lab-hint">Коснитесь двух веществ ниже</div>' : '')
       + '<div class="prog"><span class="nowrap"><span class="muted small">Открыто</span> <b>' + n + '</b> <span class="muted small">из ' + total + '</span></span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div><div class="lab-bar">'
       + '<button type="button" class="btn sm sq" data-a="discLeft" aria-label="Ещё не открыто"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
@@ -32,15 +33,24 @@ TABS.disc = {
       + '</section>'
       + '<section>' + discTips(D) + '<div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
       + cats.map((c) => '<button type="button" class="chip' + (DUI.cat === c.id ? ' on' : '') + '" data-a="discCat" data-c="' + c.id + '">' + c.name + '<small>' + D.found.filter((id) => SUB[id].cat === c.id).length + '</small></button>').join('') + '</div>'
-      + '<div class="grid" id="dGrid">' + items.map((id) => {
+      + '<div class="grid cab" id="dGrid">' + items.map((id) => {
         const cls = ['it'];
         if (discDone(D, id)) cls.push('done');
         if (hintIds.includes(id)) cls.push('hint');
         if (DUI.sel.includes(id)) cls.push('sel');
         return '<button type="button" class="' + cls.join(' ') + '" data-a="discPick" data-lp="discInfo" data-id="' + id + '">' + medSub(id) + '<span class="nm">' + esc(SUB[id].name) + '</span>' + (DUI.lastNew === id ? '<i class="new"></i>' : '') + '</button>';
       }).join('') + '</div></section></div>';
+    cabFill();
   },
 };
+// полка последнего ряда тянется до края шкафа, даже если веществ в нём мало
+function cabFill() {
+  const g = $('#dGrid');
+  if (!g) return;
+  const old = $('.fl', g); if (old) old.remove();
+  const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length, k = (cols - g.childElementCount % cols) % cols;
+  if (k) { const e = document.createElement('i'); e.className = 'fl'; e.style.gridColumn = 'span ' + k; g.appendChild(e); }
+}
 
 // одноразовые подсказки «Открытий»
 function discTips(D) {
@@ -64,6 +74,7 @@ ACT.discUnsel = (el) => {
   if (DUI.sel[i]) { DUI.sel.splice(i, 1); sfx('tap'); render(); }
 };
 ACT.discPick = (el) => {
+  if (DUI.busy) return; // показывается новое вещество
   const id = el.dataset.id;
   if (DUI.sel.length >= 2) DUI.sel = [];
   DUI.sel.push(id);
@@ -82,16 +93,43 @@ function discDoMix() {
   const [a, b] = DUI.sel;
   const res = discMix(DISC, a, b);
   saveDisc();
+  // оба вещества падают в котёл, и только потом видно, что вышло
+  const slots = $$('#dMix>.slot'), from = slots.map((s) => $('.med', s)).filter(Boolean).map((m) => m.getBoundingClientRect());
   DUI.sel = [];
-  DUI.res = res;
+  DUI.res = null;
+  DUI.busy = res.res === 'new';
+  slots.forEach((s) => { s.innerHTML = ''; }); // экран целиком обновится, когда вещества упадут: иначе новое видно раньше времени
+  discDrop(from, [a, b]).then(() => discShow(res, a, b));
+}
+// падение в котёл: по дуге в горло, уменьшаясь
+function discDrop(from, ids) {
+  const k = $('#dKot .ck-l');
+  if (RM() || !k) return Promise.resolve();
+  const to = k.getBoundingClientRect(), x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+  return Promise.all(from.map((b, i) => {
+    const e = document.createElement('div'), x = b.left + b.width / 2, y = b.top + b.height / 2, dx = x1 + (i ? 9 : -9) - x, dy = y1 - y;
+    e.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y + 'px;transform:translate(-50%,-50%)';
+    e.innerHTML = medSub(ids[i]);
+    $('#fx').appendChild(e);
+    const at = (p, up, s) => 'translate(calc(-50% + ' + (dx * p).toFixed(1) + 'px),calc(-50% + ' + (dy * p - up).toFixed(1) + 'px)) scale(' + s + ')';
+    return e.animate([{ transform: at(0, 0, 1.1) }, { transform: at(0.35, 34, 1), offset: 0.35 }, { transform: at(0.75, 30, 0.8), offset: 0.7 }, { transform: at(1, 0, 0.3), opacity: 0.2 }], { duration: 330, easing: 'cubic-bezier(.5,.1,.7,.7)' }).finished.then(() => e.remove(), () => e.remove());
+  }));
+}
+function discShow(res, a, b) {
+  // пока вещества падали, игрок мог уже выбрать следующее — тогда результат в котле не показываем
+  if (!DUI.sel.length) DUI.res = res;
+  if (UI.tab === 'disc') render();
+  const mouth = $('#dKot .ck-l');
   if (res.res === 'none') {
     sfx('fail');
-    render();
-    const m = $('#dMix'); if (m) m.classList.add('shake');
+    puff(mouth);
+    const m = $('#dKot'); if (m) m.classList.add('shake');
     toast(SUB[a].name + ' и ' + SUB[b].name + ' не смешиваются');
     return;
   }
-  render();
+  const rm = $('#dRes .med');
+  if (rm && !RM()) rm.animate([{ transform: 'translateY(46px) scale(.3)', opacity: 0 }, { transform: 'translateY(-6px) scale(1.08)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.4,1)' });
+  burst(mouth, SUB[res.out].c, res.res === 'new' ? 16 : 10, 74);
   if (res.res === 'new') {
     DUI.lastNew = res.out;
     const s = SUB[res.out];
@@ -101,7 +139,9 @@ function discDoMix() {
       + '<div class="ov-rec">' + esc(SUB[a].name) + ' + ' + esc(SUB[b].name) + '</div>'
       + (s.d ? '<div class="ov-d">' + esc(s.d) + '</div>' : '')
       + '<div class="ov-hint">Коснитесь, чтобы продолжить</div>';
-    showOver(html, () => { if (res.fin && !DISC.fin) discFinale(); else render(); }, res.fin ? 'final' : 'new');
+    // сначала вещество всплывает в котле, потом открывается показ
+    const show = () => { DUI.busy = false; showOver(html, () => { if (res.fin && !DISC.fin) discFinale(); else render(); }, res.fin ? 'final' : 'new'); };
+    if (RM()) show(); else { sfx('bubble'); setTimeout(show, 480); }
   } else if (res.res === 'recipe') {
     sfx('known');
     toast('Новый рецепт: ' + SUB[res.out].name);

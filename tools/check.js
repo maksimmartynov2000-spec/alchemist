@@ -274,7 +274,30 @@ const midShop = () => {
       await page.click('#over'); await page.waitForTimeout(100);
     }
     ok(await page.evaluate(() => DISC.found.length) === 16, 'открытия: 12 новых веществ касаниями');
-    await page.click('[data-id="fire"]'); await page.click('[data-id="fire"]'); await page.waitForTimeout(500);
+    // ничего не выдано раньше времени: пока вещества падают в котёл, нового ещё не видно, касания не мешают
+    const nw = await page.evaluate(() => { const q = discOpen(DISC)[0]; return [q.a, q.b, DISC.found.length]; });
+    await page.click(`[data-a="discPick"][data-id="${nw[0]}"]`); await page.waitForTimeout(500);
+    await page.click(`[data-a="discPick"][data-id="${nw[1]}"]`);
+    await page.waitForFunction((n) => DISC.found.length > n, nw[2]);
+    ok(await page.evaluate((n) => DUI.busy && document.querySelectorAll('#dGrid .it').length === n && !UI.over, nw[2]), 'открытия: новое видно только после того, как вещества упали в котёл');
+    await page.click('[data-id="fire"]'); ok(await page.evaluate(() => !DUI.sel.length), 'открытия: касание во время показа ничего не портит');
+    await page.waitForSelector('#over:not([hidden])', { timeout: 3000 }); await page.waitForTimeout(250); await page.click('#over'); await page.waitForTimeout(100);
+    // рисунки: у каждого посетителя и гостя — лицо, у каждого места — картина, у каждого режима — фон
+    const art = await page.evaluate(async () => {
+      const bad = [], load = (u, n) => new Promise((r) => { const i = new Image(); i.onload = () => { if (!i.naturalWidth) bad.push(n); r(); }; i.onerror = () => { bad.push(n); r(); }; i.src = u; });
+      for (const c of [...CUSTOMERS.map((x) => x.name), ...FOLK.map((x) => x.id)]) if (!LOOKS[c] || !/<svg[^>]+fc/.test(faceSvg(c))) bad.push('лицо ' + c);
+      const cls = [...PLACES.map((x) => landSkin(x.id)), ...[0, 1, 2, 3].map(bedSkin), ...[0, 1, 2, 3, 4, 5].map(chapSkin)];
+      for (const h of ['morn', 'eve']) for (const r of [0, 3, 6, 11]) { const d = document.createElement('div'); d.innerHTML = shopScene(h, r); cls.push(d.querySelector('.street').classList[1], d.querySelector('i').className); }
+      const e = document.createElement('i'); document.body.appendChild(e);
+      for (const c of cls) { e.className = c; const m = /url\("?(data:[^"]+)"?\)/.exec(getComputedStyle(e).backgroundImage); if (m) await load(m[1], c); else bad.push(c); }
+      e.remove();
+      const was = UI.tab;
+      for (const t of Object.keys(TABS)) { go(t); const m = /url\("?((?:data|blob):[^"]+)"?\)/.exec(getComputedStyle(document.getElementById('bg')).backgroundImage); if (m) await load(m[1], 'фон ' + t); else bad.push('фон ' + t); }
+      go(was);
+      return bad;
+    });
+    ok(!art.length, 'рисунки: лица, лавка, места, грядки, полки глав и фон на месте — ' + art.join(', '));
+    await page.click('[data-id="fire"]'); await page.waitForTimeout(500); await page.click('[data-id="fire"]'); await page.waitForTimeout(1500);
     if (await page.isVisible('#over')) await page.click('#over');
     await page.click('[data-a="discHint"]'); await page.waitForTimeout(200);
     ok(await page.evaluate(() => !!DISC.hint && !!document.querySelector('.it.hint')), 'подсказка подсвечивает вещество');
@@ -389,7 +412,7 @@ const midShop = () => {
     ok(await page.evaluate(() => MG.g.n === 25), 'слияние: 25 ходов');
     // перезагрузка: всё на месте
     await page.reload(); await page.waitForTimeout(400);
-    ok(await page.evaluate(() => DISC.found.length) === 16, 'после перезагрузки открытия на месте');
+    ok(await page.evaluate(() => DISC.found.length) === 17, 'после перезагрузки открытия на месте');
     ok(await page.evaluate(() => JSON.stringify({ d: SHOP.day, g: SHOP.gold, i: SHOP.inv, t: SHOP.tech, k: SHOP.kn, b: SHOP.beds })) === shop2, 'после перезагрузки лавка на месте');
     ok(await page.evaluate(() => PUZ.max === 4 && PUZ.stars[3] === 3), 'после перезагрузки звёзды на месте');
     ok(await page.evaluate(() => JSON.stringify(MG.g)) === mg1, 'после перезагрузки поле слияния на месте');

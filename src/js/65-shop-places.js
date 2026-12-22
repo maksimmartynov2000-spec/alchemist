@@ -122,9 +122,9 @@ SHOP_VIEWS.garden = {
     const ripe = S.beds.filter((b) => b && !b.left).length;
     return '<p class="muted" style="margin:0 4px 12px">Одна штука — на посадку, соберёте ' + growN(S) + '. Простые травы растут 2 дня, дорогие дольше.</p>'
       + '<div class="beds">' + S.beds.map((b, i) => {
-        if (!b) return '<button type="button" class="bed" data-a="shopPlantAsk" data-i="' + i + '"><span class="plus">+</span><b>Посадить</b></button>';
+        if (!b) return '<button type="button" class="bed" data-a="shopPlantAsk" data-i="' + i + '"><span class="plot ' + bedSkin(0) + '"><span class="plus">+</span></span><b>Посадить</b></button>';
         const x = ING[b.id];
-        return '<button type="button" class="bed' + (b.left ? ' grow1' : ' ripe') + '" data-a="shopPickGo" data-i="' + i + '">' + med(b.left ? 'sprout' : x.g, b.left ? '#7ad35a' : x.c, 'md') + '<b>' + x.name + '</b><small>' + (b.left ? 'ещё ' + daysN(b.left) : 'собрать × ' + growN(S)) + '</small></button>';
+        return '<button type="button" class="bed' + (b.left ? ' grow1' : ' ripe') + '" data-a="shopPickGo" data-i="' + i + '"><span class="plot ' + bedSkin(b.left ? (b.left > 1 ? 1 : 2) : 3) + '">' + (b.left ? '' : med(x.g, x.c, 'sm')) + '</span><b>' + x.name + '</b><small>' + (b.left ? 'ещё ' + daysN(b.left) : 'собрать × ' + growN(S)) + '</small></button>';
       }).join('') + '</div>'
       + (ripe > 1 ? btn('shopPickAll', 'Собрать всё', { cls: 'pri big wide mt' }) : '')
       + tipHtml('g1', 'Сажайте то, что дорого на рынке или что нужно часто. Засуха и заморозки останавливают рост на день, тёплый дождь ускоряет.');
@@ -148,15 +148,16 @@ SHOP_VIEWS.trips = {
   title: 'Походы',
   html: (S) => {
     const free = tripMax(S) - S.trips.length;
-    return purse(S) + (S.trips.length ? '<div class="card">' + S.trips.map((t) => { const p = PLACE[t.p]; return '<div class="mk">' + med(p.g, p.c, 'sm') + '<div class="grow"><div class="nm">' + p.name + '</div><div class="small muted">' + (t.left === 1 ? 'вернутся завтра утром' : 'вернутся через ' + daysN(t.left)) + (t.pot ? ', с зельем' : '') + '</div></div></div>'; }).join('') + '</div>' : '')
-      + PLACES.map((p) => {
-        if (!has(S, p.tech)) return '<div class="card place lock"><div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">Откроет наука: «' + TECH[p.tech].name + '»</div></div></div></div>';
+    return purse(S) + (S.trips.length ? '<div class="card">' + S.trips.map((t) => { const p = PLACE[t.p]; return '<div class="mk">' + landMed(p, 'md') + '<div class="grow"><div class="nm">' + p.name + '</div><div class="small muted">' + (t.left === 1 ? 'вернутся завтра утром' : 'вернутся через ' + daysN(t.left)) + (t.pot ? ', с зельем' : '') + '</div></div></div>'; }).join('') + '</div>' : '')
+      + '<div class="places">' + PLACES.map((p) => {
+        const land = '<div class="land ' + landSkin(p.id) + '" aria-hidden="true"></div>';
+        if (!has(S, p.tech)) return '<div class="card place lock">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">Откроет наука: «' + TECH[p.tech].name + '»</div></div></div></div>';
         const pot = tripPotion(S, p) >= 0, c = tripCost(S, p);
-        return '<div class="card place"><div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ' · +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
+        return '<div class="card place">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ' · +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
           + '<div class="loot">' + p.loot.map(([id]) => '<button type="button" data-a="shopIngInfo" data-id="' + id + '">' + ingMed(id, 'sm') + '<small>' + ING[id].name + '</small></button>').join('') + '</div>'
           + '<div class="small muted" style="margin:8px 0 10px">Зелье в дорогу (' + p.why + ') — находок в полтора раза больше: <b style="color:var(--ink)">' + p.r.map(reqText).join(', ') + '</b></div>'
           + '<div class="btns">' + btn('shopTripGo', 'Отправить', { cls: pot ? '' : 'pri', d: { p: p.id }, off: !free || S.gold < c }) + (pot ? btn('shopTripGo', 'С зельем', { cls: 'pri', d: { p: p.id, z: 1 }, off: !free || S.gold < c }) : '') + '</div></div>';
-      }).join('')
+      }).join('') + '</div>'
       + tipHtml('t1', 'Подмастерье уходит на несколько дней и приносит то, чего нет на рынке. В дороге бывают встречи — решать вам.');
   },
 };
@@ -169,10 +170,10 @@ SHOP_VIEWS.deals = {
     const head = (o) => '<div class="row">' + med(o.noble ? 'ring' : 'paper', o.noble ? '#ff8ac8' : '#ffd78a', 'md') + '<div class="grow"><b>' + esc(o.from) + '</b><div class="small muted">' + (o.noble ? 'Одно зелье, но сильное' : o.n + ' одинаковых ' + plural(o.n, 'зелье', 'зелья', 'зелий')) + '</div></div><span class="pay">' + goldN(o.pay) + '</span></div><div style="margin:10px 0">' + reqChips(o.req) + '</div>';
     return purse(S) + (S.deals.length ? '<div class="h-sec" style="margin-top:4px">Вы взялись</div>' + S.deals.map((o) => {
       const fit = Math.min(dealFit(S, o), o.n - o.got), left = o.due - S.day;
-      return '<div class="card">' + head(o) + '<div class="row"><span class="grow small" style="color:' + (left <= 1 ? 'var(--bad)' : 'var(--muted)') + '">' + (left === 0 ? 'Последний день' : 'Ещё ' + daysN(left)) + '. Сдано ' + o.got + ' из ' + o.n + '</span>' + btn('shopDeliverGo', fit ? 'Сдать с полки: ' + fit : 'На полке нет', { cls: fit ? 'sm pri' : 'sm', d: { id: o.id }, off: !fit }) + '</div></div>';
+      return '<div class="card parch">' + head(o) + '<div class="row"><span class="grow small" style="color:' + (left <= 1 ? 'var(--bad)' : 'var(--muted)') + '">' + (left === 0 ? 'Последний день' : 'Ещё ' + daysN(left)) + '. Сдано ' + o.got + ' из ' + o.n + '</span>' + btn('shopDeliverGo', fit ? 'Сдать с полки: ' + fit : 'На полке нет', { cls: fit ? 'sm pri' : 'sm', d: { id: o.id }, off: !fit }) + '</div></div>';
     }).join('') : '')
       + '<div class="h-sec">Новые заказы</div>'
-      + (S.offers.length ? S.offers.map((o) => '<div class="card">' + head(o) + '<div class="row"><span class="grow small muted">Срок — ' + daysN(o.days) + '. Сверху +' + knN(o.kn) + '</span>' + btn('shopAcceptGo', 'Взяться', { d: { id: o.id }, off: S.deals.length >= DEAL_MAX }) + '</div></div>').join('') : '<p class="muted">Доска пуста. Загляните завтра.</p>')
+      + (S.offers.length ? S.offers.map((o) => '<div class="card parch">' + head(o) + '<div class="row"><span class="grow small muted">Срок — ' + daysN(o.days) + '. Сверху +' + knN(o.kn) + '</span>' + btn('shopAcceptGo', 'Взяться', { d: { id: o.id }, off: S.deals.length >= DEAL_MAX }) + '</div></div>').join('') : '<p class="muted">Доска пуста. Загляните завтра.</p>')
       + tipHtml('b1', 'Взялись — сварите нужное утром на полку и сдайте в срок. Не успели — пострадает репутация. Отказываться можно сколько угодно.');
   },
 };
@@ -190,7 +191,7 @@ SHOP_VIEWS.folk = {
     const met = FOLK.filter((f) => S.folk[f.id] && S.folk[f.id].s), rest = FOLK.length - met.length;
     return '<p class="muted" style="margin:0 4px 12px">Постоянные гости приходят снова и снова. У каждого — история из пяти встреч, а в конце — помощь лавке.</p>'
       + met.map((f) => { const s = S.folk[f.id].s, fin = folkDone(S, f.id);
-        return '<div class="card"><div class="row" style="align-items:flex-start">' + med(f.g, f.c, 'md') + '<div class="grow"><b>' + f.name + '</b><span class="muted small">, ' + f.who + '</span><div class="dots" aria-label="Встреч: ' + s + ' из 5">' + f.steps.map((_, i) => '<i class="' + (i < s ? 'on' : '') + '"></i>').join('') + '</div>'
+        return '<div class="card"><div class="row" style="align-items:flex-start">' + faceMed(f.id, f.c, 'f56') + '<div class="grow"><b>' + f.name + '</b><span class="muted small">, ' + f.who + '</span><div class="dots" aria-label="Встреч: ' + s + ' из 5">' + f.steps.map((_, i) => '<i class="' + (i < s ? 'on' : '') + '"></i>').join('') + '</div>'
           + '<div class="small" style="margin-top:6px">' + (fin ? '<span style="color:var(--ok)">' + f.perk + '</span>' : '<span class="muted">Последнее, что вы слышали: «' + esc(f.steps[s - 1].ans) + '»</span>') + '</div></div></div></div>'; }).join('')
       + (rest ? '<p class="muted" style="margin:14px 4px">' + (met.length ? 'Ещё не знакомы: ' + rest + '. ' : 'Пока вы никого не знаете. ') + (has(S, 'l7') ? 'Скоро заглянут.' : 'Новых людей приводит наука, ветвь «Люди».') + '</p>' : '');
   },

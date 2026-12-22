@@ -14,6 +14,7 @@ function render() {
   const t = TABS[UI.tab];
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
   t.render();
+  bgUpdate();
   typo($('#app'));
   // место под подсказку внизу, чтобы она не закрывала конец страницы
   const tp = $('#app .tip');
@@ -95,6 +96,7 @@ function showOver(html, onClose, sound, lock) {
   el.innerHTML = '<div class="ov-in">' + html + '</div>';
   typo(el);
   el.hidden = false;
+  overFx(el);
   UI.over = true;
   UI.overLock = !!lock; // выбор: закрывается только кнопкой
   el.classList.toggle('lock', !!lock);

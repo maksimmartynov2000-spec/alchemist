@@ -104,6 +104,7 @@ function boot() {
   const noSplash = window.__noSplash || params.get('splash') === '0' || params.has('v');
   if (noSplash) { const el = $('#splash'); if (el) el.remove(); SPLASH.done = true; }
   loadAll();
+  skinInit();
   if (!noSplash) { splashRun(); splashBind(); splashTick(); }
   bindUI();
   render();
