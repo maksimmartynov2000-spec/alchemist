@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-22·47d194b8">
-<meta name="app-version" content="7">
+<meta name="app-build" content="2026-12-22·ecf4d046">
+<meta name="app-version" content="8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -435,15 +435,18 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 #splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0c0705;color:var(--ink);transition:opacity .7s ease,visibility .7s}
 #splash.done{opacity:0;visibility:hidden;pointer-events:none}
 #splash.tap{cursor:pointer}
+/* пока сцена не нарисована (класса go ещё нет), ничего не начинается: иначе свиток и надписи убегали бы вперёд сцены */
+#splash:not(.go) *,#splash:not(.go) *::before{animation:none!important}
+#splash:not(.go) .sp-rec,#splash:not(.go) .sp-title,#splash:not(.go) .sp-sub{visibility:hidden}
 .sp-scene{position:absolute;inset:0;overflow:hidden}
 .sp-room{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sp-st{position:absolute;left:var(--ox);top:var(--oy);width:0;height:0;font-size:var(--em)}
 .sp-st div,.sp-st i{position:absolute}
 .sp-st svg{display:block;width:100%;height:100%;overflow:visible}
 .sp-cur,.sp-rl,.sp-vig{position:absolute;inset:0}
-.sp-cur{background:#070403;opacity:0;animation:spcur 1.9s ease-out .25s both}
+.sp-cur{background:#070403;opacity:0;animation:spcur 1.6s ease-out .1s both}
 .sp-vig{background:linear-gradient(180deg,rgba(8,5,3,.6),transparent 16%),radial-gradient(90% 62% at var(--ox) calc(var(--oy) - 4em),transparent 40%,rgba(8,4,2,.62) 100%)}
-.sp-rl{background:radial-gradient(60em 60em at var(--ox) var(--oy),color-mix(in srgb,var(--c) 26%,transparent),transparent 62%);opacity:.6;animation:sprl 1.5s ease-out 4.35s both}
+.sp-rl{background:radial-gradient(60em 60em at var(--ox) var(--oy),color-mix(in srgb,var(--c) 26%,transparent),transparent 62%);opacity:.6;animation:sprl 1.5s ease-out calc(var(--tr) - .1s) both}
 /* огонь и свечи */
 .sp-fl{transform-origin:50% 100%;animation:spfl .7s ease-in-out infinite alternate}
 .sp-fg{background:radial-gradient(closest-side,rgba(255,150,60,.42),rgba(255,120,40,.13) 55%,transparent);animation:spfg 1.7s ease-in-out infinite}
@@ -451,12 +454,12 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .sp-lit{animation:spfg 1.3s ease-in-out infinite}
 .sp-em{top:17em;width:.32em;height:.32em;border-radius:50%;background:#ffc46a;box-shadow:0 0 .6em .15em rgba(255,140,50,.7);opacity:0;animation:spem 3s ease-out infinite both}
 /* котёл и варево */
-.sp-sh{animation:spshake .9s linear 3.65s both}
-.sp-liq{opacity:0;animation:spliq .45s ease-out both}.sp-liq.l3{opacity:1}
-.sp-sw{left:-9.4em;top:-8.9em;width:18.8em;height:18.8em;transform:scaleY(.145);opacity:.5;animation:spsw 4.5s ease 2.5s both}
+.sp-sh{animation:spshake .65s linear calc(var(--tr) - .65s) both}
+.sp-liq{opacity:0;animation:spliq .35s ease-out both}.sp-liq.l3{opacity:1}
+.sp-sw{left:-9.4em;top:-8.9em;width:18.8em;height:18.8em;transform:scaleY(.145);opacity:.5;animation:spsw 4.5s ease var(--ta) both}
 .sp-sw>div{inset:0;animation:sprot 5s linear infinite}
 .sp-bub{border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.95),color-mix(in srgb,var(--c) 75%,transparent) 45%,color-mix(in srgb,var(--c) 30%,transparent));opacity:0;transform-origin:50% 100%;animation:spbub 1.4s ease-in infinite both}
-.sp-rune{animation:sprune 1.4s ease 3.6s both}
+.sp-rune{animation:sprune 1.4s ease var(--tb) both}
 .sp-stm{border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 46%,transparent),transparent);opacity:0;animation:spstm 3.6s ease-out infinite both}
 .sp-dx{opacity:0;animation:spdx .9s linear both}
 .sp-dy{border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,var(--c) 45%);animation:spdy .9s linear both}
@@ -474,17 +477,17 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .sp-it.big .med{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 46%,#1d130d),#150d09 76%);--s:12.6em;left:-6.3em;top:-6.3em;box-shadow:0 0 0 .2em #ffe2a8,0 0 0 .75em rgba(24,14,8,.86),0 0 0 .9em #c98d3c,inset 0 .8em 2.2em color-mix(in srgb,var(--c) 36%,transparent)}
 .sp-hal{border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 55%,transparent),color-mix(in srgb,var(--c) 16%,transparent) 60%,transparent)}
 .sp-tr{opacity:0;animation:sptr 1.05s linear both}
-.sp-nm{display:grid;place-items:center;opacity:0;animation:spliq .5s ease var(--in) both,spout .3s ease var(--out) forwards}
+.sp-nm{display:grid;place-items:center;opacity:0;animation:spout .22s ease both}
 .sp-nm span{font-family:var(--f-title);font-weight:600;font-size:max(13px,1.45em);white-space:nowrap;color:#fff1d8;text-shadow:0 1px 3px #000,0 0 10px #000}
 /* вспышка и результат */
-.sp-flash{border-radius:50%;background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--c) 80%,#fff) 22%,color-mix(in srgb,var(--c) 35%,transparent) 55%,transparent);opacity:0;animation:spflash 1s ease-out 4.4s both}
-.sp-col{transform-origin:50% 100%;opacity:.8;animation:spcol 1.6s ease-out 4.4s both}
-.sp-rays{border-radius:50%;opacity:.55;animation:spin 1.2s ease 5.1s both}
+.sp-flash{border-radius:50%;background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--c) 80%,#fff) 22%,color-mix(in srgb,var(--c) 35%,transparent) 55%,transparent);opacity:0;animation:spflash 1s ease-out calc(var(--tr) - .1s) both}
+.sp-col{transform-origin:50% 100%;opacity:.8;animation:spcol 1.6s ease-out calc(var(--tr) - .05s) both}
+.sp-rays{border-radius:50%;opacity:.55;animation:spin 1.2s ease calc(var(--tr) + .65s) both}
 .sp-rays::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 70%,#fff) 0deg,transparent 8deg 14deg,color-mix(in srgb,var(--c) 70%,#fff) 22.5deg);-webkit-mask:radial-gradient(closest-side,transparent 30%,#000 42%,transparent);mask:radial-gradient(closest-side,transparent 30%,#000 42%,transparent);animation:sprot 40s linear infinite}
-.sp-circ{animation:spcirc 1.1s cubic-bezier(.2,.8,.3,1) 5.05s both}
+.sp-circ{animation:spcirc 1.1s cubic-bezier(.2,.8,.3,1) calc(var(--tr) + .6s) both}
 .sp-rot{inset:0;animation:sprot 34s linear infinite reverse}
-.sp-r{transform:translateY(-20.5em);animation:spres 1.5s cubic-bezier(.22,.8,.3,1) 4.5s both}
-.sp-hov{animation:sphov 2.6s ease-in-out 6s infinite alternate}
+.sp-r{transform:translateY(-20.5em);animation:spres 1.5s cubic-bezier(.22,.8,.3,1) var(--tr) both}
+.sp-hov{animation:sphov 2.6s ease-in-out calc(var(--tr) + 1.5s) infinite alternate}
 .sp-bst{opacity:0;animation:spbst 1.3s cubic-bezier(.1,.7,.3,1) both}
 .sp-tw{animation:sptw 2.6s ease-in-out infinite both}
 /* снег за окном */
@@ -495,24 +498,24 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .sp-rec{position:relative;min-width:min(290px,84vw);height:2.7em;font-size:clamp(17px,2.9vmin,28px);display:grid;place-items:center;padding:0 28px}
 .sp-rec.two{height:3.7em}.sp-rec.two #spLbl{text-align:center;line-height:1.35}.sp-rec.two #spLbl span:last-child{display:block}
 .sp-rec i{position:absolute;inset:0}
-.sp-rec .pp{left:8px;right:8px;border-radius:2px;background:linear-gradient(180deg,rgba(90,56,22,.4),transparent 14% 84%,rgba(90,56,22,.45)),radial-gradient(60% 120% at 28% 30%,#f7e8c4,transparent),radial-gradient(50% 100% at 80% 70%,#d9bd86,transparent),#ead3a0;animation:spunr .8s cubic-bezier(.3,.8,.3,1) 1.75s both}
+.sp-rec .pp{left:8px;right:8px;border-radius:2px;background:linear-gradient(180deg,rgba(90,56,22,.4),transparent 14% 84%,rgba(90,56,22,.45)),radial-gradient(60% 120% at 28% 30%,#f7e8c4,transparent),radial-gradient(50% 100% at 80% 70%,#d9bd86,transparent),#ead3a0;animation:spunr .8s cubic-bezier(.3,.8,.3,1) calc(var(--ta) - .8s) both}
 .sp-rec .rl::before,.sp-rec .rr::before{content:"";position:absolute;top:-4px;bottom:-4px;width:14px;border-radius:5px;background:linear-gradient(90deg,#8d6434,#f6e2b4 38%,#d3b078 62%,#6f4a22);box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .sp-rec .rl::before{left:1px}.sp-rec .rr::before{right:1px}
-.sp-rec .rl{animation:sprl1 .8s cubic-bezier(.3,.8,.3,1) 1.75s both}.sp-rec .rr{animation:sprl2 .8s cubic-bezier(.3,.8,.3,1) 1.75s both}
+.sp-rec .rl{animation:sprl1 .8s cubic-bezier(.3,.8,.3,1) calc(var(--ta) - .8s) both}.sp-rec .rr{animation:sprl2 .8s cubic-bezier(.3,.8,.3,1) calc(var(--ta) - .8s) both}
 #spLbl{position:relative;font-family:var(--f-title);font-weight:600;color:#3d2410;white-space:nowrap}
-#spLbl span{display:inline-block;animation:spword .5s ease-out both}
+#spLbl span{display:inline-block;animation:spword .35s ease-out both}
 #spLbl b{color:#8a1f12;font-weight:700}
 .sp-title{position:relative;margin-top:12px;font-family:var(--f-title);font-size:clamp(46px,8vmin,84px);line-height:1.12;font-weight:600;letter-spacing:.03em;white-space:nowrap}
-.sp-title::before{content:"";position:absolute;inset:-30% -22%;background:radial-gradient(closest-side,rgba(255,180,80,.2),transparent);animation:spin 1.4s ease 5.6s both}
-.sp-title span{position:relative;display:inline-block;color:#ffd78a;background:linear-gradient(180deg,#fff4d2 12%,#ffd277 46%,#c9822f 78%,#f3c27a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:splet .7s cubic-bezier(.2,.8,.3,1) both}
-.sp-sub{position:relative;font-size:clamp(14px,2.2vmin,19px);font-weight:600;letter-spacing:.05em;color:#ecdcc0;white-space:nowrap;animation:spin .9s ease 6.3s both}
-.sp-ft{position:relative;width:100%;height:30px;margin-top:6px;display:grid;place-items:center}
-.sp-bar{width:210px;height:9px;padding:2px;border-radius:9px;border:1px solid rgba(255,226,180,.4);background:rgba(10,6,4,.6);overflow:hidden;transition:opacity .5s ease}
-.sp-bar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(180deg,#ffe9b4,#e39a38);transform:translateX(-101%)}
-#splash.go .sp-bar>i{transform:translateX(-30%);transition:transform 9s cubic-bezier(.1,.7,.3,1)}
-#splash.loaded .sp-bar>i{transform:none;transition:transform 1.4s ease-out}
-.sp-tap{position:absolute;left:0;right:0;text-align:center;font-size:clamp(15px,2.2vmin,19px);font-weight:600;color:var(--gold2);opacity:0;transition:opacity .6s ease .2s}
-#splash.tap .sp-tap{opacity:1}#splash.tap .sp-bar{opacity:0}
+.sp-title::before{content:"";position:absolute;inset:-30% -22%;background:radial-gradient(closest-side,rgba(255,180,80,.2),transparent);animation:spin 1.4s ease var(--tt) both}
+.sp-title span{position:relative;display:inline-block;color:#ffd78a;background:linear-gradient(180deg,#fff4d2 12%,#ffd277 46%,#c9822f 78%,#f3c27a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:splet .55s cubic-bezier(.2,.8,.3,1) both}
+.sp-sub{position:relative;font-size:clamp(14px,2.2vmin,19px);font-weight:600;letter-spacing:.05em;color:#ecdcc0;white-space:nowrap;animation:spin .5s ease calc(var(--tt) + .5s) both}
+.sp-ft{position:relative;width:100%;height:46px;margin-top:10px;display:grid;place-items:start center}
+.sp-bar{width:210px;height:9px;padding:2px;border-radius:9px;border:1px solid rgba(255,226,180,.4);background:rgba(10,6,4,.6);overflow:hidden}
+.sp-bar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#a8651f,#e39a38 45%,#ffe2a0 92%,#fff7de);transform:translateX(-100%)}
+#splash.go .sp-bar>i{animation:spbar 10s linear both}
+.sp-tap{position:absolute;left:0;right:0;bottom:0;text-align:center;line-height:1.3;font-size:clamp(15px,2.2vmin,19px);font-weight:600;color:var(--gold2);opacity:0;transition:opacity .6s ease .2s}
+#splash.tap .sp-tap{opacity:1}
+@keyframes spbar{from{transform:translateX(-100%)}98%,100%{transform:none}}
 @keyframes spcur{from{opacity:1}to{opacity:0}}
 @keyframes spin{from{opacity:0}}
 @keyframes spliq{from{opacity:0}to{opacity:1}}
@@ -554,7 +557,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
   .sp-vig{background:linear-gradient(270deg,rgba(8,4,2,.86) 30%,rgba(8,4,2,.5) 52%,transparent 66%)}
   .sp-rec{min-width:260px;font-size:17px}.sp-title{font-size:46px}.sp-sub{font-size:13.5px;letter-spacing:.02em}
 }
-@media (prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}#splash .sp-bar>i{transition:none!important}.ov-glow::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}.ov-glow::before{animation:none}}
 </style>
 </head>
 <body>
@@ -4166,7 +4169,10 @@ const spSpark = (c) => spSvg([-10, -10, 20, 20], '<path d="' + SP_STAR + '" fill
 // ?scene=1…6 — нужная сцена (для проверок). После загрузки и не раньше 5-й секунды — «Коснитесь, чтобы начать».
 const SPLASH_MS = 10000, SPLASH_TAP_MS = 5000;
 const SPLASH_SCENES = [['iskr', 'rosin', 'ship'], ['iney', 'pesch', 'hrupka'], ['surik', 'olifa', 'pozol'], ['drema', 'blag', 'greza'], ['pruzh', 'morok', 'chasy'], ['edin', 'serdce', 'magist']];
-const SPLASH = { t0: (window.performance && performance.timeOrigin) ? Date.now() - performance.now() : Date.now(), loaded: false, done: false, scene: 0 };
+const SPLASH = { t0: Date.now(), clock: null, loaded: false, done: false, scene: 0 };
+// Одни часы на всё: сцена, надписи, полоса загрузки, «Коснитесь» и закрытие. Часы — анимация самой полосы, она начинается в один миг со сценой;
+// при «уменьшении движения» анимаций нет — тогда просто время от начала сцены.
+const splashNow = () => { const c = SPLASH.clock && SPLASH.clock.currentTime; return c === null || c === undefined ? Date.now() - SPLASH.t0 : +c; };
 
 function splashPick() {
   const forced = +(new URLSearchParams(location.search).get('scene') || 0);
@@ -4177,8 +4183,9 @@ function splashPick() {
   store.set('splash', i);
   return i;
 }
-// время по сцене, секунды: первое вещество в котле, второе, вспышка
-const SP_A = 2.5, SP_B = 3.6, SP_R = 4.45;
+// Время по сцене, секунды: первое вещество коснулось варева, второе, вспышка, название игры. Всё остальное — здесь и в style.css
+// (--ta, --tb, --tr, --tt) — считается от них: слово на свитке появляется в тот же миг, что и его событие в котле.
+const SP_A = 2.2, SP_B = 3.2, SP_R = 3.9, SP_T = 4.6;
 
 // раскладка: u — пикселей в единице мира, (ox, oy) — где на экране горло котла. Пересчитывается при повороте экрана.
 function splashLayout() {
@@ -4214,11 +4221,11 @@ function splashRun() {
   const at = (d, t) => 'animation-delay:' + n1(d) + 's;' + (t ? 'animation-duration:' + n1(t) + 's;' : '');
   // вещество: висит сбоку с подписью, потом по дуге падает в котёл; за ним — искры того же пути
   const item = (id, c, sx, show, hit) => {
-    const go = hit - 0.95, v = '--dx:' + sx * 13.2 + 'em;--dy:-15em;';
+    const go = hit - 0.91, v = '--dx:' + sx * 13.2 + 'em;--dy:-15em;';
     return many(6, (k) => '<div class="sp-fx" style="' + v + at(go + 0.05 + k * 0.045) + '"><div class="sp-fy" style="' + v + at(go + 0.05 + k * 0.045) + '">' + P('sp-tr', (R() - 0.5) * 22, (R() - 0.5) * 22, 15 - k * 1.7, 15 - k * 1.7, spSpark(c), at(go + k * 0.045)) + '</div></div>')
       + '<div class="sp-fx" style="' + v + at(go) + '"><div class="sp-fy" style="' + v + at(go) + '"><div class="sp-show" style="' + at(show) + '">'
-      + P('sp-hal', 0, 0, 150, 150, '', '--c:' + c) + '<div class="sp-it">' + medP(id) + '</div></div></div></div>'
-      + P('sp-nm', sx * 132, -99, 130, 22, '<span>' + esc(PSUB[id].name) + '</span>', '--in:' + n1(show + 0.15) + 's;--out:' + n1(go - 0.1) + 's');
+      + P('sp-hal', 0, 0, 150, 150, '', '--c:' + c) + '<div class="sp-it">' + medP(id) + '</div>'
+      + P('sp-nm', 0, 51, 130, 22, '<span>' + esc(PSUB[id].name) + '</span>', at(hit - 0.34)) + '</div></div></div>'; // подпись летит вместе с веществом и гаснет у самого варева
   };
   // всплеск: капли по дугам и круги на поверхности
   const splash = (t, c, n, pow) => many(n, (k) => { const q = (k + 0.5) / n * 2 - 1, x = q * (3.5 + 6.5 * pow) + (R() - 0.5) * 2, y = -(5 + (1 - q * q) * 9 * pow + R() * 3), s = 5 + R() * 6; return '<div class="sp-dx" style="--x:' + n1(x) + 'em;' + at(t + R() * 0.06, 0.8 + pow * 0.12) + '">' + P('sp-dy', q * 14, 0, s, s * 1.25, '', '--c:' + c + ';--y:' + n1(y) + 'em;' + at(t + R() * 0.03, 0.8 + pow * 0.12)) + '</div>'; })
@@ -4233,11 +4240,11 @@ function splashRun() {
     + P('sp-col', 0, -205, 300, 430, spColumn(cr)) + P('sp-rays', 0, -205, 380, 380, '', '--c:' + cr) + P('sp-circ', 0, -205, 218, 218, '<div class="sp-rot">' + spCircle('#ffd78a') + '</div>')
     // очаг и задние языки
     + [[-46, 74, 0], [-18, 92, 0.3], [14, 86, 0.15], [44, 76, 0.45]].map((f, k) => P('sp-fl', f[0], 192 - f[1] / 2, f[1] * 0.62, f[1], spFlame('b' + k, k), at(-f[2] * 2, 0.62 + f[2] * 0.5))).join('')
-    + '<div class="sp-sh">' + caul(spCaulBack()) + [['l1', ca, SP_A], ['l2', cb, SP_B], ['l3', cr, SP_R - 0.35]].map((l, k) => P('sp-liq l' + (k + 1), 0, 5, 200, 40, spLiquid(l[1], 'spL' + k), at(l[2]))).join('')
+    + '<div class="sp-sh">' + caul(spCaulBack()) + [['l1', ca, SP_A - 0.05], ['l2', cb, SP_B - 0.05], ['l3', cr, SP_R - 0.05]].map((l, k) => P('sp-liq l' + (k + 1), 0, 5, 200, 40, spLiquid(l[1], 'spL' + k), at(l[2]))).join('')
     + '<div class="sp-sw"><div>' + spSwirl() + '</div></div>' + many(9, (k) => P('sp-bub', (R() - 0.5) * 150, 3 + (R() - 0.5) * 10, 9 + R() * 9, 7 + R() * 6, '', '--c:' + (k % 2 ? cr : cb) + ';' + at(1 + k * 0.21, 1.1 + R() * 0.7))) + '</div>'
     // всё, что падает в котёл и поднимается из него: ниже поверхности не видно
-    + '<div class="sp-clip"><div class="sp-org">' + item(a, ca, -1, 0.9, SP_A) + item(b, cb, 1, 1.25, SP_B) + '<div class="sp-r" id="spR" style="--c:' + cr + '"><div class="sp-hov">' + P('sp-hal', 0, 0, 230, 230, '', '--c:' + cr) + '<div class="sp-it big">' + medP(r) + '</div></div></div></div></div>'
-    + splash(SP_A - 0.14, ca, 9, 0.75) + splash(SP_B - 0.14, cb, 11, 1) + splash(SP_R, cr, 15, 1.5)
+    + '<div class="sp-clip"><div class="sp-org">' + item(a, ca, -1, 0.4, SP_A) + item(b, cb, 1, 0.75, SP_B) + '<div class="sp-r" id="spR" style="--c:' + cr + '"><div class="sp-hov">' + P('sp-hal', 0, 0, 230, 230, '', '--c:' + cr) + '<div class="sp-it big">' + medP(r) + '</div></div></div></div></div>'
+    + splash(SP_A - 0.03, ca, 9, 0.75) + splash(SP_B - 0.03, cb, 11, 1) + splash(SP_R, cr, 15, 1.5)
     + P('sp-flash', 0, -20, 460, 460, '', '--c:' + cr)
     + '<div class="sp-sh" id="spCaul">' + caul(spCaulFront()) + caul(spFireLit(), 'sp-lit') + caul(spRunesLit(cr), 'sp-rune') + '</div>'
     // дрова и передние языки
@@ -4250,16 +4257,22 @@ function splashRun() {
     + many(7, (k) => { const q = (k / 7 + 0.07) * 2 * Math.PI, L = 88 + (k % 3) * 14; return P('sp-tw late', Math.cos(q) * L, -205 + Math.sin(q) * L, 11 + (k % 3) * 4, 11 + (k % 3) * 4, spSpark(k % 2 ? cr : '#ffe2a0'), at(SP_R + 1.4 + k * 0.23, 1.9 + (k % 3) * 0.3)); })
     + '</div><div class="sp-vig"></div>';
 
-  $('#spLbl').innerHTML = [[SP_A, esc(PSUB[a].name)], [SP_B, '+ ' + esc(PSUB[b].name)], [SP_R + 0.8, '= <b>' + esc(PSUB[r].name) + '</b>']].map((w) => '<span style="' + at(w[0]) + '">' + w[1] + '</span>').join(' ');
-  $('#spTitle').innerHTML = [...'Алхимик'].map((ch, k) => '<span style="' + at(5.5 + k * 0.09) + '">' + ch + '</span>').join('');
+  $('#spLbl').innerHTML = [[SP_A - 0.05, esc(PSUB[a].name)], [SP_B - 0.05, '+ ' + esc(PSUB[b].name)], [SP_R, '= <b>' + esc(PSUB[r].name) + '</b>']].map((w) => '<span style="' + at(w[0]) + '">' + w[1] + '</span>').join(' ');
+  $('#spTitle').innerHTML = [...'Алхимик'].map((ch, k) => '<span style="' + at(SP_T + k * 0.06) + '">' + ch + '</span>').join('');
+  // с классом go всё начинается разом: и нарисованное здесь, и то, что уже было на странице (свиток, название, полоса)
+  const el = $('#splash'), bar = $('.sp-bar>i', el);
+  for (const [k, t] of [['--ta', SP_A], ['--tb', SP_B], ['--tr', SP_R], ['--tt', SP_T]]) el.style.setProperty(k, t + 's');
+  SPLASH.t0 = Date.now();
+  el.classList.add('go');
   splashLayout();
+  SPLASH.clock = bar.getAnimations ? bar.getAnimations()[0] || null : null;
   window.addEventListener('resize', splashLayout);
-  $('#splash').classList.add('go');
 }
 function splashReady() {
   if (SPLASH.loaded) return;
   SPLASH.loaded = true;
   const el = $('#splash');
+  if (SPLASH.clock && SPLASH.clock.playState === 'paused') SPLASH.clock.play();
   if (el) el.classList.add('loaded');
   splashTick();
 }
@@ -4267,10 +4280,13 @@ function splashTick() {
   if (SPLASH.done) return;
   const el = $('#splash');
   if (!el) { SPLASH.done = true; return; }
-  const t = Date.now() - SPLASH.t0;
-  if (SPLASH.loaded && t >= SPLASH_MS) { splashHide(); return; }
+  const t = splashNow(), late = Date.now() - SPLASH.t0 > 3 * SPLASH_MS; // late — страховка, если анимации на устройстве почему-то не идут
+  if (SPLASH.loaded && (t >= SPLASH_MS - 1 || late)) { splashHide(); return; }
+  // полоса идёт вместе со сценой и заполняется к её концу; игра ещё не загрузилась — полоса ждёт у девяти десятых
+  if (SPLASH.clock) { if (!SPLASH.loaded && t >= SPLASH_MS * 0.9) SPLASH.clock.pause(); }
+  else $('.sp-bar>i', el).style.transform = 'translateX(' + (Math.min(SPLASH.loaded ? 1 : 0.9, t / SPLASH_MS / 0.98) * 100 - 100).toFixed(1) + '%)';
   if (SPLASH.loaded && t >= SPLASH_TAP_MS) el.classList.add('tap');
-  setTimeout(splashTick, SPLASH.loaded ? Math.min(250, Math.max(30, (t < SPLASH_TAP_MS ? SPLASH_TAP_MS : SPLASH_MS) - t)) : 250);
+  setTimeout(splashTick, Math.min(250, Math.max(30, (t < SPLASH_TAP_MS ? SPLASH_TAP_MS : SPLASH_MS) - t)));
 }
 function splashHide() {
   if (SPLASH.done) return;
