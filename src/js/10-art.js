@@ -126,6 +126,11 @@ const GLYPH = {
   tornado: '<path d="M7 9h34M10 16h28M14 23h20M17 30h14M20 37h8M23 43h3"/>',
   crucible: '<path class="f" d="M10 16h28l-4 22a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z"/><path d="M7 16h34"/><path class="s" d="M19 9c2 2 4 2 5 0s3-2 5 0"/>',
   cauldron: '<path class="f" d="M7 19h34c0 13-7 21-17 21S7 32 7 19z"/><path d="M5 19h38M12 40l-2 4M36 40l2 4"/><circle cx="18" cy="12" r="2.5"/><circle cx="27" cy="8" r="3"/>',
+  // наука и лавка (версия 5)
+  bench: '<path class="f" d="M5 18h38v6H5z"/><path d="M10 24v17M38 24v17M10 34h28M15 18v-6h7v6M29 18l5-9 4 2-4 7"/>',
+  glasshouse: '<path class="f" d="M7 42V21L24 8l17 13v21z"/><path d="M7 21h34M24 8v34M15.5 14.5V42M32.5 14.5V42M7 32h34"/>',
+  bag: '<path class="f" d="M11 18h26l3 24H8z"/><path d="M17 18v-4a7 7 0 0 1 14 0v4M9.5 30h29M20 30v5h8v-5"/>',
+  ring: '<circle cx="24" cy="30" r="13"/><circle cx="24" cy="30" r="9"/><path class="f" d="M18 7h12l4 6-10 8-10-8z"/><path d="M14 13h20"/>',
   coin: '<circle class="f" cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="10.5"/><path d="M24 17v14M20 20h7a3 3 0 0 1 0 6h-6"/>',
 };
 

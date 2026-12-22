@@ -1,9 +1,9 @@
 // ===================== Заставка =====================
 // При каждом запуске: котёл, два вещества влетают в него, вспышка — и поднимается результат. 10 секунд и до конца загрузки.
-// Шесть сцен — от первого рецепта до Философского камня; случайная, но не та же, что в прошлый раз (alc:splash).
+// Шесть сцен — вещества «Головоломок», чтобы не подсказывать рецепты «Открытий»; случайная, но не та же, что в прошлый раз (alc:splash).
 // ?scene=1…6 — нужная сцена (для проверок). После загрузки и не раньше 5-й секунды — «Коснитесь, чтобы начать».
 const SPLASH_MS = 10000, SPLASH_TAP_MS = 5000;
-const SPLASH_SCENES = [['fire', 'water', 'steam'], ['earth', 'fire', 'lava'], ['lead', 'moon', 'silver'], ['silver', 'sun', 'gold'], ['sulfur', 'mercury', 'rebis'], ['rubedo', 'star', 'stone_ph']];
+const SPLASH_SCENES = [['iskr', 'rosin', 'ship'], ['iney', 'pesch', 'hrupka'], ['surik', 'olifa', 'pozol'], ['drema', 'blag', 'greza'], ['pruzh', 'morok', 'chasy'], ['edin', 'serdce', 'magist']];
 const SPLASH = { t0: (window.performance && performance.timeOrigin) ? Date.now() - performance.now() : Date.now(), loaded: false, done: false, scene: 0 };
 
 function splashPick() {
@@ -31,13 +31,13 @@ function splashRun() {
   const i = splashPick();
   SPLASH.scene = i;
   const [a, b, r] = SPLASH_SCENES[i];
-  const cr = SUB[r].c;
+  const cr = PSUB[r].c;
   box.dataset.scene = r;
-  box.innerHTML = '<div class="sp-lbl" id="spLbl">' + esc(SUB[a].name) + ' + ' + esc(SUB[b].name) + ' = <b>' + esc(SUB[r].name) + '</b></div>'
+  box.innerHTML = '<div class="sp-lbl" id="spLbl">' + esc(PSUB[a].name) + ' + ' + esc(PSUB[b].name) + ' = <b>' + esc(PSUB[r].name) + '</b></div>'
     + '<div class="sp-flash" id="spFlash" style="--fc:' + cr + '"></div>'
     + '<div class="sp-cauldron" id="spCaul">' + CAULDRON_SVG(cr) + '</div>'
     + [0, 1, 2, 3, 4, 5].map((k) => '<i class="sp-bub" style="left:' + (36 + k * 5.5) + '%;--bc:' + cr + '"></i>').join('')
-    + '<div class="sp-a" id="spA">' + medSub(a) + '</div><div class="sp-b" id="spB">' + medSub(b) + '</div><div class="sp-r" id="spR" style="--c:' + cr + '"><div class="ov-glow" style="--c:' + cr + ';margin:0">' + medSub(r) + '</div></div>';
+    + '<div class="sp-a" id="spA">' + medP(a) + '</div><div class="sp-b" id="spB">' + medP(b) + '</div><div class="sp-r" id="spR" style="--c:' + cr + '"><div class="ov-glow" style="--c:' + cr + ';margin:0">' + medP(r) + '</div></div>';
   const W = box.clientWidth, H = box.clientHeight;
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const mouth = { x: 0, y: H * 0.5 - H * 0.04 - (W * 0.58 * 150 / 200) * 0.72 }; // центр горла котла относительно середины сцены
