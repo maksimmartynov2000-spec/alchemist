@@ -507,24 +507,60 @@ const midShop = () => {
     ok(errs.length === 0, 'заставка без ошибок JS ' + errs.join('; '));
     await ctx.close();
   }
-  // все шесть сцен: всё помещается, текст крупный, ничего не вылезает за экран
-  for (const [w, h] of !on('splash') ? [] : QUICK ? [[393, 852], [1194, 834]] : [[393, 852], [834, 1194], [1194, 834], [744, 1133], [360, 640], [852, 393]]) {
+  // все шесть сцен: последний кадр целиком на экране, надписи не задевают котёл, рецепт помещается на свитке (ширина букв — как на iPhone)
+  const splashOk = async (page, w, h, name) => {
+    const r = await page.evaluate(() => {
+      const q = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width }; };
+      const fs = (s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
+      return { lbl: q('#spLbl'), rec: q('.sp-rec'), t: q('.sp-title'), sub: q('.sp-sub'), bar: q('.sp-bar'), tap: q('.sp-tap'), res: q('#spR .med'), caul: q('#spCaul .sp-ab'), subFs: fs('.sp-sub'), lblFs: fs('#spLbl'), nmFs: fs('.sp-nm span'), room: q('.sp-room') };
+    });
+    const inside = (b) => b.l >= -1 && b.r <= w + 1 && b.t >= -1 && b.b <= h + 1;
+    for (const k of ['rec', 't', 'sub', 'bar', 'tap', 'res', 'caul']) ok(inside(r[k]), `${name}: на экране целиком — ${k}`);
+    ok(r.lbl.l >= r.rec.l + 18 && r.lbl.r <= r.rec.r - 18, `${name}: рецепт помещается на свитке (${Math.round(r.lbl.w)} из ${Math.round(r.rec.w)} px)`);
+    ok(r.rec.t >= r.caul.b - 1 || r.rec.l >= r.caul.r, `${name}: свиток не закрывает котёл`);
+    ok(r.sub.t >= r.t.b - 3 && r.bar.t >= r.sub.b && r.t.t >= r.rec.b, `${name}: надписи не наезжают друг на друга`);
+    ok(r.subFs >= 13 && r.lblFs >= 15 && r.nmFs >= 13, `${name}: надписи не мельче 13 px, рецепт — 15 (${r.lblFs})`);
+    ok(r.caul.w >= Math.min(w, h) * 0.3 && r.res.w >= 74, `${name}: сцена крупная (котёл ${Math.round(r.caul.w)} px)`);
+    ok(r.room.w >= w - 1 && r.room.b >= h - 1, `${name}: комната — на весь экран`);
+  };
+  for (const [w, h] of !on('splash') ? [] : QUICK ? [[393, 852], [1194, 834]] : [[393, 852], [834, 1194], [1194, 834], [744, 1133], [360, 640], [852, 393], [667, 375], [1440, 900]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+    await ctx.addInitScript(appleWidth);
     const page = await ctx.newPage();
     for (let k = 1; k <= 6; k++) {
-      await page.goto(url + '?scene=' + k); await page.waitForTimeout(150);
-      const r = await page.evaluate(() => {
-        const q = (s) => document.querySelector(s).getBoundingClientRect();
-        const lbl = q('#spLbl'), sc = q('#spScene'), t = q('.sp-title'), bar = q('.sp-bar');
-        const tl = document.querySelector('.sp-title');
-        return { lbl, sc, t, bar, lines: Math.round(t.height / parseFloat(getComputedStyle(tl).lineHeight || 50)), subFs: parseFloat(getComputedStyle(document.getElementById('spSub')).fontSize),
-          res: q('#spR').width };
-      });
-      const inside = (b) => b.left >= -1 && b.right <= w + 1 && b.top >= -1 && b.bottom <= h + 1;
-      ok(inside(r.lbl) && inside(r.sc) && inside(r.t) && inside(r.bar), `заставка ${w}×${h} сцена ${k}: всё на экране`);
-      ok(r.subFs >= 13, `заставка ${w}×${h}: подпись не мельче 13 px`);
-      ok(r.sc.width >= Math.min(w, h) * 0.55 || r.sc.width >= 500, `заставка ${w}×${h}: сцена крупная (${Math.round(r.sc.width)} px)`);
+      await page.goto(url + '?scene=' + k); await page.waitForTimeout(100);
+      await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await page.waitForTimeout(60); // широкий шрифт проверки подключается позже раскладки
+      await splashOk(page, w, h, `заставка ${w}×${h} сцена ${k}`);
       if (k === 6) await page.screenshot({ path: path.join(WORK, `splash-${w}x${h}.png`) });
+    }
+    if (w === 834) { await page.setViewportSize({ width: h, height: w }); await page.waitForTimeout(200); await splashOk(page, h, w, 'заставка после поворота iPad'); }
+    await ctx.close();
+  }
+  // ход сцены: время останавливается на нужной секунде; двигаются только transform и opacity
+  if (on('splash')) {
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
+    const page = await ctx.newPage();
+    for (let k = 1; k <= (QUICK ? 1 : 6); k++) {
+      await page.goto(url + '?scene=' + k); await page.waitForTimeout(100);
+      const props = await page.evaluate(() => { const s = new Set(); for (const a of document.getElementById('splash').getAnimations({ subtree: true })) if (!(a instanceof CSSTransition)) for (const f of a.effect.getKeyframes()) for (const p of Object.keys(f)) s.add(p); for (const p of ['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity']) s.delete(p); return [...s]; });
+      ok(props.length === 0, `сцена ${k}: анимируются только transform и opacity ${props.join(', ')}`);
+      const st = {};
+      for (const t of [0.6, 1.8, 3, 4.3, 7]) {
+        st[t] = await page.evaluate((t) => {
+          SPLASH.t0 = Date.now() + 6e4;
+          for (const a of document.getElementById('splash').getAnimations({ subtree: true })) { a.pause(); a.currentTime = t * 1000; }
+          const op = (el) => { let o = 1; for (; el && el.id !== 'splash'; el = el.parentElement) o *= +getComputedStyle(el).opacity; return o; };
+          const clip = document.querySelector('.sp-clip').getBoundingClientRect().bottom; // ниже — под поверхностью варева
+          const up = (el) => op(el) > 0.5 && el.getBoundingClientRect().top < clip - 4;
+          const I = [...document.querySelectorAll('.sp-show .med')], N = [...document.querySelectorAll('.sp-nm')], W = [...document.querySelectorAll('#spLbl span')];
+          return [I.map(up), up(document.querySelector('#spR .med')), N.map((e) => op(e) > 0.5), W.map((e) => op(e) > 0.5)].flat().map(Number).join('');
+        }, t);
+        if (k === 1) await page.screenshot({ path: path.join(WORK, `splash-t${t}.png`) });
+      }
+      // первое, второе, результат · имена · слова рецепта
+      const want = { 0.6: '00000000', 1.8: '11001000', 4.3: '00000110', 7: '00100111' };
+      for (const t of [0.6, 1.8, 4.3, 7]) ok(st[t] === want[t], `сцена ${k}, ${t} с: вещества и подписи на месте (${st[t]})`);
+      ok(st[3].startsWith('010') && st[3].endsWith('100'), `сцена ${k}, 3 с: первое уже в котле, второе ещё нет (${st[3]})`);
     }
     await ctx.close();
   }
