@@ -73,7 +73,7 @@ function bgUpdate() {
   const el = $('#bg'), W = Math.max(320, innerWidth), H = Math.max(320, innerHeight), key = UI.tab + W + 'x' + H;
   if (!el || BG.key === key) return;
   BG.key = key;
-  const b = bgSvg(UI.tab, W, H), R = seedRnd(W);
+  const b = bgSvg(UI.tab === 'home' ? 'puz' : UI.tab, W, H), R = seedRnd(W);
   let mo = '';
   if (!RM()) for (let i = 0; i < 9; i++) mo += '<i class="mote" style="left:' + (R() * 100).toFixed(1) + '%;top:' + (18 + R() * 72).toFixed(1) + '%;animation-duration:' + (9 + R() * 8).toFixed(1) + 's;animation-delay:-' + (R() * 16).toFixed(1) + 's"></i>';
   el.innerHTML = b.candles.map((c, i) => '<i class="cnd" style="left:' + c[0].toFixed(0) + 'px;top:' + (c[1] - 38).toFixed(0) + 'px;animation-delay:-' + i * 0.7 + 's"></i>').join('') + mo;

@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-23·f5d51a70">
-<meta name="app-version" content="13">
+<meta name="app-build" content="2026-12-23·b8aef5ef">
+<meta name="app-version" content="14">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -565,6 +565,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .wbots{display:flex;gap:6px;justify-content:center}.wbots .bot{width:44px;height:58px}
 @media (max-width:479px){.grid-b.grid-b{gap:4px;grid-template-columns:minmax(0,1fr) repeat(var(--n),min(44px,calc((100vw - 150px)/var(--n))))}.gn .med{display:none}.gn{font-size:13px}.rule{gap:6px}.rules.mini .rule{gap:4px;padding-inline:7px}.rules.mini .rule .nm{flex:none}.rules.mini .rule .nm:last-child{flex:0 1 auto;min-width:0}.rules.mini .rule .med.xs{--s:23px}}
 @media (max-width:479px),(min-width:900px) and (orientation:landscape){.btls.n6,.btls.n7{gap:0;padding-inline:1px}.btls.n6 .btl:has(>.med) .nm,.btls.n7 .btl:has(>.med) .nm{display:none}.btls.n6 .med,.btls.n7 .med{display:inline-grid;--s:27px}}
+@media (max-width:479px){.rules.mini .lng>.med:not(.arr+.med){display:none}}
 @media (max-width:374px){.rule{gap:4px;padding-inline:7px}.rule .p,.rule .arr{font-size:17px}.rules.mini .rule>.med:not(.arr+.med){display:none}.rules.mini .rule .nm{font-size:12.5px}
   .grid-b.grid-b{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.grid-b>span:first-child{display:none}.gn.gn{grid-column:1/-1;margin-top:5px}.gn.gn .med{display:inline-grid;--s:22px}}
 @media (min-width:900px) and (orientation:landscape){.puz2{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start}.puz2>div+.card,.puz2>div+div{margin-top:0}}
@@ -654,6 +655,29 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .mq .board{--cell:min(58px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 318px)/7)))}.mq.tl .board{--cell:min(58px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 390px)/7)))}
 @media (min-width:700px){.mq .board{--cell:min(84px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 318px)/7)))}.mq.tl .board{--cell:min(84px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 390px)/7)))}}
 @media (min-width:700px) and (orientation:landscape){.mq.mq .mg-top{flex-wrap:wrap;justify-content:space-between}.mq .mg-score{flex:1 1 55%}.mq .mg-next{width:100%;justify-content:center;gap:18px}.mq.mq .board{--cell:min(80px,max(44px,calc((100dvh - var(--top) - var(--tab-h) - 118px)/7)))}.mq .btns{flex-direction:column}}
+/* ---------- «Дом мастера» ---------- */
+.aid small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.2}
+#abHome{position:relative}#abHome i{display:none;position:absolute;right:6px;top:6px;width:11px;height:11px;border-radius:50%;background:#ffb040;box-shadow:0 0 10px #ff9a2a;border:2px solid #1a100a}
+#abHome.new{color:var(--gold2)}#abHome.new i{display:block;animation:flick2 2s ease-in-out infinite}@keyframes flick2{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.home{display:grid;gap:14px;justify-items:center}.home>div:last-child{width:100%}
+.house{position:relative;width:min(100%,440px);aspect-ratio:360/462;background-size:100% 100%;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #6a4528,0 8px 26px rgba(0,0,0,.6)}
+.hr{position:absolute;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:flex-start;border-radius:4px;color:#f6e6c4}.hr:active{background:rgba(255,210,130,.12)}
+.hr>span{margin:0 0 5px 5px;padding:2px 8px;border-radius:99px;background:rgba(14,8,5,.78);font:600 12.5px/1.35 var(--f-body);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.hr-attic{justify-content:center}.hr-attic>span{margin-left:0}
+.hr>span i{min-width:18px;height:18px;border-radius:99px;background:#ffb040;color:#2a1606;font:800 12px/18px var(--f-body);text-align:center;margin-right:-4px}
+.door h3{margin:0 0 6px;font-family:var(--f-title);font-size:20px;color:var(--gold2)}.door p{margin:0}.door .btn{margin-top:12px}.door.now{box-shadow:0 0 0 2px #ff9a3a,0 0 26px rgba(255,130,40,.45)}
+.hl h3{margin:0;font-family:var(--f-title);font-size:20px;color:var(--gold2)}
+.hl-r{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid rgba(255,210,150,.14);background:none;color:var(--text);text-align:left;cursor:pointer;font-size:16px}.hl-r:first-of-type{border-top:0}.hl-r small,.hit small{display:block;font-size:13.5px;line-height:1.3;color:var(--muted);font-weight:400}
+.flm{display:flex;gap:5px;flex:none}.flm i{width:9px;height:16px;border-radius:50% 50% 50% 50%/70% 70% 34% 34%;background:#3a2a1e;box-shadow:inset 0 0 0 1px #6a4a30}.flm i.on{background:radial-gradient(circle at 50% 72%,#fff3c8,#ffb040 55%,#e0651c);box-shadow:0 0 9px rgba(255,150,50,.75)}
+.hroom{display:grid;gap:14px;max-width:860px;margin:0 auto}.hr-pic{width:min(100%,calc(44vh*var(--ar)));aspect-ratio:var(--ar);margin:0 auto;background-size:cover;background-position:50% 100%;border-radius:18px;box-shadow:0 0 0 1px #6a4528,0 8px 24px rgba(0,0,0,.55)}
+.hits{display:grid;gap:4px}.hit{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:8px 6px;border:0;border-radius:12px;background:none;color:var(--text);text-align:left;font-size:17px;cursor:pointer}.hit:active{background:rgba(255,210,140,.08)}.hit.off{cursor:default}.hit.off svg{fill:none;stroke:#8a7058;stroke-width:2.4;opacity:.8}
+.hit .dot{width:12px;height:12px;border-radius:50%;background:#ffb040;box-shadow:0 0 10px #ff9a2a;flex:none}.hits+.btn,.hits+p{margin:12px 0 0}
+@media (min-width:700px){.hits{grid-template-columns:1fr 1fr;gap:6px 18px}}
+.fin-pic{width:100%;max-width:440px;aspect-ratio:320/190;background-size:cover;background-position:50%;border-radius:16px;box-shadow:0 0 0 1px #7a5030,0 0 40px rgba(255,140,50,.25);animation:finIn .7s ease-out both}@keyframes finIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.fin-b{width:100%;margin-top:6px}.sheet .fin-pic{margin:0 auto 14px}
+.lea{font:italic 21px/1.45 "Bradley Hand","Segoe Print",var(--f-title);color:#3a2616;background:var(--parch);background-size:260px 180px;border-radius:6px;padding:22px 22px 26px;text-align:left;transform:rotate(-1deg);box-shadow:0 8px 24px rgba(0,0,0,.6);max-width:400px}
+@media (min-width:700px) and (orientation:portrait){.house{width:540px}.hr>span{font-size:14px}}
+@media (min-width:900px) and (orientation:landscape){.home{grid-template-columns:auto minmax(320px,440px);justify-content:center;align-items:start}.house{width:min(520px,calc((100dvh - var(--top) - var(--tab-h) - 34px)*360/462))}}
+@media (prefers-reduced-motion:reduce){#abHome.new i,.fin-pic{animation:none}}
 /* ---------- фон, лица, склянки, искры (рисунки — 61-scene.js, 61b-people.js, 61c-places.js) ---------- */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#120d0a 50% 0/100% 100% no-repeat;pointer-events:none}
 .cnd{position:absolute;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.34),rgba(255,140,50,.1) 45%,transparent 68%);animation:cnd 3.4s ease-in-out infinite}
@@ -825,6 +849,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 <header class="appbar" id="appbar">
   <button type="button" class="ab-btn" id="abBack" aria-label="Назад" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="ab-title" id="abTitle">Алхимик</div>
+  <button type="button" class="ab-btn" id="abHome" aria-label="Дом мастера" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v10h12V10"/><path d="M10 20v-5.5h4V20"/></svg><i></i></button>
   <button type="button" class="ab-btn" id="abHelp" aria-label="Как играть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></svg></button>
   <button type="button" class="ab-btn" id="abSet" aria-label="Настройки"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg></button>
 </header>
@@ -1370,6 +1395,12 @@ const GLYPH = {
   tornado: '<path d="M7 9h34M10 16h28M14 23h20M17 30h14M20 37h8M23 43h3"/>',
   crucible: '<path class="f" d="M10 16h28l-4 22a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z"/><path d="M7 16h34"/><path class="s" d="M19 9c2 2 4 2 5 0s3-2 5 0"/>',
   cauldron: '<path class="f" d="M7 19h34c0 13-7 21-17 21S7 32 7 19z"/><path d="M5 19h38M12 40l-2 4M36 40l2 4"/><circle cx="18" cy="12" r="2.5"/><circle cx="27" cy="8" r="3"/>',
+  // вещи в доме мастера (версия 14)
+  boot: '<path class="f" d="M15 7h13v18c3 4 12 4 13 11v4H15z"/><path d="M13 40h30M15 13h13M28 21h-6M28 26h-7"/>',
+  key: '<circle class="f" cx="15" cy="24" r="9"/><circle cx="15" cy="24" r="3.5"/><path d="M24 24h19M36 24v7M42 24v6"/>',
+  letter: '<path class="f" d="M7 12h34v25H7z"/><path d="M7 13l17 14 17-14M7 37l12-13M41 37L29 24"/>',
+  map: '<path class="f" d="M7 12l11-4 12 4 11-4v28l-11 4-12-4-11 4z"/><path d="M18 8v28M30 12v28M11 27l4-4M22 20l4 3M34 28l4-6"/>',
+  pouch: '<path class="f" d="M17 16c-8 6-11 13-9 20 2 6 30 6 32 0 2-7-1-14-9-20z"/><path d="M14 8l4 8h12l4-8c-6-3-14-3-20 0zM16 17h16"/><path d="M24 24v9M20.5 28.5h7"/>',
   // усиления похода (версия 13)
   tongs: '<path d="M18 6c-2 9 1 14 6 18s8 9 6 18M30 6c2 9-1 14-6 18s-8 9-6 18"/><circle class="s" cx="24" cy="24" r="2.6"/><path d="M15 6h6M27 6h6"/>',
   ladle: '<path class="f" d="M7 27h22c0 8-5 13-11 13S7 35 7 27z"/><path d="M29 27c4-3 5-9 7-19M36 8c1-3 5-3 5 0"/>',
@@ -1732,16 +1763,16 @@ const RIDDLE = Object.fromEntries(RIDDLES_SRC.trim().split('\n').map((l) => { co
 
 // Записи мастера: открываются по числу открытых веществ. Из них складывается, что случилось в доме.
 const NOTES = [
-  [10, 'Дом куплен. Соседи думают, что я варю варенье. Варенье я тоже варю.'],
-  [20, 'В подвале нашлась печь. Старая, старше самого города. Тёплая, хотя дров в ней нет. Кто же её топит?'],
-  [32, 'Взял ученицу. Зовут Лея, ей двенадцать, и сто раз на дню она спрашивает: «А если смешать?» Давно мне не задавали такого хорошего вопроса.'],
-  [45, 'Старики говорят: от нашей печи зажгли первый очаг в городе, а от него — все остальные. Погаснет она, погаснут и они.'],
-  [58, 'Печь остывает. Дрова не помогают, уголь тоже. Она ест что-то другое.'],
-  [72, 'Лея рассудила так: печь старше города, значит, и кормить её надо тем, что старше города. Камнем, о котором пишут в книгах. Я засмеялся. Потом сел считать.'],
-  [86, 'Соскоблил со склянок этикетки и запер шкаф. Лея обиделась. Пусть. Она слишком храбрая, а печь слишком голодная.'],
-  [100, 'Получается. Было чёрное, стало белое, потом жёлтое. Лея ходит кругами и молчит. Когда она молчит, мне страшно.'],
-  [115, 'Камень готов. Отнесу его в подвал завтра, на рассвете. Лее велел ложиться спать.'],
-  [130, 'Без четверти три. Камня на столе нет. Дверца печи открыта. Иду за ней. Если вы это читаете, значит, к утру я не вернулся.'],
+  [8, 'Дом куплен. Соседи думают, что я варю варенье. Варенье я тоже варю.'],
+  [16, 'В подвале нашлась печь. Старая, старше самого города. Тёплая, хотя дров в ней нет. Кто же её топит?'],
+  [24, 'Взял ученицу. Зовут Лея, ей двенадцать, и сто раз на дню она спрашивает: «А если смешать?» Давно мне не задавали такого хорошего вопроса.'],
+  [33, 'Старики говорят: от нашей печи зажгли первый очаг в городе, а от него — все остальные. Погаснет она, погаснут и они.'],
+  [42, 'Печь остывает. Дрова не помогают, уголь тоже. Она ест что-то другое.'],
+  [51, 'Лея рассудила так: печь старше города, значит, и кормить её надо тем, что старше города. Камнем, о котором пишут в книгах. Я засмеялся. Потом сел считать.'],
+  [60, 'Соскоблил со склянок этикетки и запер шкаф. Лея обиделась. Пусть. Она слишком храбрая, а печь слишком голодная.'],
+  [70, 'Получается. Было чёрное, стало белое, потом жёлтое. Лея ходит кругами и молчит. Когда она молчит, мне страшно.'],
+  [80, 'Камень готов. Отнесу его в подвал завтра, на рассвете. Лее велел ложиться спать.'],
+  [90, 'Без четверти три. Камня на столе нет. Дверца печи открыта. Иду за ней. Если вы это читаете, значит, к утру я не вернулся.'],
 ];
 const notesOpen = (n) => NOTES.filter((x) => n >= x[0]).length;
 
@@ -4578,13 +4609,19 @@ function mqTool(G, id, p, to) {
   return ev;
 }
 // Три усиления на выбор: не больше max, и только те, что ещё пригодятся
-function mqOffer(G) {
-  const r = seedRnd(G.seed * 57 + G.st * 331 + 9), rest = mqKinds(G.seed).slice(G.st + 1), soot = G.heat >= 4 || rest.some((k) => ['soot', 'damp', 'furn'].includes(k)), rock = G.heat >= 3 || rest.includes('rock');
+// gift — усиление в дорогу (подарок дома): ещё до первого этапа
+function mqOffer(G, gift) {
+  const r = seedRnd(G.seed * 57 + (gift ? 77 : G.st) * 331 + 9), rest = mqKinds(G.seed).slice(G.st + 1), soot = G.heat >= 4 || rest.some((k) => ['soot', 'damp', 'furn'].includes(k)), rock = G.heat >= 3 || rest.includes('rock');
   const pool = MQ_UPS.filter((u) => mqHas(G, u.id) < (u.max || 1) && (rock || u.id !== 'pick') && (soot || (u.id !== 'broom' && u.id !== 'sealF')) && !(u.id === 'stock' && G.st > 4));
   const out = r.shuffle(pool).slice(0, 3);
   // хотя бы одно действует само: три инструмента сразу — это три раза одно и то же
   if (out.every((u) => u.tool)) { const p = r.shuffle(pool.filter((u) => !u.tool))[0]; if (p) out[2] = p; }
   return out.map((u) => u.id);
+}
+function mqGift(G, id) {
+  if (G.st || G.n || !mqOffer(G, 1).includes(id)) return false;
+  G.ups.push(id); mqStage(G);
+  return true;
 }
 function mqPick(G, id) {
   if (!G.pick || !G.pick.includes(id)) return false;
@@ -4601,6 +4638,130 @@ function mqSanitize(g) {
     if (g.done && !g.over && !g.pick) return null;
     return g;
   } catch (e) { return null; }
+}
+
+/* ===== js/55-home.js ===== */
+// ===================== «Дом мастера»: общая тайна, свечи, подарки (данные и правила) =====================
+// Четыре комнаты — четыре режима, в каждой четыре свечи: они зажигаются сами, когда в режиме что-то удалось. У свечи — вещь с историей
+// и подарок для другого режима. Чердак открывается по числу свечей, прихожая помнит гостей «Лавки». Три свечи в каждой комнате — открывается дверца печи.
+// Состояние (alc:home): { v: 1, intro, lit: {комната: свечей}, seen: {вещь: 1}, got: {вещь: 1 — подарок взят}, mem: {гость: 1}, ends: {a|b|c: 1}, end: последняя развязка | '' }
+// Подарки: to — кому (disc — подсказки, shop — ингредиенты, puz — запасные склянки, merge — усиление в дорогу)
+const HOME_ROOMS = [
+  { id: 'lab', tab: 'disc', name: 'Лаборатория', need: [15, 45, 90, 130], items: [
+    { name: 'Фартук', g: 'pouch', c: '#c98a54', t: 'Кожаный, на высокого человека. На кармане выжжена ладонь. Ладонь маленькая, детская.', get: { to: 'shop', i: { ognecvet: 3, ledmokh: 3 } } },
+    { name: 'Список', g: 'scroll', c: '#e8d0a0', t: '«Что нельзя смешивать». Сто сорок строк мелким почерком. В самом низу, крупно, другой рукой: «А вы пробовали?» И ещё ниже, снова мелко: «Нет».', get: { to: 'puz', n: 2 } },
+    { name: 'Пустая подставка', g: 'ring', c: '#ffd78a', t: 'Бархат примят: на нём лежало что-то круглое, с куриное яйцо. То, что поставишь на подставку, перестаёт меняться. Роза стоит здесь третий день и не вянет. Смотреть на неё почему-то неприятно.', get: { to: 'merge', n: 2 } },
+    { name: 'Письмо без конверта', g: 'letter', c: '#f0e0c0', t: '«Лея. Я испугался не за печь. Я испугался, что ты окажешься права раньше меня. Этикетки я приклею обратно. Прости». Дата — тот самый вечер. Письмо так и не отдали.', get: { to: 'shop', i: { drakon: 2, feniks: 2, zvezda: 2 } } }] },
+  { id: 'cab', tab: 'puz', name: 'Кабинет', need: [5, 15, 30, 45], items: [
+    { name: 'Ключ от шкафа', g: 'key', c: '#ffcf6a', t: 'Северин прятал его на самом верху, куда двенадцатилетней не дотянуться. На полу, под шкафом, четыре вмятины от табуретки.', get: { to: 'disc', n: 1 } },
+    { name: 'Табель ученицы', g: 'book', c: '#a8c8ff', t: '«Усердие — отлично. Осторожность — нет. Вопросы — смотри на обороте». Оборот исписан до самых краёв, и сбоку подклеен ещё лист.', get: { to: 'shop', i: { serebro: 3, yantar: 3 } } },
+    { name: 'Чертёж печи', g: 'map', c: '#d0b080', t: 'Стены, труба, дверца — всё вымерено. На месте задней стенки стоит знак вопроса и приписка: «Шест ушёл на всю длину. Связал два. Тоже ушли».', get: { to: 'merge', n: 2 } },
+    { name: 'Тетрадь с ответами', g: 'book', c: '#ffe08a', t: 'Все страницы пустые, кроме последней. «Камень — это и есть ответ. Сразу на всё. Спрашивать после него будет не о чем. Я сорок лет к этому шёл. Почему мне так грустно?»', get: { to: 'disc', n: 3 } }] },
+  { id: 'shop', tab: 'shop', name: 'Лавка', need: [3, 10, 19, 30], items: [
+    { name: 'Старая вывеска', g: 'person', c: '#e0a05a', t: 'Нашлась под вашей: «Северин. Варенье и прочее». Слово «прочее» кто-то дважды подчеркнул гвоздём.', get: { to: 'disc', n: 1 } },
+    { name: 'Долговая книга', g: 'coin', c: '#ffcc33', t: 'Последняя страница, тридцать лет назад. «Аглае мазь — в долг. Кузнецу зелье от ржавчины — в долг. Городу огонь — в долг». Первые две строчки вычеркнуты, третья нет.', get: { to: 'puz', n: 2 } },
+    { name: 'Башмаки под прилавком', g: 'boot', c: '#c08a5c', t: 'Детские. Стоят ровно, носками к подвалу. Так разуваются, когда не хотят, чтобы скрипели половицы.', get: { to: 'merge', n: 2 } },
+    { name: 'Кошель', g: 'pouch', c: '#ffcf6a', t: 'Внутри весь долг за дом, до последней монеты, и записка для хозяйки: «Если не вернусь, не сдавайте дом тому, кто не любит вопросов». Ирма, выходит, послушалась.', get: { to: 'disc', n: 3 } }] },
+  { id: 'cel', tab: 'merge', name: 'Подвал', need: [1, 4, 6, 7], items: [
+    { name: 'Кочерга', g: 'blade', c: '#c8c0b0', t: 'Один конец оплавлен, как свечка. Другой, за который держались, покрыт инеем. Иней не тает.', get: { to: 'disc', n: 1 } },
+    { name: 'Зола', g: 'ash', c: '#b0a8a0', t: 'Печь не чистили тридцать лет, а золы в ней горсть. Похоже, она вообще ничего не сжигает. Она превращает, а что не пригодилось — возвращает. Фартук. Ключ. Башмаки.', get: { to: 'shop', i: { mandragora: 3, zhemchug: 3 } } },
+    { name: 'Звук за дверцей', g: 'bell', c: '#ffd78a', t: 'Если приложить ухо к дверце, слышно часы. Те самые, из прихожей. Тик. Тишина. Тик. Тишина. Это одна и та же секунда.', get: { to: 'puz', n: 3 } },
+    { name: 'Варежка', g: 'heart', c: '#ff8a7a', t: 'Висит на ручке дверцы. Детская, красная, вторая где-то потерялась. Варежка тёплая, будто её сняли минуту назад.', get: { to: 'shop', i: { mumie: 2, ognesol: 2, obsid: 2 } } }] },
+];
+const HOME_ROOM = Object.fromEntries(HOME_ROOMS.map((r) => [r.id, r]));
+const HOME_DOOR = 3; // столько свечей в каждой комнате нужно, чтобы открылась дверца
+// тетрадь Леи на чердаке: [сколько свечей в доме, запись]
+const HOME_ATTIC = [
+  [3, 'А если спросить печь, чего она хочет? Мастер говорит, печи не отвечают. А сам каждое утро с ней здоровается.'],
+  [6, 'А если она ест не дрова? Сегодня у нас ничего не выходило, и она остыла. Вчера я нечаянно сделала росу, и она загудела. Она греется, когда что-нибудь во что-нибудь превращается!'],
+  [9, 'А если Камень ей нельзя? Он делает всё готовым. Навсегда. Я положила его рядом с тестом, и тесто перестало подниматься. Сказала мастеру. Он ответил: «Ложись спать, завтра на рассвете покормим».'],
+  [12, 'А если унести Камень туда, где у печи нет стенки? Мастер спит. Без четверти три. Я быстро.'],
+];
+// кто помнит мастера: гости «Лавки», когда вы помогли им дважды
+const HOME_MEM_AT = 2;
+const HOME_MEM = {
+  aglaya: 'Северин? Грядку мне спас. А девчонка его спросила, не больно ли редиске, когда её дёргают. Тридцать лет дёргаю и думаю.',
+  tishka: 'У нас говорят: если пройти мимо вашего дома без четверти три, слышно, как внутри кто-то спускается по лестнице. Босиком. Я ходил. Слышно.',
+  prohor: 'Отец ковал ему дверцу для печи. Три раза переделывал. Говорил, проём каждый раз другой, и всё больше.',
+  marta: 'Я тогда была юнгой. Он просил привезти то, чего нет ни на одной карте. Привезла пустую бутылку. Он обрадовался, а заплатила мне девочка. Пуговицей.',
+  nikodim: 'Тридцать лет назад я поставил за них свечу. За двоих одну. Она горит до сих пор. Та же самая.',
+  irma: 'Дом достался матушке за долги. Сдать его она не могла. Все спрашивали, сколько стоит, и никто не спросил, что в подвале. А вы спросили.',
+  foma: 'Над вашей трубой есть звезда, которая не движется. Все ходят, эта стоит. Я написал об этом в академию. Мне прислали новые очки.',
+  gugo: 'Я просил его сделать меня худым. Он сказал: спросите сначала, зачем вы едите. Я обиделся. Потом спросил. Ответа нет до сих пор, но вопрос отличный.',
+};
+const HOME_INTRO = ['Дом достался вам с мебелью, пылью и запертой дверцей в подвале. Часы в прихожей стоят на без четверти три. Заводить пробовали все.',
+  'Тридцать лет назад отсюда за одну ночь пропали двое: алхимик Северин и его ученица Лея. Дверь была заперта изнутри.',
+  'Когда у вас что-нибудь получается, в доме сама зажигается свеча. А рядом с ней — вещь, которой вчера не было.'];
+
+// ---------- дверца ----------
+// Страницы: [картинка, текст]. Выбор — HOME_CHOICE, развязки — HOME_ENDS
+const HOME_FINAL = [
+  ['clock', 'Ночью все свечи в доме догорели до половины и дальше гореть не стали. Часы в прихожей сказали «тик».'],
+  ['door', 'Дверца открылась сама. За ней не огонь. За ней ваш же подвал: те же ступени, та же кочерга. Только паутины на стене ещё нет.'],
+  ['two', 'Посередине двое. Девочка в одной варежке тянет руку с Камнем туда, где у печи нет стенки. Мужчина держит её за рукав. Оба не шевелятся. Капля воска висит между свечой и полом.'],
+  ['two', 'Камень делает всё готовым. Навсегда. Вот он и доделал эту минуту. И печь, которая старше города, тридцать лет не может проглотить одну секунду.'],
+  ['two', 'Её держали вы. Всё, что вы смешали, сварили, разгадали и соединили, возвращало ей силы. Теперь их хватит на один раз. Лея чуть поворачивает голову. Или показалось. «А если…» — говорит она и не договаривает.'],
+];
+const HOME_CHOICE = [
+  ['a', 'Разбить Камень', 'Минута кончится, и они выйдут. А ответа на всё больше не будет ни у кого.'],
+  ['b', 'Отдать Камень печи', 'Она не погаснет никогда, и городские очаги тоже. И эта минута не кончится.'],
+  ['c', 'Войти вместо них', 'Кто-то ведь должен держать дверцу с той стороны.'],
+];
+const HOME_ENDS = {
+  a: { name: 'Три часа ночи', g: 'hourglass', c: '#ffd78a', p: [
+    ['stone', 'Камень раскололся тихо, как сахар. Капля воска упала на пол. Часы в прихожей пробили три.'],
+    ['back', '«Я быстро», — договорила Лея и только потом увидела вас. «А вы кто? А почему у вас наш котёл? А это что за зелье? А если…» Северин посмотрел на ваши полки, на вас и сел на ступеньку. «Тридцать лет, — сказал он. — Варенье, наверное, пропало».'],
+    ['fire', 'Печь теперь надо кормить каждый день. Дрова она по-прежнему не ест. Но вопросов у Леи хватит надолго.']],
+    after: 'Северин переклеивает этикетки. Лея спрашивает, зачем.' },
+  b: { name: 'Вечный огонь', g: 'campfire', c: '#ff8a3a', p: [
+    ['gem', 'Вы забрали Камень из маленькой руки и положили в огонь. Печь вздохнула и загорелась ровно, без единой искры. Живой огонь так не горит.'],
+    ['fire', 'Ни один очаг в городе больше не погас. И не разгорелся. Хлеб каждый день выходит одинаковый, до последней трещинки. Никто не жалуется. Никто вообще ни о чём не спрашивает.'],
+    ['two', 'Иногда ночью вы спускаетесь в подвал и садитесь у дверцы. За ней двое. Она так и не договорила. Тепло.']],
+    after: 'Свечи в доме больше не сгорают. Часы стоят.' },
+  c: { name: 'С той стороны', g: 'eye', c: '#7fe0b0', p: [
+    ['gem', 'Вы шагнули внутрь и взяли Камень. Он оказался тёплым и очень спокойным. Девочку вы подтолкнули в спину, мастера следом. Дверца закрылась.'],
+    ['far', 'С этой стороны печь просторная. Коридоры, лестницы, чужие подвалы, чужие города. И в каждом кто-нибудь впервые смешивает одно с другим.'],
+    ['note', 'Утром на прилавке нашли записку: «Лавка открыта. Варенья нет. Остальное спрашивайте». Почерк крупный, детский. А печь в подвале, говорят, с тех пор отвечает.']],
+    after: 'За прилавком стоит Лея. Из печи иногда доносится: «А вы пробовали?»' },
+};
+const HOME_END_GIFT = [{ to: 'disc', n: 3 }, { to: 'puz', n: 3 }, { to: 'merge', n: 3 }, { to: 'shop', i: { drakon: 2, zvezda: 2, feniks: 2, orlinoe: 2 } }];
+
+// ---------- правила ----------
+function homeNew() { return { v: 1, intro: 0, lit: { lab: 0, cab: 0, shop: 0, cel: 0 }, seen: {}, got: {}, mem: {}, ends: {}, end: '' }; }
+const homeKey = (room, i) => room + (i + 1);
+function homeSanitize(h) {
+  const out = homeNew();
+  if (!h || typeof h !== 'object' || h.v !== 1) return out;
+  out.intro = h.intro ? 1 : 0;
+  for (const r of HOME_ROOMS) {
+    out.lit[r.id] = clamp(Math.round(+(h.lit || {})[r.id]) || 0, 0, 4);
+    r.items.forEach((x, i) => { const k = homeKey(r.id, i); if (i < out.lit[r.id]) { if (h.seen && h.seen[k]) out.seen[k] = 1; if (h.got && h.got[k]) out.got[k] = 1; } });
+  }
+  HOME_ATTIC.forEach((x, i) => { if (h.seen && h.seen['attic' + i]) out.seen['attic' + i] = 1; });
+  for (const id in HOME_MEM) { if (h.mem && h.mem[id]) out.mem[id] = 1; if (h.seen && h.seen['m_' + id]) out.seen['m_' + id] = 1; }
+  for (const e in HOME_ENDS) if (h.ends && h.ends[e]) out.ends[e] = 1;
+  if (h.got && h.got.end) out.got.end = 1;
+  out.end = HOME_ENDS[h.end] && out.ends[h.end] ? h.end : '';
+  return out;
+}
+// now — сколько сделано в режимах: { lab: веществ, cab: уровней, shop: исследований, cel: этапов похода (7 — победа), folk: {гость: встреч} }
+// Свечи только зажигаются: начали режим заново — в доме ничего не гаснет. Возвращает, что зажглось: [комната…]
+function homeTick(H, now) {
+  const out = [];
+  for (const r of HOME_ROOMS) { const n = r.need.filter((x) => (now[r.id] || 0) >= x).length; if (n > H.lit[r.id]) { H.lit[r.id] = n; out.push(r.id); } }
+  for (const id in HOME_MEM) if (!H.mem[id] && (now.folk || {})[id] >= HOME_MEM_AT) { H.mem[id] = 1; if (!out.includes('hall')) out.push('hall'); }
+  return out;
+}
+const homeLit = (H) => HOME_ROOMS.reduce((s, r) => s + H.lit[r.id], 0);
+const homeAttic = (H) => HOME_ATTIC.filter((x) => homeLit(H) >= x[0]).length;
+const homeDoor = (H) => HOME_ROOMS.every((r) => H.lit[r.id] >= HOME_DOOR);
+// чего игрок ещё не смотрел — для точки на значке дома
+function homeFresh(H, room) {
+  let n = 0;
+  for (const r of HOME_ROOMS) if (!room || room === r.id) for (let i = 0; i < H.lit[r.id]; i++) if (!H.seen[homeKey(r.id, i)]) n++;
+  if (!room || room === 'attic') for (let i = 0; i < homeAttic(H); i++) if (!H.seen['attic' + i]) n++;
+  if (!room || room === 'hall') for (const id in H.mem) if (!H.seen['m_' + id]) n++;
+  return n;
 }
 
 /* ===== js/60-ui.js ===== */
@@ -4621,6 +4782,7 @@ function render() {
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
   t.render();
   bgUpdate();
+  homeCheck();
   typo($('#app'));
   // место под подсказку внизу, чтобы она не закрывала конец страницы
   const tp = $('#app .tip');
@@ -4641,7 +4803,7 @@ function typo(root) {
   for (let n; (n = w.nextNode());) {
     const t = n.data; if (t.length < 3 || !/[а-яё]/i.test(t)) continue;
     // «от 3», «день 33», «зелье × 2», «· 5» — тоже вместе
-    const r = t.replace(/(\d) (?=[а-яё])/gi, '$1\u00a0').replace(/ ([—–·]) /g, '\u00a0$1 ').replace(/ × ?(?=\d)/g, '\u00a0×\u00a0').replace(/(^|[ \u00a0(«])(от|до|на|из|за|ещё|день) (?=\d)/gi, '$1$2\u00a0')
+    const r = t.replace(/(\d) (?=[а-яё])/gi, '$1\u00a0').replace(/ ([—–·]) /g, '\u00a0$1 ').replace(/ × ?(?=\d)/g, '\u00a0×\u00a0').replace(/-(?=(то|нибудь|либо)(?![а-яё]))/gi, '-\u2060').replace(/(^|[ \u00a0(«])(от|до|на|из|за|ещё|день) (?=\d)/gi, '$1$2\u00a0')
       .replace(/([вксоуиая]) (?=\S)/gi, (m, c, i, str) => (!i || /[\s(«]/.test(str[i - 1]) ? c + '\u00a0' : m));
     if (r !== t) n.data = r;
   }
@@ -4743,6 +4905,7 @@ const HELP = {
   shop: ['Лавка', '<p>У каждого ингредиента три свойства: <b>Жар / Холод</b>, <b>Жизнь / Смерть</b>, <b>Свет / Тьма</b>. В котле они складываются, а противоположные гасят друг друга: Жар 3 и Холод 2 дают Жар 1.</p><h3>Что нужно посетителю</h3><p>Чисел он не назовёт — расскажет, что случилось. Поймите сами, какое свойство поможет: согреть и растопить — <b>Жар</b>, остудить — <b>Холод</b>, вылечить и оживить — <b>Жизнь</b>, отравить и вывести — <b>Смерть</b>, осветить, прояснить голову, развеселить — <b>Свет</b>, спрятать, усыпить, заглушить — <b>Тьма</b>.</p><p>Сила — по серьёзности беды, ступеней пять: пустяк, обычное дело, серьёзно, беда на весь город и настоящее чудо. Сколько это в делениях, поймёте на опыте: ступени всегда одни и те же. «Кому что помогло» в журнале хранит все удачи.</p><p>Просят и о втором свойстве («и чтобы чуть светилось»), и чтобы чего-то не было («только не греть»), и «в меру».</p><p>Что вышло, видно <b>только после варки</b>. Похоже — предложите. Почти то — возьмут дешевле. Не то — скажут, чего не хватает. Каждая варка, ошибка и «Расспросить» — минус одно деление терпения.</p><h3>Реакции</h3><p>Некоторые пары в одном котле добавляют что-то своё. Какие — откроете сами. «Журнал» помнит всё, что вы варили, и все найденные реакции.</p><h3>День</h3><p>Утром — рынок, котёл, наука и всё, что вы успели построить. Потом посетители по одному. Вечером — аренда. Слишком большой долг — и лавку закроют.</p><p>Очень сильное зелье (на 2 больше, чем просили) — чаевые. Сварили с первого раза — лишнее знание. Репутация открывает ингредиенты и приводит людей.</p><h3>Наука</h3><p>54 исследования в шести ветвях, ветви переплетаются. Платят знаниями и золотом. На развилках выбирают один путь из двух — навсегда. Знания дают посетители, новые виды зелий, реакции, заказы, походы и рукописи.</p><h3>Цель</h3><p>В конце каждой ветви — Великая работа. Их шесть, и каждая делает лавку знаменитее. Закончить можно любую, можно все. Дальше лавка работает сколько хотите.</p>'],
   puz: ['Головоломки', '<p>Вещества и рецепты здесь свои — запасы старого мастера. В «Открытиях» их нет, подсмотреть там нечего.</p><p>В большинстве глав нужно получить вещество из цели. Правило «А + Б → В» тратит по одному А и Б; «→ 2 В» даёт сразу два. Часть правил — ловушки. Попали в тупик — отмените ход или начните заново.</p><h3>Шесть глав</h3><p><b>Расчёт.</b> Всё на виду, но запасов в обрез.</p><p><b>Тесный стол.</b> Всё сваренное занимает склянку, а их две-четыре. Запасы на полке места не занимают. Лишнее можно вылить: коснитесь склянки дважды.</p><p><b>Без этикеток.</b> Известно, какие вещества есть, но не где какое. Смешивайте склянки попарно и отмечайте в таблице, что узнали. Опыты не бесконечны.</p><p><b>Скоропортящееся.</b> Число у часов — сколько смешиваний вещество проживёт. Каждое смешивание старит всё, что стоит на столе.</p><p><b>Кляксы.</b> Чем кончаются некоторые правила, узнаете, только смешав. Есть порядок, при котором цель выходит наверняка.</p><p><b>Всё сразу.</b> Последний уровень — Великий магистерий.</p><h3>Звёзды</h3><p>★★★ — самым коротким путём и без отмен. ★★ — на одно смешивание длиннее или до трёх отмен. В склянках без этикеток: ★★★ — опытов не больше нужного, и ответ доказан, а не угадан. «Заново» — новая попытка с чистого листа: сначала разберитесь, потом пройдите чисто. Кляксы и склянки при этом перемешиваются.</p><p>Решили шесть уровней главы — открылась следующая. Решили все десять — в главе появляется свободная игра.</p>'],
   merge: ['Слияние', '<p>Из котла выходит элемент — коснитесь свободной клетки, чтобы поставить его. Три одинаковых элемента, которые касаются сторонами, сливаются в элемент ступенью выше — на той клетке, куда вы поставили последний. Новый элемент может слиться дальше.</p><p><b>Ртуть</b> превращается в то, что даст слияние повыше. <b>Тигель</b> сжигает любой элемент на поле.</p><h3>Поход к печи</h3><p>Семь этапов, у каждого цель и запас ходов. Не успели или заполнили поле — поход окончен. После этапа выберите одно из трёх усилений, оно ваше до конца похода. Половина оставшихся ходов, но не больше пяти, переходит дальше.</p><p>В походе стихии влияют на соседей. Слияние <b>кормит</b> следующую стихию по кругу: Воздух — Огонь, Огонь — Землю, Земля — Воду, Вода — Воздух. Накормленный сосед вырастает на ступень. Стихию напротив слияние <b>гасит</b>: Огонь и Вода, Земля и Воздух.</p><p>Сажа пропадает от слияния рядом. Завалы остаются. Печь на последнем этапе глотает то, что просит, если собрать это рядом с ней.</p><p>Победили — открывается следующий жар печи, всего их пять.</p><h3>На рекорд</h3><p>Поле без конца. Сначала две стихии, потом три и четыре, соседей они не трогают. Три высших элемента одной стихии дают Квинтэссенцию — ' + fmt(MG_QUINT) + ' очков, и клетки свободны. Поле заполнилось — партия окончена.</p>'],
+  home: ['Дом мастера', '<p>Тридцать лет назад отсюда пропали алхимик Северин и его ученица Лея. Что случилось, расскажут вещи.</p><p>В каждой комнате четыре свечи. Они зажигаются сами, когда у вас что-то выходит: в «Открытиях» — новые вещества, в «Головоломках» — решённые уровни, в «Лавке» — исследования, в «Слиянии» — этапы похода. Рядом со свечой появляется вещь и подарок для другого режима.</p><p>На чердаке — тетрадь Леи, в прихожей — те, кто помнит мастера.</p><h3>Подарки</h3><p>Подсказки для «Открытий» и ингредиенты для «Лавки» приходят сразу. <b>Запасная склянка</b> в «Головоломках» даёт ещё один опыт со склянками без этикеток или вычёркивает одну отмену. <b>Усиление в дорогу</b> предложат в начале похода.</p><h3>Дверца печи</h3><p>Откроется, когда в каждой комнате загорится по три свечи.</p>'],
 };
 function openHelp() {
   const h = HELP[UI.tab];
@@ -4755,7 +4918,7 @@ function openSettings() {
     sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
     + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
     + '<div class="h-sec">Начать заново</div>'
-    + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)')
+    + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)') + reset('home', 'Дом мастера (подарки второй раз не придут)')
     + '<p class="small muted" style="margin-top:16px">Всё хранится только на этом устройстве. Версия ' + esc(APP_VERSION()) + '.</p>');
 }
 // номер версии для людей — целое число, каждый PR поднимает его на 1 (src/page.html)
@@ -4768,7 +4931,7 @@ ACT.toggleSound = (el) => {
   el.setAttribute('aria-pressed', Sound.on);
   if (Sound.on) sfx('clink');
 };
-const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние' };
+const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
 ACT.askReset = (el) => {
   const m = el.dataset.m;
   openSheet('Сбросить ' + RESET_NAME[m] + '?', '<p>Прогресс этого режима пропадёт, остальные режимы не изменятся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="doReset" data-m="' + m + '">Да, сбросить</button></div>');
@@ -4779,6 +4942,7 @@ ACT.doReset = (el) => {
   if (m === 'shop') shopStart();
   if (m === 'puz') { PUZ = puzNewState(); savePuz(); }
   if (m === 'merge') { MG.g = null; saveMerge(); MQ.g = null; MG.view = 'hub'; saveQuest(); }
+  if (m === 'home') { const got = HOME.got; HOME = homeNew(); homeTick(HOME, homeNow()); HOME.got = got; HM.room = ''; saveHome(); }
   closeSheet();
   toast('Готово: ' + RESET_NAME[m] + ' — заново');
   go(m);
@@ -4792,6 +4956,7 @@ function bindUI() {
   $('#over').addEventListener('click', (e) => { if (!e.target.closest('[data-a]') && !UI.overLock) closeOver(); });
   $('#abHelp').addEventListener('click', openHelp);
   $('#abSet').addEventListener('click', openSettings);
+  $('#abHome').addEventListener('click', homeOpen);
   $('#abBack').addEventListener('click', () => { if (UI.back) UI.back(); });
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-a]');
@@ -4893,7 +5058,7 @@ function bgUpdate() {
   const el = $('#bg'), W = Math.max(320, innerWidth), H = Math.max(320, innerHeight), key = UI.tab + W + 'x' + H;
   if (!el || BG.key === key) return;
   BG.key = key;
-  const b = bgSvg(UI.tab, W, H), R = seedRnd(W);
+  const b = bgSvg(UI.tab === 'home' ? 'puz' : UI.tab, W, H), R = seedRnd(W);
   let mo = '';
   if (!RM()) for (let i = 0; i < 9; i++) mo += '<i class="mote" style="left:' + (R() * 100).toFixed(1) + '%;top:' + (18 + R() * 72).toFixed(1) + '%;animation-duration:' + (9 + R() * 8).toFixed(1) + 's;animation-delay:-' + (R() * 16).toFixed(1) + 's"></i>';
   el.innerHTML = b.candles.map((c, i) => '<i class="cnd" style="left:' + c[0].toFixed(0) + 'px;top:' + (c[1] - 38).toFixed(0) + 'px;animation-delay:-' + i * 0.7 + 's"></i>').join('') + mo;
@@ -5053,6 +5218,9 @@ const LOOKS = {
   'Библиотекарь': 's:3 f:1 h:#2a1a14 hs:bun hat:none w:#6a4a2f x:glass',
   'Фокусник': 's:0 h:#1f1a2a hs:short b:goat hat:top hc:#2a2438 w:#4a2f8a x:bow',
   // гости с историями
+  // те, кто жил в доме (версия 14)
+  'Северин': 's:0 o:1 h:#8f8478 hs:mid b:goat w:#3a4a52 x:glass',
+  'Лея': 's:0 f:1 h:#a2562a hs:long hat:band hc:#e8b85a w:#a8453a x:freck',
   aglaya: 's:0 f:1 o:1 h:#cfc6ba hs:fr hat:scarf hc:#3f7a4a w:#5a7a3c x:leaf',
   tishka: 's:0 h:#e08a3a hs:messy hat:cap hc:#8a5a34 w:#b87a3a x:freck',
   prohor: 's:2 h:#2a1c14 hs:bald b:full w:#4a3a30 x:apron',
@@ -6170,13 +6338,15 @@ ACT.shopWorkGo = (el) => {
 // До версии 12 уровни были другие (без v): звёзды начинаются заново — решение владельца от 22.12.2026.
 let PUZ = null;
 const BOT_L = 'АБВГДЕЖ';
-function puzNewState() { return { v: 2, stars: {}, free: {}, cur: null, view: 'list', fin: 0 }; }
+// aid — запасные склянки (подарки дома): ещё один опыт (cur.plus) или одна отмена не в счёт
+function puzNewState() { return { v: 2, stars: {}, free: {}, cur: null, view: 'list', fin: 0, aid: 0 }; }
 function puzSanitize(p) {
   const out = puzNewState();
   if (!p || typeof p !== 'object' || p.v !== 2) return out;
   if (p.stars) for (const k in p.stars) if (+k >= 1 && +k <= PUZ_FINAL && [1, 2, 3].includes(p.stars[k])) out.stars[k] = p.stars[k];
   if (p.free) for (let c = 1; c <= 6; c++) if (p.free[c] > 0) out.free[c] = Math.min(990, Math.round(p.free[c]) || 0);
   out.fin = p.fin ? 1 : 0;
+  out.aid = clamp(Math.round(+p.aid) || 0, 0, 99);
   try { out.cur = puzCurOk(p.cur); } catch (e) { out.cur = null; }
   out.view = p.view === 'level' && out.cur ? 'level' : 'list';
   return out;
@@ -6189,7 +6359,7 @@ function puzCurOk(c) {
     if (!Array.isArray(c.p) || c.p.length !== lvl.items.length || JSON.stringify(c.p.slice().sort()) !== JSON.stringify(lvl.items.slice().sort())) return null;
     const all = c.p.concat(lvl.help || []), log = (c.log || []).filter((e) => e.i < e.j && all[e.j] && botOut(lvl, all[e.i], all[e.j]) === e.out).map((e) => ({ i: e.i, j: e.j, out: e.out })), g = {};
     for (const k in c.g || {}) { const [i, id] = k.split(':'); if (c.p[i] && ids.has(id) && [1, 2].includes(c.g[k])) g[k] = c.g[k]; }
-    return { L: c.L, p: c.p.slice(), log, g, bad: num(c.bad), pick: null };
+    return { L: c.L, p: c.p.slice(), log, g, bad: num(c.bad), pick: null, plus: Math.min(9, num(c.plus)) };
   }
   const st = (s) => { if (!s || !s.inv || Object.keys(s.inv).some((k) => !ids.has(k) || !(s.inv[k] > 0))) throw 0; const vol = {}; for (const k in s.vol || {}) { if (!s.inv[k] || s.vol[k].length !== s.inv[k]) throw 0; vol[k] = s.vol[k].slice(); } return { inv: { ...s.inv }, vol }; };
   const b = puzBlots(lvl), perm = {}, know = {};
@@ -6286,6 +6456,7 @@ function puzLevelView() {
     + '<div class="small"><span style="color:var(--gold2)">★★★</span> <span class="muted">— ' + (blots.length ? 'не больше ' + lvl.min + ' ' + plural(lvl.min, 'смешивания', 'смешиваний', 'смешиваний') : 'за ' + lvl.min + ' ' + plural(lvl.min, 'смешивание', 'смешивания', 'смешиваний')) + ' без отмен</span></div></div></div></div>'
     + '<div class="card"><div class="row" style="margin-bottom:12px"><div class="grow"><div class="small muted">Смешиваний</div><div class="nowrap"><b>' + C.moves + '</b>' + (PUZ.stars[C.L] ? ' <span class="small" style="color:var(--gold2)">' + '★'.repeat(PUZ.stars[C.L]) + '</span>' : '') + '</div></div>'
     + '<button type="button" class="btn sm" data-a="puzUndo"' + (C.hist.length ? '' : ' disabled') + '>Отменить</button><button type="button" class="btn sm" data-a="puzRestart"' + (C.moves || C.undos || C.hist.length ? '' : ' disabled') + '>Заново</button></div>'
+    + (PUZ.aid && C.undos ? '<button type="button" class="btn wide aid" style="margin:0 0 12px" data-a="puzAid"><span>Запасная склянка · ' + PUZ.aid + '<small>одна отмена не в счёт</small></span></button>' : '')
     + '<div class="small muted" style="margin-bottom:8px">' + (split ? 'Запасы на полке' : 'Есть сейчас') + '</div><div class="inv cabs"' + (split ? '' : ' id="pInv"') + '>' + (raw.length ? raw.map(iv).join('') : '<span class="muted">Ничего не осталось</span>') + '</div>'
     + (split ? '<div class="small muted" style="margin:12px 0 8px">' + (lvl.cap ? 'На столе · склянок ' + lvl.cap : 'На столе') + '</div><div class="inv table" id="pInv">' + table.map(slot).join('') + Array(free).fill('<div class="iv fl none"><i class="ring"></i><span class="nm">пусто</span></div>').join('') + (!table.length && !lvl.cap ? '<span class="muted small">Пока пусто</span>' : '') + '</div>' : '')
     + (stuck ? '<div class="card dead" style="margin-top:12px;box-shadow:none">' + stuck + '</div>' : '')
@@ -6322,6 +6493,7 @@ ACT.puzPour = (el) => {
   C.hist.push({ s: C.s, moves: C.moves }); C.s = puzDump(C.s, el.dataset.id);
   savePuz(); sfx('burn'); render();
 };
+ACT.puzAid = () => { const C = PUZ.cur; if (!C || !(PUZ.aid > 0)) return; if (puzLevel(C.L).kind === 'bot') C.plus = (C.plus || 0) + 1; else if (C.undos > 0) C.undos--; else return; PUZ.aid--; savePuz(); sfx('clink'); render(); };
 ACT.puzUndo = () => { const C = PUZ.cur; if (!C.hist.length) return; const h = C.hist.pop(); C.s = h.s; C.moves = h.moves; C.undos++; PZ.arm = null; savePuz(); sfx('tap'); render(); };
 ACT.puzRestart = () => { sfx('tap'); puzStart(PUZ.cur.L, true); render(); };
 
@@ -6362,20 +6534,20 @@ function botView() {
   const cnt = {}; lvl.items.forEach((id) => { cnt[id] = (cnt[id] || 0) + 1; });
   const kinds = puzItems(lvl).filter((id) => cnt[id]);
   const yes = (i) => kinds.find((id) => C.g[i + ':' + id] === 2), ready = Array.from({ length: N }, (_, i) => yes(i)).every(Boolean);
-  const over = C.log.length >= lvl.lim;
-  const bottle = (i) => { const help = i === N, y = help ? lvl.help : yes(i), d = botDose(lvl, C.log, i), dry = d < 1;
+  const lim = lvl.lim + (C.plus || 0), over = C.log.length >= lim;
+  const bottle = (i) => { const help = i === N, y = help ? lvl.help : yes(i), d = botDose(lvl, C.log, i) + (C.plus || 0), dry = d < 1;
     return '<button type="button" class="btl' + (C.pick === i ? ' sel' : '') + (help ? ' help' : '') + '" data-a="botPick" data-i="' + i + '"' + (dry || over ? ' disabled' : '') + '>' + botGlass(help ? PSUB[lvl.help].c : '#a89880', help ? '' : BOT_L[i]) + '<span class="nm">' + (y ? esc(PSUB[y].name) : '?') + '</span>' + (y ? medP(y, 'xs') : '') + (lvl.dose ? '<span class="ds">' + (help ? '' : '<i></i>'.repeat(Math.max(0, d)) + '<i class="o"></i>'.repeat(lvl.dose - Math.max(0, d))) + '</span>' : '') + '</button>'; };
   const nameOf = (i) => (i === N ? esc(PSUB[lvl.help].name) : BOT_L[i]);
   $('#app').innerHTML = tipHtml('p4', 'Коснитесь двух склянок — смешаете по капле и увидите, что вышло. В таблице отмечайте: ✕ — не может быть, ✓ — точно оно.')
     + '<div class="puz2"><div>'
     + '<div class="card"><div class="small muted">' + ch.name + ' · ' + ch.rule.toLowerCase() + '</div><div class="t bot-t">Что в какой склянке?</div><div class="small"><span style="color:var(--gold2)">★★★</span> <span class="muted">— не больше ' + lvl.min + ' ' + plural(lvl.min, 'опыта', 'опытов', 'опытов') + ', без догадок</span></div>'
     + '<div class="btls n' + (N + (lvl.help ? 1 : 0)) + '">' + Array.from({ length: N + (lvl.help ? 1 : 0) }, (_, i) => bottle(i)).join('') + '</div>'
-    + '<div class="row"><div class="grow small muted">Опытов: <b style="color:var(--text)">' + C.log.length + '</b> из ' + lvl.lim + (lvl.dose ? ' · содержимого хватит на ' + lvl.dose + ' в каждой' : '') + '</div><button type="button" class="btn sm" data-a="puzRestart"' + (C.log.length || C.bad ? '' : ' disabled') + '>Заново</button></div>'
+    + '<div class="row"><div class="grow small muted">Опытов: <b style="color:var(--text)">' + C.log.length + '</b> из ' + lim + (lvl.dose ? ' · содержимого хватит на ' + (lvl.dose + (C.plus || 0)) + ' в каждой' : '') + '</div><button type="button" class="btn sm" data-a="puzRestart"' + (C.log.length || C.bad ? '' : ' disabled') + '>Заново</button></div>'
     + (C.log.length ? '<div class="blog">' + C.log.map((e, k) => '<div class="ble"><b>' + nameOf(e.i) + ' + ' + nameOf(e.j) + '</b>' + (e.out ? '<span class="arr">→</span>' + medP(e.out, 'xs') + '<span>' + esc(PSUB[e.out].name) + '</span>' : '<span class="muted">— ничего</span>') + '</div>').join('') + '</div>' : '')
-    + (over ? '<div class="small muted" style="margin-top:8px">Опыты кончились. Отвечайте по тому, что узнали, или начните заново.</div>' : '')
+    + (over ? '<div class="small muted" style="margin-top:8px">Опыты кончились. Отвечайте по тому, что узнали, или начните заново.</div>' + (PUZ.aid && (C.plus || 0) < 9 && C.log.length < N * (N - 1) / 2 + (lvl.help ? N : 0) ? '<button type="button" class="btn wide aid" style="margin-top:10px" data-a="puzAid"><span>Запасная склянка · ' + PUZ.aid + '<small>ещё один опыт</small></span></button>' : '') : '')
     + '</div></div><div>'
     + '<div class="card"><div class="small muted" style="margin-bottom:8px">Что с чем смешивается. Остальные пары — ничего не выйдет</div><div class="rules mini">'
-    + lvl.rules.map((q) => '<div class="rule">' + medP(q.a, 'xs') + '<span class="nm">' + esc(PSUB[q.a].name) + '</span><span class="p">+</span>' + medP(q.b, 'xs') + '<span class="nm">' + esc(PSUB[q.b].name) + '</span><span class="arr">→</span>' + medP(q.out, 'xs') + '<span class="nm">' + esc(PSUB[q.out].name) + '</span></div>').join('') + '</div></div>'
+    + lvl.rules.map((q) => '<div class="rule' + ([q.a, q.b, q.out].map((x) => PSUB[x].name).join('').length > 25 ? ' lng' : '') + '">' + medP(q.a, 'xs') + '<span class="nm">' + esc(PSUB[q.a].name) + '</span><span class="p">+</span>' + medP(q.b, 'xs') + '<span class="nm">' + esc(PSUB[q.b].name) + '</span><span class="arr">→</span>' + medP(q.out, 'xs') + '<span class="nm">' + esc(PSUB[q.out].name) + '</span></div>').join('') + '</div></div>'
     + '<div class="card"><div class="grid-b" style="--n:' + N + '"><span></span>' + Array.from({ length: N }, (_, i) => '<b class="gh">' + BOT_L[i] + '</b>').join('')
     + kinds.map((id) => '<span class="gn">' + medP(id, 'xs') + '<span>' + esc(PSUB[id].name) + (cnt[id] > 1 ? ' ×' + cnt[id] : '') + '</span></span>' + Array.from({ length: N }, (_, i) => { const v = C.g[i + ':' + id]; return '<button type="button" class="gc' + (v === 1 ? ' no' : v === 2 ? ' ok' : '') + '" data-a="botMark" data-k="' + i + ':' + id + '" aria-label="' + BOT_L[i] + ', ' + esc(PSUB[id].name) + '">' + (v === 1 ? '✕' : v === 2 ? '✓' : '') + '</button>'; }).join('')).join('') + '</div>'
     + '<button type="button" class="btn pri wide" style="margin-top:12px" data-a="botCheck"' + (ready ? '' : ' disabled') + '>' + (ready ? 'Проверить' : 'Отметьте ✓ для каждой склянки') + '</button></div></div></div>';
@@ -6552,9 +6724,9 @@ ACT.mgChains = () => {
 
 /* ===== js/69-quest-ui.js ===== */
 // ===================== «Слияние»: выбор режима и поход к печи (экран) =====================
-// alc:quest — начатый поход; alc:mqBest — { wins: {жар: побед}, far: дальше всего (этапов пройдено), runs, ups: {id: 1 — встречалось}, heat: выбранный жар }
+// alc:quest — начатый поход; alc:mqBest — { wins: {жар: побед}, far: дальше всего (этапов пройдено), runs, ups: {id: 1 — встречалось}, heat: выбранный жар, gift: усилений в дорогу из дома }
 // MG.view: 'hub' — выбор режима, 'end' — игра на рекорд, 'run' — поход
-const MQ = { g: null, best: { wins: {}, far: 0, runs: 0, ups: {}, heat: 1 }, arm: null, from: null };
+const MQ = { g: null, best: { wins: {}, far: 0, runs: 0, ups: {}, heat: 1, gift: 0 }, arm: null, from: null };
 function saveQuest() { store.set('quest', MQ.g); store.set('mqBest', MQ.best); store.set('mgView', MG.view); }
 function questLoad() {
   MQ.g = mqSanitize(store.get('quest', null));
@@ -6562,7 +6734,7 @@ function questLoad() {
   const b = store.get('mqBest', null) || {}, n = (x, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+x) || lo));
   const wins = {}; for (let h = 1; h <= 5; h++) if (b.wins && b.wins[h] > 0) wins[h] = n(b.wins[h], 1, 1e6);
   const ups = {}; for (const u of MQ_UPS) if (b.ups && b.ups[u.id]) ups[u.id] = 1;
-  MQ.best = { wins, far: n(b.far, 0, MQ_N), runs: n(b.runs, 0, 1e6), ups, heat: 1 };
+  MQ.best = { wins, far: n(b.far, 0, MQ_N), runs: n(b.runs, 0, 1e6), ups, heat: 1, gift: n(b.gift, 0, 99) };
   MQ.best.heat = n(b.heat, 1, mqHeatMax());
   const v = store.get('mgView', 'hub');
   MG.view = v === 'end' || (v === 'run' && MQ.g) ? v : 'hub';
@@ -6599,7 +6771,13 @@ function mgHubView() {
 }
 ACT.mgEndGo = () => { sfx('tap'); mgGo('end'); };
 ACT.mqHeat = (el) => { const h = +el.dataset.h; if (h > mqHeatMax()) return; MQ.best.heat = h; saveQuest(); sfx('tap'); render(); };
-ACT.mqStart = () => { MQ.g = mqNew(MQ.best.heat); MQ.best.runs++; sfx('bubble'); mgGo('run'); mqIntro(); };
+ACT.mqStart = () => { MQ.g = mqNew(MQ.best.heat); MQ.best.runs++; sfx('bubble'); mgGo('run'); if (MQ.best.gift) mqGiftAsk(); else mqIntro(); };
+function mqGiftAsk() {
+  const G = MQ.g, ids = mqOffer(G, 1), n = MQ.best.gift;
+  showOver('<div class="ov-kick">Подарок дома</div><div class="ov-name">Усиление в дорогу</div><div class="ov-d">Есть ' + n + '. Возьмёте одно сейчас или прибережёте?</div>' + mqPicks(G, ids, 'mqGiftGo') + '<div class="btns fin-b"><button type="button" class="btn" data-a="mqGiftNo">Приберечь</button></div>', null, 'spark', true);
+}
+ACT.mqGiftNo = () => { closeOverSilently(); mqIntro(); };
+ACT.mqGiftGo = (el) => { const G = MQ.g, id = el.dataset.id; if (!G || !(MQ.best.gift > 0) || !mqGift(G, id)) return; MQ.best.gift--; MQ.best.ups[id] = 1; closeOverSilently(); saveQuest(); render(); mqIntro(); };
 ACT.mqResume = () => { sfx('tap'); mgGo('run'); };
 ACT.mqQuitAsk = () => openSheet('Закончить поход?', '<p>Этот поход пропадёт вместе с усилениями. Рекорды останутся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="mqQuit">Закончить</button></div>');
 ACT.mqQuit = () => { MQ.g = null; closeSheet(); mgGo('hub'); };
@@ -6757,8 +6935,9 @@ function mqStageOver() {
   MQ.best.far = Math.max(MQ.best.far, G.st + 1); G.pick.forEach((id) => { MQ.best.ups[id] = 1; }); saveQuest();
   showOver('<div class="ov-kick">Этап ' + (G.st + 1) + ' пройден</div><div class="ov-name">Выберите усиление</div>'
     + (G.bonus ? '<div class="ov-d">Осталось ходов: ' + G.left + '. ' + (G.bonus < G.left ? G.bonus + ' ' + plural(G.bonus, 'перейдёт', 'перейдут', 'перейдут') + ' дальше.' : 'Перейдут дальше.') + '</div>' : '')
-    + '<div class="picks">' + G.pick.map((id) => { const u = MQ_UP[id]; return '<button type="button" class="pickb" data-a="mqPick" data-id="' + id + '">' + upMed(u, 'md') + '<span class="grow"><b>' + u.name + (mqHas(G, id) ? ' ×2' : '') + '</b><small>' + u.d + '</small></span></button>'; }).join('') + '</div>', null, 'win', true);
+    + mqPicks(G, G.pick, 'mqPick'), null, 'win', true);
 }
+const mqPicks = (G, ids, act) => '<div class="picks">' + ids.map((id) => { const u = MQ_UP[id]; return '<button type="button" class="pickb" data-a="' + act + '" data-id="' + id + '">' + upMed(u, 'md') + '<span class="grow"><b>' + u.name + (mqHas(G, id) ? ' ×2' : '') + '</b><small>' + u.d + '</small></span></button>'; }).join('') + '</div>';
 ACT.mqPick = (el) => { const G = MQ.g; if (!G || !mqPick(G, el.dataset.id)) return; closeOverSilently(); saveQuest(); render(); mqIntro(); };
 function mqFinish() {
   const G = MQ.g; if (!G || !G.over) return;
@@ -6775,6 +6954,201 @@ function mqFinish() {
 }
 ACT.mqToHub = () => { closeOverSilently(); mgGo('hub'); };
 ACT.mqAgain = () => { closeOverSilently(); ACT.mqStart(); };
+
+/* ===== js/70-home-ui.js ===== */
+// ===================== «Дом мастера»: экран =====================
+// Открывается значком дома вверху; вкладки внизу у него нет. HM.room — открытая комната ('' — весь дом), HM.from — откуда пришли.
+let HOME = null;
+const HM = { room: '', from: 'disc', say: [], pg: 0, end: '' };
+function saveHome() { store.set('home', HOME); }
+const homeNow = () => ({ lab: DISC.found.length, cab: Object.keys(PUZ.stars).length, shop: SHOP ? techN(SHOP) : 0, cel: mqWins() ? 7 : Math.min(6, MQ.best.far), folk: SHOP ? Object.fromEntries(Object.keys(SHOP.folk).map((k) => [k, SHOP.folk[k].s])) : {} });
+const homeRoomName = (id) => (id === 'hall' ? 'Прихожая' : id === 'attic' ? 'Чердак' : HOME_ROOM[id].name);
+// после каждой отрисовки: не зажглась ли свеча. Надпись — когда на экране нет других окон
+function homeCheck() {
+  if (!HOME) return;
+  const add = homeTick(HOME, homeNow());
+  if (add.length) { saveHome(); add.forEach((r) => { if (!HM.say.includes(r)) HM.say.push(r); }); }
+  const b = $('#abHome'), n = homeFresh(HOME) + (homeDoor(HOME) && !HOME.end ? 1 : 0);
+  b.hidden = UI.tab === 'home' || !!UI.back;
+  b.classList.toggle('new', n > 0);
+  if (HM.say.length && !$('#splash') && !UI.over && !UI.sheet && $('#toast').hidden) {
+    const s = HM.say.splice(0), c = s.filter((r) => r !== 'hall');
+    if (UI.tab !== 'home') { toast(c.length && !HOME.intro ? 'В доме зажглась свеча. Загляните: значок дома вверху' : c.length ? 'В доме зажглась свеча: ' + c.map((r) => homeRoomName(r)).join(', ').toLowerCase() : 'Гость вспомнил, кто здесь жил', 3600); sfx('spark'); }
+  }
+}
+function homeOpen() { if (UI.tab !== 'home') HM.from = UI.tab; HM.room = ''; sfx('tap'); go('home'); if (!HOME.intro) homeIntro(0); }
+function homeIntro(i) {
+  showOver('<div class="fin-pic ' + homeScene(['clock', 'two0', 'candle'][i]) + '" aria-hidden="true"></div>' + (i ? '' : '<div class="ov-kick">Дом мастера</div>') + '<div class="ov-d q">' + HOME_INTRO[i] + '</div><div class="btns fin-b"><button type="button" class="btn pri" data-a="homeIn" data-i="' + (i + 1) + '">' + (i < 2 ? 'Дальше' : 'Осмотреться') + '</button></div>', null, i ? '' : 'hum', true);
+}
+ACT.homeIn = (el) => { const i = +el.dataset.i; closeOverSilently(); if (i < HOME_INTRO.length) homeIntro(i); else { HOME.intro = 1; saveHome(); render(); } };
+
+// ---------- рисунок дома в разрезе (360 × 462); комната на своей странице — тот же рисунок крупно ----------
+const HOUSE_R = { attic: [42, 34, 276, 86], lab: [24, 126, 153, 90], cab: [183, 126, 153, 90], shop: [24, 224, 176, 96], hall: [206, 224, 130, 96], cel: [24, 336, 312, 112] };
+const HOUSE_C = { attic: [[128, 78], [152, 78], [212, 78], [236, 78]], lab: [[14, 33], [70, 33], [93, 33], [141, 62]], cab: [[66, 57], [118, 57], [134, 57], [143, 57]], shop: [[30, 59], [52, 59], [98, 59], [114, 59]], cel: [[84, 40], [102, 40], [212, 40], [230, 40]] };
+const hCandle = (x, y, on) => (on ? '<circle cx="' + x + '" cy="' + (y - 14) + '" r="30" fill="url(#hG)"/>' : '') + '<path d="M' + (x - 3) + ' ' + y + 'v-10h6v10z" fill="' + (on ? '#f3e3bd' : '#8a7a64') + '"/>' + (on ? '<path d="M' + x + ' ' + (y - 19) + 'q3.6 5 0 8.500q-3.6-3.5 0-8.500z" fill="#ffd98a"/><path d="M' + x + ' ' + (y - 16) + 'q1.6 2.6 0 4.600q-1.6-2 0-4.600z" fill="#fff6dc"/>' : '');
+const hFace = (id, x, y, s) => faceSvg(id).replace('<svg class="fc"', '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '"');
+const hPlank = (w, h, c, d) => { let s = '<rect width="' + w + '" height="' + h + '" fill="' + c + '"/>'; for (let x = 13; x < w; x += 13) s += '<path d="M' + x + ' 0v' + h + '" stroke="' + d + '" stroke-width="1"/>'; return s + '<rect y="' + (h - 3) + '" width="' + w + '" height="3" fill="#22140c"/>'; };
+const hWin = (x, y, w, h) => '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (h + 6) + '" rx="2" fill="#5c3a22"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="url(#hS)"/><circle cx="' + (x + w * 0.68) + '" cy="' + (y + h * 0.3) + '" r="3.5" fill="#f4ecd0"/><path d="M' + (x + w / 2) + ' ' + y + 'v' + h + 'M' + x + ' ' + (y + h / 2) + 'h' + w + '" stroke="#5c3a22" stroke-width="2"/>';
+const hShelf = (x, y, w) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="3.6" rx="1" fill="url(#hW)"/><path d="M' + (x + 6) + ' ' + (y + 3) + 'v5M' + (x + w - 6) + ' ' + (y + 3) + 'v5" stroke="#4a2c18" stroke-width="2"/>';
+// часы стоят на без четверти три; после развязки «Три часа ночи» и «С той стороны» идут
+function hClock(x, y, r, on) {
+  const a = (deg, l) => 'M' + x + ' ' + y + 'L' + (x + Math.sin(deg * Math.PI / 180) * l).toFixed(1) + ' ' + (y - Math.cos(deg * Math.PI / 180) * l).toFixed(1);
+  let t = ''; for (let i = 0; i < 12; i++) { const c = Math.sin(i * Math.PI / 6), s = -Math.cos(i * Math.PI / 6); t += 'M' + (x + c * r * 0.78).toFixed(1) + ' ' + (y + s * r * 0.78).toFixed(1) + 'L' + (x + c * r * 0.9).toFixed(1) + ' ' + (y + s * r * 0.9).toFixed(1); }
+  return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#f0e2bf" stroke="#b8803c" stroke-width="' + r * 0.16 + '"/><path d="' + t + '" stroke="#6a4a2a" stroke-width="' + r * 0.06 + '"/><path d="' + a(on ? 90 : 82, r * 0.5) + '" stroke="#2a1a10" stroke-width="' + r * 0.13 + '" stroke-linecap="round"/><path d="' + a(on ? 0 : 270, r * 0.74) + '" stroke="#2a1a10" stroke-width="' + r * 0.08 + '" stroke-linecap="round"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 0.09 + '" fill="#8a3a24"/>';
+}
+const hFire = (x, y, s, o) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" opacity="' + (o || 1) + '"><path d="M-22 0c-4-18 8-24 9-40 9 8 10 16 10 21 5-12 14-20 13-38 15 12 20 28 18 42 4-4 5-9 4-14 7 10 6 21 1 29z" fill="#ff7a24"/><path d="M-9 0c-2-13 7-17 8-27 8 6 9 12 10 17 4-8 7-12 7-18 8 8 11 18 7 28z" fill="#ffc24a"/></g>';
+const HOUSE_ART = {
+  attic: (H) => '<path d="M0 86L138 0L276 86z" fill="#33241a"/><path d="M36 64L240 64M70 42h136" stroke="#241710" stroke-width="4"/><g stroke="#241710" stroke-width="1.2">' + [60, 90, 120, 156, 186, 216].map((x) => '<path d="M' + x + ' 86V' + (x < 138 ? 86 - x * 0.62 + 4 : 86 - (276 - x) * 0.62 + 4).toFixed(0) + '"/>').join('') + '</g>'
+    + '<circle cx="138" cy="38" r="15" fill="#5c3a22"/><circle cx="138" cy="38" r="12" fill="url(#hS)"/><path d="M138 26v24M126 38h24" stroke="#5c3a22" stroke-width="2"/><circle cx="143" cy="34" r="3" fill="#f4ecd0"/>'
+    + '<path d="M58 84v-13h54v13" fill="#6a4024"/><path d="M56 72q4-7 12-6h38q8 0 8 9H56z" fill="#a8453a"/><path d="M58 70q0-6 8-6t9 6-1 6H60z" fill="#efe4cc"/><path d="M54 86V64M114 86V70" stroke="#4a2c18" stroke-width="3"/>'
+    + '<path d="M190 84V68q0-6 7-6h26q7 0 7 6v16z" fill="#7a4a28" stroke="#3a2214" stroke-width="1.5"/><path d="M190 71h40M210 68v7" stroke="#d9a75a" stroke-width="2"/>'
+    + '<g fill="#eadcb8"><path d="M98 48l11-2 2 12-11 2zM164 45l11 2-2 12-11-2zM115 58l10 1-1 10-10-1zM179 56l10-1 1 9-10 1z"/></g><path d="M101 51l6-1M101.6 54l6-1M167 49l6 1M166.5 52l6 1M117 61l6 .6M182 59l5-.5" stroke="#6a4a2a" stroke-width="1"/><path d="M150 86v-12h28v12" stroke="#5a3620" stroke-width="3" fill="none"/><path d="M146 73h36" stroke="#8a5830" stroke-width="4"/><path d="M154 71l9-3 9 3z" fill="#e8d8b0"/>',
+  lab: (H) => hPlank(153, 90, '#3b2a1f', '#2d1f16') + hWin(110, 13, 28, 34) + hShelf(6, 33, 96) + spPut('cone', 30, 33, '#7ad0ff', 0.42) + spPut('round', 48, 33, '#8ee08a', 0.42) + spPut('jar', 84, 33, '#ffb45a', 0.38) + spPut('tall', 56.5, 33, '#d08aff', 0.36)
+    + hFire(48, 89, 0.5, H.lit.lab || H.end === 'b' ? 1 : 0.35) + '<g transform="translate(0 -12)"><path d="M26 58h46q4 27-13 27H39Q22 85 26 58z" fill="#b06a38"/><path d="M29 62q0 15 7 20" stroke="#f0b880" stroke-width="2.5" fill="none"/><ellipse cx="49" cy="58" rx="25" ry="5" fill="#e0a066"/><ellipse cx="49" cy="58" rx="21" ry="3.4" fill="#2f7a68"/></g><path d="M22 89l7-22M76 89l-7-22" stroke="#3a2a20" stroke-width="3"/>'
+    + '<path d="M94 64h54v4H94z" fill="url(#hW)"/><path d="M98 68v20M144 68v20" stroke="#5a3620" stroke-width="3.5"/>' + spPut('mortar', 108, 64, '', 0.42) + spPut('pile', 126, 64, '', 0.36) + '<path d="M14 0v7M20 0v9M26 0v6" stroke="#7f9a56" stroke-width="3" stroke-linecap="round"/>' + (H.end === 'a' ? hFace('Лея', 71, 32, 40) : ''),
+  cab: (H) => hPlank(153, 90, '#33302f', '#272423') + '<path d="M8 89V16h46v73z" fill="#6a4226" stroke="#3a2214" stroke-width="1.5"/><path d="M12 21h18v62H12zM32 21h18v62H32z" fill="#1c1512"/><path d="M12 41h18M32 41h18M12 62h18M32 62h18" stroke="#8a5830" stroke-width="2.5"/>'
+    + [[17, 40], [25, 40], [38, 40], [45, 40], [18, 61], [40, 61], [25, 82], [37, 82], [45, 82]].map(([x, y], i) => spPut(i % 2 ? 'round' : 'jar', x, y, ['#7fa8b0', '#b09a7a', '#8fae8a'][i % 3], 0.24)).join('') + '<circle cx="31" cy="52" r="2.4" fill="#ffcf6a"/>'
+    + '<path d="M74 12h40v28H74z" fill="#dcc794" stroke="#6a4a2a" stroke-width="2"/><path d="M79 34V22h10v12M89 28h12q0-9 6-9M100 34h9" stroke="#7a5a34" stroke-width="1.3" fill="none"/><path d="M104 23q3-4 5-1t-3 5v2" stroke="#a8453a" stroke-width="1.5" fill="none"/>'
+    + '<path d="M60 57h88v5H60z" fill="url(#hW)"/><path d="M64 62h24v25H64zM122 62h22v25h-22z" fill="#5a3620"/><path d="M72 70h8M72 79h8M129 70h8M129 79h8" stroke="#d9a75a" stroke-width="2"/><path d="M90 56l14-3 4 4z" fill="#f0e4c4"/>' + spPut('pile', 82, 57, '', 0.34) + (H.end === 'a' || H.end === 'c' ? hFace('Северин', 88, 22, 36) + '<path d="M90 57h34v5H90z" fill="url(#hW)"/>' : '<path d="M104 89V72h-9M104 72h9V60" stroke="#8a5830" stroke-width="3" fill="none"/>'),
+  shop: (H) => hPlank(176, 96, '#43301f', '#352517') + hShelf(8, 30, 112) + ['jar', 'round', 'jar', 'cone', 'jar', 'tall', 'jar'].map((k, i) => spPut(k, 18 + i * 15.5, 30, ['#ff9a5a', '#7ad0ff', '#f0c84a', '#b08aff', '#8ee08a', '#ff7a8a', '#c8a080'][i], 0.4)).join('')
+    + '<path d="M134 95V28q0-5 5-5h24q5 0 5 5v67z" fill="#7a4a28" stroke="#3a2214" stroke-width="2"/><path d="M140 31h22v24h-22z" fill="url(#hS)"/><path d="M151 31v24M140 43h22" stroke="#4a2c18" stroke-width="1.6"/><circle cx="162" cy="66" r="2" fill="#ffcf6a"/><path d="M147 14h8v8h-8z" fill="#ffd78a"/>'
+    + (H.end === 'c' ? hFace('Лея', 56, 25, 40) : '') + '<path d="M12 60h114v35H12z" fill="#7a4c2a"/><path d="M8 58h122v5H8z" fill="url(#hW)"/><path d="M20 68h28v20H20zM56 68h28v20H56zM92 68h28v20H92z" fill="#5f3a20" stroke="#8a5830"/>' + (H.end === 'c' ? '' : '<path d="M75 58V41M64 44h22M64 44l-4 7h8zM86 44l-4 7h8z" stroke="#e0b060" stroke-width="1.7" fill="none"/>'),
+  hall: (H) => hPlank(130, 96, '#3a2c2c', '#2d2222') + '<path d="M128 14v82H62v-14h13V68h13V54h13V40h13V26h14z" fill="#6a4226"/><path d="M62 82h13V68h13V54h13V40h13V26h16" stroke="#c08a5c" stroke-width="2.5" fill="none"/><path d="M69 62V82M95 34v20M122 8v18M67 60L128 0" stroke="#4a2c18" stroke-width="2.5" fill="none"/>'
+    + '<path d="M16 95V18q0-10 13-12 13 2 13 12v77z" fill="#7a4a28" stroke="#3a2214" stroke-width="1.5"/><path d="M21 46h16v36H21z" fill="#1a100a"/><path d="M29 46v24" stroke="#d9a75a" stroke-width="1.5"/><circle cx="29" cy="71" r="4.5" fill="#ffcf6a"/>' + hClock(29, 28, 10, H.end === 'a' || H.end === 'c') + '<path d="M50 34h9" stroke="#8a5830" stroke-width="3"/><path d="M54 35q-4 12-3 22h8q1-12-3-22z" fill="#7a3a34"/>',
+  cel: (H) => { const b = H.end === 'b' ? 1 : 0.35 + H.lit.cel * 0.16; let st = '<rect width="312" height="112" fill="#1a1410"/>'; const R = seedRnd(6);
+    for (let y = 0; y < 5; y++) for (let x = -1; x < 9; x++) st += '<rect x="' + (x * 39 + (y % 2 ? 18 : 0)) + '" y="' + y * 23 + '" width="36" height="20" rx="4" fill="' + ['#3a302a', '#322924', '#423630'][R.int(0, 2)] + '"/>';
+    return st + '<path d="M0 34h16v16h16v16h16v16h16v30H0z" fill="#57493f"/><path d="M0 34h16v16h16v16h16v16h16v30" stroke="#8a7464" stroke-width="2.5" fill="none"/>'
+      + '<circle cx="157" cy="84" r="' + (50 + 62 * b).toFixed(0) + '" fill="url(#hF)" opacity="' + b.toFixed(2) + '"/><path d="M112 112V62a45 45 0 0 1 90 0v50z" fill="#6a584c" stroke="#120c09" stroke-width="3"/><path d="M125 112V65a32 32 0 0 1 64 0v47z" fill="#1c0c06"/>' + hFire(157, 110, 0.5 + 0.55 * b, b) + (H.end ? '' : '<path d="M128 111V78h58v33" fill="none" stroke="#2a201a" stroke-width="3"/><path d="M142 78v33M157 78v33M172 78v33" stroke="#2a201a" stroke-width="3"/>') + '<path d="M106 112h102" stroke="#9a8474" stroke-width="5"/><path d="M151 20h12V0h-12z" fill="#5a4a40"/>'
+      + hShelf(76, 40, 34) + hShelf(204, 40, 34) + '<path d="M226 58l-5 53M226 58l6-1" stroke="#c8c0b0" stroke-width="2.5" stroke-linecap="round"/><g fill="#8a5830" stroke="#3a2214" stroke-width="1.5"><circle cx="258" cy="104" r="7"/><circle cx="273" cy="104" r="7"/><circle cx="288" cy="104" r="7"/><circle cx="265.5" cy="92" r="7"/><circle cx="280.5" cy="92" r="7"/><circle cx="273" cy="80" r="7"/></g>'; },
+};
+const homeLevel = (H, r) => (r === 'hall' ? 1 + Math.ceil(Object.keys(H.mem).length * 3 / 8) : r === 'attic' ? homeAttic(H) : H.lit[r]);
+function houseSkin(H, room) {
+  const lv = Object.keys(HOUSE_R).map((r) => homeLevel(H, r)).join(''), [cx, cy, cw, ch] = room ? HOUSE_R[room] : [0, 0, 360, 462];
+  return skin('house' + room + lv + H.end, () => {
+    let s = '';
+    if (!room) {
+      const R = seedRnd(12); s += '<rect width="360" height="462" fill="url(#hN)"/>'; for (let i = 0; i < 46; i++) s += '<circle cx="' + R.int(4, 356) + '" cy="' + R.int(4, 190) + '" r="' + (0.5 + R() * 0.8).toFixed(1) + '" fill="#fff" opacity="' + (0.3 + R() * 0.6).toFixed(2) + '"/>';
+      s += '<circle cx="46" cy="46" r="16" fill="#f4ecd0"/><circle cx="53" cy="41" r="14" fill="#1b2748"/><path d="M0 326V262l12-10 12 10v20h10V240l10-9 10 9v86zM360 326v-70l-12-12-12 12v14h-8v-32l-9-9-9 9v88z" fill="#101523"/>'
+        + '<path d="M262 62V22h26v58z" fill="#6a4a3c" stroke="#2a1a12" stroke-width="2"/><path d="M258 22h34v-7h-34z" fill="#8a6250"/><path d="M275 12q-9-9 1-16t0-14" stroke="#cfd6e6" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none"/>'
+        + '<path d="M0 326h360v136H0z" fill="#1d1511"/><path d="M0 326h360" stroke="#3f5a34" stroke-width="5"/><path d="M18 120h324v336H18z" fill="#2a1a11"/><path d="M180 10L2 122h356z" fill="#4a2a1c" stroke="#7a4a30" stroke-width="3" stroke-linejoin="round"/>';
+      let t = ''; for (let i = 1; i < 8; i++) t += 'M' + (180 - i * 22.5) + ' ' + (10 + i * 14) + 'h' + i * 45; s += '<path d="' + t + '" stroke="#36200f" stroke-width="1.5" opacity=".7"/>';
+    }
+    for (const r of room ? [room] : Object.keys(HOUSE_R)) {
+      const [x, y, w, h] = HOUSE_R[r], l = homeLevel(H, r), dark = [0.74, 0.46, 0.28, 0.13, 0][Math.min(4, l)], cl = r === 'attic' ? 'M0 86L138 0L276 86z' : 'M0 0h' + w + 'v' + h + 'H0z';
+      s += '<g transform="translate(' + x + ' ' + y + ')"><g clip-path="url(#c' + r + ')">' + HOUSE_ART[r](H) + '<path d="' + cl + '" fill="#060304" opacity="' + dark + '"/>' + (HOUSE_C[r] || []).map((c, i) => hCandle(c[0], c[1], i < l)).join('') + '</g><path d="' + cl + '" fill="none" stroke="#7a5030" stroke-width="3"/></g>';
+    }
+    return svgImg(cw, ch, '<defs>' + lg('hW', [[0, '#a06a3c'], [1, '#5a3620']]) + lg('hS', [[0, '#16244a'], [1, '#4a6a9a']]) + lg('hN', [[0, '#0d1530'], [0.7, '#2a3a62'], [1, '#4a4a66']]) + rg('hG', '#ffae52', 0.75) + rg('hF', '#ff7a24', 0.95)
+      + Object.entries(HOUSE_R).map(([r, q]) => '<clipPath id="c' + r + '"><path d="' + (r === 'attic' ? 'M0 86L138 0L276 86z' : 'M0 0h' + q[2] + 'v' + q[3] + 'H0z') + '"/></clipPath>').join('') + '</defs><g transform="translate(' + -cx + ' ' + -cy + ')">' + s + '</g>', 'xMidYMid slice');
+  });
+}
+// картинки рассказа (320 × 190)
+const homeScene = (k) => skin('hs' + k, () => {
+  const wall = (c) => '<rect width="320" height="190" fill="' + c + '"/>', stone = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r * 4.5 + '" fill="url(#hC)"/><path d="M' + (x - r) + ' ' + y + 'l' + r * 0.5 + ' -' + r + 'h' + r + 'l' + r * 0.5 + ' ' + r + 'l-' + r + ' ' + r * 1.1 + 'z" fill="#ff5a4a" stroke="#ffd0a0" stroke-width="1.5"/><path d="M' + (x - r) + ' ' + y + 'h' + r * 2 + 'M' + (x - r * 0.4) + ' ' + y + 'l' + r * 0.4 + ' ' + r * 1.1 + 'l' + r * 0.4 + ' -' + r * 1.1 + '" stroke="#ffd0a0" fill="none"/>';
+  const cel = { lit: { cel: 4 }, end: 'a' }, S = {
+    clock: () => wall('#1c1312') + '<circle cx="160" cy="92" r="150" fill="url(#hG)" opacity=".5"/><path d="M96 190V74q0-60 64-66 64 6 64 66v116z" fill="#7a4a28" stroke="#3a2214" stroke-width="4"/>' + hClock(160, 84, 50, 0) + '<path d="M118 150h84v40h-84z" fill="#1a100a"/><path d="M160 150v26" stroke="#d9a75a" stroke-width="4"/><circle cx="160" cy="184" r="14" fill="#ffcf6a"/>',
+    candle: () => wall('#160f0d') + [70, 130, 190, 250].map((x, i) => '<g transform="translate(' + x + ' 168) scale(4)">' + hCandle(0, 0, i < 3) + '</g>').join('') + '<path d="M0 168h320v22H0z" fill="url(#hW)"/>' + '<g transform="translate(228 166) rotate(-14)"><circle r="9" cy="-9" fill="none" stroke="#ffcf6a" stroke-width="5"/></g>',
+    door: () => wall('#120d0b') + '<path d="M70 190V84a90 90 0 0 1 180 0v106z" fill="#5a4a40"/><path d="M92 190V88a68 68 0 0 1 136 0v102z" fill="#ffcf8a"/><g transform="translate(96 78) scale(.41 1)"><g clip-path="url(#cd)">' + HOUSE_ART.cel({ lit: { cel: 4 }, end: '' }) + '</g></g><circle cx="160" cy="120" r="120" fill="url(#hG)" opacity=".6"/><path d="M228 190V88l34-20v122z" fill="#3a2a20" stroke="#1a100a" stroke-width="3"/>',
+    two0: () => wall('#1a1412') + '<path d="M36 26h112v134H36zM172 26h112v134H172z" fill="#2a1d14" stroke="#b8803c" stroke-width="6"/><g opacity=".85">' + hFace('Северин', 42, 46, 100) + hFace('Лея', 178, 46, 100) + '</g><path d="M36 26h112v134H36zM172 26h112v134H172z" fill="#e8c890" opacity=".1"/>',
+    two: () => wall('#1d120d') + '<circle cx="160" cy="100" r="150" fill="url(#hF)" opacity=".55"/>' + hFace('Северин', 10, 54, 138) + hFace('Лея', 194, 76, 116) + stone(166, 92, 13) + '<path d="M160 14q5 9 0 14-5-5 0-14z" fill="#f3e3bd"/><path d="M150 0h20v6h-20z" fill="#e9d7b2"/>',
+    stone: () => wall('#170f0d') + stone(160, 92, 34) + '<path d="M160 58l-7 20 12 10-9 18 6 20" stroke="#2a0c08" stroke-width="3" fill="none"/><path d="M20 172h280v18H20z" fill="url(#hW)"/>',
+    gem: () => wall('#170f0d') + stone(160, 92, 34) + '<path d="M20 172h280v18H20z" fill="url(#hW)"/>',
+    back: () => wall('#241812') + '<circle cx="160" cy="70" r="170" fill="url(#hG)" opacity=".6"/>' + '<path d="M0 190v-40h320v40z" fill="url(#hW)"/>' + hFace('Северин', 30, 26, 126) + hFace('Лея', 178, 44, 108) + '<path d="M0 172h320v18H0z" fill="#5a3620"/>',
+    fire: () => wall('#17100c') + '<g transform="translate(-4 -8) scale(1.040 1.77)">' + HOUSE_ART.cel(cel) + '</g>',
+    far: () => { let s = wall('#0d0a0c'); [[150, '#33261f'], [118, '#4a3424'], [90, '#6a4826'], [66, '#94642c'], [46, '#c48a3a'], [30, '#f0bc5a'], [17, '#fff0c0']].forEach(([w, c]) => { s += '<path d="M' + (160 - w) + ' ' + (104 + w * 0.6) + 'V' + (104 - w * 0.2) + 'a' + w + ' ' + w * 0.7 + ' 0 0 1 ' + w * 2 + ' 0V' + (104 + w * 0.6) + 'z" fill="' + c + '" stroke="#120c09" stroke-width="2"/>'; }); return s + '<circle cx="160" cy="100" r="110" fill="url(#hG)"/>'; },
+    note: () => wall('#241812') + '<path d="M0 120h320v70H0z" fill="url(#hW)"/><circle cx="60" cy="90" r="110" fill="url(#hG)"/><g transform="translate(56 132) scale(3)">' + hCandle(0, 0, 1) + '</g><path d="M110 62l116-10 12 92-118 12z" fill="#f0e2bf" stroke="#b89a60"/><path d="M126 82l84-7M128 98l70-6M131 114l84-7M133 130l46-4" stroke="#4a3420" stroke-width="4" stroke-linecap="round"/>',
+  };
+  return svgImg(320, 190, '<defs>' + lg('hW', [[0, '#a06a3c'], [1, '#5a3620']]) + lg('hS', [[0, '#16244a'], [1, '#4a6a9a']]) + rg('hG', '#ffae52', 0.75) + rg('hF', '#ff7a24', 0.95) + rg('hC', '#ff6a4a', 0.9) + '<clipPath id="cd"><path d="M0 112V46a155 46 0 0 1 312 0v66z"/></clipPath></defs>' + S[k](), 'xMidYMid slice');
+});
+
+// ---------- экран дома ----------
+const flames = (n, of) => '<span class="flm" aria-label="свечей: ' + n + ' из ' + of + '">' + Array.from({ length: of }, (_, i) => '<i' + (i < n ? ' class="on"' : '') + '></i>').join('') + '</span>';
+const REQ = {
+  lab: (n) => '«Открытия»: ' + n + ' ' + plural(n, 'вещество', 'вещества', 'веществ') + ', сейчас ' + DISC.found.length,
+  cab: (n) => '«Головоломки»: ' + n + ' ' + plural(n, 'уровень', 'уровня', 'уровней') + ', сейчас ' + homeNow().cab,
+  shop: (n) => '«Лавка»: ' + n + ' ' + plural(n, 'исследование', 'исследования', 'исследований') + ', сейчас ' + homeNow().shop,
+  cel: (n) => '«Слияние»: ' + (n === 1 ? 'пройти этап похода' : n === 4 ? 'пройти 4 этапа за один поход' : n === 6 ? 'дойти до печи' : 'победить в походе'),
+};
+const homeNext = (r) => (HOME.lit[r.id] < 4 ? 'Следующая свеча. ' + REQ[r.id](r.need[HOME.lit[r.id]]) : 'Все свечи горят');
+TABS.home = { render() {
+  const H = HOME, n = homeLit(H);
+  if (HM.room) return homeRoomView();
+  setTitle('Дом мастера', () => go(HM.from));
+  const rooms = Object.keys(HOUSE_R).map((id) => { const [x, y, w, h] = HOUSE_R[id], f = homeFresh(H, id); return '<button type="button" class="hr hr-' + id + '" data-a="homeRoom" data-r="' + id + '" style="left:' + (x / 3.6).toFixed(2) + '%;top:' + (y / 4.62).toFixed(2) + '%;width:' + (w / 3.6).toFixed(2) + '%;height:' + (h / 4.62).toFixed(2) + '%"><span>' + homeRoomName(id) + (f ? '<i>' + f + '</i>' : '') + '</span></button>'; }).join('');
+  const ready = homeDoor(H), E = HOME_ENDS[H.end], left = HOME_ROOMS.filter((r) => H.lit[r.id] < HOME_DOOR).length;
+  $('#app').innerHTML = '<div class="home"><div class="house ' + houseSkin(H, '') + '">' + rooms + '</div><div>'
+    + '<div class="card door' + (ready && !E ? ' now' : '') + '"><h3>' + (E ? E.name : ready ? 'Дверца печи дрогнула' : 'Дверца печи') + '</h3><p class="small' + (ready && !E ? '' : ' muted') + '">' + (E ? E.after + ' Развязок: ' + Object.keys(H.ends).length + ' из 3.' : ready ? 'Во всех комнатах светло. Часы в прихожей вот-вот тикнут.' : 'Заперта. Откроется, когда в каждой комнате загорится по три свечи.' + (left < 4 ? ' Осталось комнат: ' + left + '.' : '')) + '</p>'
+    + (ready ? '<button type="button" class="btn ' + (E ? '' : 'pri ') + 'wide" data-a="homeDoorGo">' + (E ? 'Вернуться к дверце' : 'Спуститься к дверце') + '</button>' : '') + '</div>'
+    + '<div class="card hl"><div class="row"><h3 class="grow">Свечи</h3><span class="small muted">' + n + ' из 16</span></div>' + HOME_ROOMS.map((r) => '<button type="button" class="hl-r" data-a="homeRoom" data-r="' + r.id + '"><span class="grow"><b>' + r.name + '</b><small>' + homeNext(r) + '</small></span>' + flames(H.lit[r.id], 4) + '</button>').join('') + '</div></div></div>';
+} };
+ACT.homeRoom = (el) => { HM.room = el.dataset.r; sfx('tap'); window.scrollTo(0, 0); render(); };
+const homeItem = (k, m, name, sub, fresh) => '<button type="button" class="hit' + (fresh ? ' new' : '') + '" data-a="homeSee" data-k="' + k + '">' + m + '<span class="grow"><b>' + name + '</b><small>' + sub + '</small></span>' + (fresh ? '<i class="dot"></i>' : '') + '</button>';
+const homeDark = (t) => '<div class="hit off"><span class="med sm cndl" style="--c:#6b5236"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 40V20h12v20zM24 20v-5"/><path d="M12 41h24"/></svg></span><span class="grow small muted">' + t + '</span></div>';
+function homeRoomView() {
+  const H = HOME, id = HM.room, R = HOME_ROOM[id];
+  setTitle(homeRoomName(id), () => { HM.room = ''; window.scrollTo(0, 0); render(); });
+  let list = '', note = '';
+  if (R) {
+    list = R.items.map((x, i) => { const k = homeKey(id, i); return i < H.lit[id] ? homeItem(k, med(x.g, x.c, 'sm'), x.name, H.got[k] ? 'осмотрено' : H.seen[k] ? 'подарок ждёт' : 'появилось недавно', !H.seen[k]) : homeDark(REQ[id](R.need[i])); }).join('');
+    note = '<button type="button" class="btn wide" data-a="homeTo" data-t="' + R.tab + '">Открыть «' + { disc: 'Открытия', puz: 'Головоломки', shop: 'Лавку', merge: 'Слияние' }[R.tab] + '»</button>';
+  } else if (id === 'attic') {
+    list = HOME_ATTIC.map((x, i) => (i < homeAttic(H) ? homeItem('attic' + i, med('scroll', '#ffb0c0', 'sm'), 'Тетрадь Леи, лист ' + (i + 1), H.seen['attic' + i] ? 'прочитано' : 'ещё не читали', !H.seen['attic' + i]) : homeDark('Темно. Нужно ' + x[0] + ' ' + plural(x[0], 'свеча', 'свечи', 'свечей') + ' в доме, сейчас ' + homeLit(H)))).join('');
+  } else {
+    const m = Object.keys(HOME_MEM).filter((f) => H.mem[f]);
+    list = homeItem('clock', med('hourglass', '#ffd78a', 'sm'), 'Часы', H.end === 'a' || H.end === 'c' ? 'идут' : 'без четверти три', false) + m.map((f) => homeItem('m_' + f, faceMed(f, FOLKS[f].c, 'sm'), FOLKS[f].name, FOLKS[f].who, !H.seen['m_' + f])).join('');
+    note = '<p class="small muted">' + (m.length < 8 ? 'Здесь собираются те, кто помнит мастера. Помогите гостю «Лавки» дважды, и он разговорится. Пока вспомнили: ' + m.length + ' из 8.' : 'Вспомнили все восемь.') + '</p>';
+  }
+  $('#app').innerHTML = '<div class="hroom"><div class="hr-pic ' + houseSkin(H, id) + '" style="--ar:' + (HOUSE_R[id][2] / HOUSE_R[id][3]).toFixed(3) + '" aria-hidden="true"></div><div class="card"><div class="hits">' + list + '</div>' + note + '</div></div>';
+}
+ACT.homeTo = (el) => { HM.room = ''; sfx('tap'); go(el.dataset.t); };
+const giftText = (g) => (g.to === 'disc' ? 'Подсказки в «Открытия»: ' + g.n : g.to === 'puz' ? 'Запасные склянки в «Головоломки»: ' + g.n : g.to === 'merge' ? 'Усиления в дорогу, для похода: ' + g.n : 'В «Лавку»: ' + Object.keys(g.i).map((k) => ING[k].name.toLowerCase() + ' ×' + g.i[k]).join(', '));
+function giftGive(g) {
+  if (g.to === 'disc') { DISC.hints += g.n; saveDisc(); }
+  if (g.to === 'puz') { PUZ.aid = (PUZ.aid || 0) + g.n; savePuz(); }
+  if (g.to === 'merge') { MQ.best.gift += g.n; saveQuest(); }
+  if (g.to === 'shop') { for (const k in g.i) invAdd(SHOP, k, g.i[k]); saveShop(); }
+}
+ACT.homeSee = (el) => {
+  const H = HOME, k = el.dataset.k, first = !H.seen[k];
+  if (k === 'clock') { openSheet('Часы', '<div class="fin-pic ' + homeScene('clock') + '" aria-hidden="true"></div><p>' + (H.end === 'a' || H.end === 'c' ? 'Идут. Немного спешат: им есть что навёрстывать.' : 'Высокие, выше вас. Маятник висит чуть наискосок, как будто остановился на полпути. Стрелки показывают без четверти три.') + '</p>'); return; }
+  H.seen[k] = 1; saveHome();
+  let html;
+  if (k.startsWith('attic')) html = '<div class="ov-kick">Тетрадь Леи, лист ' + (+k[5] + 1) + '</div><div class="lea">' + HOME_ATTIC[+k[5]][1] + '</div>';
+  else if (k.startsWith('m_')) { const f = FOLKS[k.slice(2)]; html = '<div class="ov-pop">' + faceMed(f.id, f.c, 'xl') + '</div><div class="ov-kick">' + f.who + '</div><div class="ov-name">' + f.name + '</div><div class="ov-d q">' + HOME_MEM[f.id] + '</div>'; }
+  else {
+    const r = HOME_ROOM[k.slice(0, -1)], x = r.items[+k.slice(-1) - 1];
+    html = '<div class="ov-glow ov-pop" style="--c:' + x.c + '">' + med(x.g, x.c, 'xl') + '</div><div class="ov-kick">' + r.name + '</div><div class="ov-name">' + x.name + '</div><div class="ov-d q">' + x.t + '</div>'
+      + (H.got[k] ? '' : '<div class="ov-rec">' + (r.id === 'cel' ? 'Печь вернула и это. ' : 'Рядом лежит подарок. ') + giftText(x.get) + '</div>');
+    if (!H.got[k]) { showOver(html + '<div class="btns fin-b"><button type="button" class="btn pri" data-a="homeTake" data-k="' + k + '">Взять</button></div>', () => render(), first ? 'new' : 'tap'); return; }
+  }
+  showOver(html + '<div class="ov-hint">Коснитесь, чтобы закрыть</div>', () => render(), first ? 'new' : 'tap');
+};
+ACT.homeTake = (el) => {
+  const H = HOME, k = el.dataset.k, x = HOME_ROOM[k.slice(0, -1)].items[+k.slice(-1) - 1];
+  if (H.got[k]) return;
+  if (x.get.to === 'shop' && (!SHOP || SHOP.closed)) { toast('Лавка закрыта. Откройте новую — подарок подождёт', 3000); return; }
+  H.got[k] = 1; giftGive(x.get); saveHome(); sfx('clink'); closeOver(); toast({ disc: 'Подсказки уже в «Открытиях»', puz: 'Склянки уже в «Головоломках»', merge: 'Усиление предложат в начале похода', shop: 'Ингредиенты уже в «Лавке»' }[x.get.to], 2600);
+};
+
+// ---------- дверца: рассказ, выбор, развязка ----------
+ACT.homeDoorGo = () => { if (homeDoor(HOME)) { HM.end = ''; homeStory(0); } };
+function homeStory(i) {
+  const list = HM.end ? HOME_ENDS[HM.end].p : HOME_FINAL, [pic, text] = list[i], last = i === list.length - 1;
+  showOver('<div class="fin-pic ' + homeScene(pic) + '" aria-hidden="true"></div><div class="ov-d q">' + text + '</div><div class="btns fin-b"><button type="button" class="btn pri" data-a="homePage" data-i="' + (i + 1) + '">' + (last && !HM.end ? 'Решать вам' : 'Дальше') + '</button></div>', null, !i ? (HM.end ? 'big' : 'hum') : 'tap', true);
+}
+ACT.homePage = (el) => {
+  const i = +el.dataset.i, list = HM.end ? HOME_ENDS[HM.end].p : HOME_FINAL; closeOverSilently();
+  if (i < list.length) return homeStory(i);
+  if (HM.end) return homeFin();
+  showOver('<div class="ov-kick">Без четверти три</div><div class="ov-name">Что вы сделаете?</div><div class="picks">' + HOME_CHOICE.map(([e, t, d]) => '<button type="button" class="pickb" data-a="homeEnd" data-e="' + e + '"><span class="grow"><b>' + t + '</b><small>' + d + '</small></span>' + (HOME.ends[e] ? '<span class="small muted">было</span>' : '') + '</button>').join('') + '</div>', null, '', true);
+};
+ACT.homeEnd = (el) => { HM.end = el.dataset.e; closeOverSilently(); homeStory(0); };
+function homeFin() {
+  const H = HOME, e = HM.end, E = HOME_ENDS[e], gift = !H.got.end && SHOP && !SHOP.closed;
+  H.ends[e] = 1; H.end = e; if (gift) { H.got.end = 1; HOME_END_GIFT.forEach(giftGive); } saveHome(); HM.end = '';
+  render();
+  showOver('<div class="ov-glow ov-pop" style="--c:' + E.c + '">' + med(E.g, E.c, 'xl') + '</div><div class="ov-kick">Развязка</div><div class="ov-name">' + E.name + '</div><div class="ov-d q">' + E.after + '</div>'
+    + (gift ? '<div class="ov-rec">Дом благодарит вас: в каждом режиме ждёт подарок.</div>' : '') + '<div class="ov-d">' + (Object.keys(H.ends).length < 3 ? 'К дверце можно вернуться и решить иначе.' : 'Вы видели все три развязки.') + '</div><div class="ov-hint">Коснитесь, чтобы закрыть</div>', () => render(), 'final');
+}
 
 /* ===== js/88-splash-art.js ===== */
 // ===================== Заставка: рисунки =====================
@@ -7074,7 +7448,7 @@ function splashHide() {
   if (!el) return;
   el.classList.add('done');
   window.removeEventListener('resize', splashLayout);
-  setTimeout(() => el.remove(), 800);
+  setTimeout(() => { el.remove(); homeCheck(); }, 800);
   if (SPLASH.after) { const f = SPLASH.after; SPLASH.after = null; f(); }
 }
 function splashBind() {
@@ -7180,6 +7554,7 @@ function loadAll() {
   MG.g = mgSanitize(store.get('merge', null));
   MG.best = Object.assign({ score: 0, top: 0, quint: 0, games: 0 }, store.get('mgBest', {}));
   questLoad();
+  HOME = homeSanitize(store.get('home', null));
   Sound.on = store.get('sound', true) !== false;
   const t = store.get('tips', {});
   TIPS_SEEN = t && typeof t === 'object' ? t : {};

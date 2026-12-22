@@ -3,7 +3,7 @@
 const { load } = require('./load');
 const questBot = require('./questbot.js');
 const QUICK = process.argv.includes('quick'), BOT = process.argv.includes('--bot');
-const W = load(['GLYPH', 'seedRnd', 'MG_W', 'MG_H', 'mgNb', 'mqNew', 'mqPlace', 'mqTool', 'mqPick', 'mqSettle', 'mqSanitize', 'mqGroup', 'mqHas', 'mqIs', 'mqFeeds', 'mqCools', 'MQ_FURN', 'MQ_UPS', 'MQ_UP']);
+const W = load(['GLYPH', 'seedRnd', 'MG_W', 'MG_H', 'mgNb', 'mqNew', 'mqPlace', 'mqTool', 'mqPick', 'mqOffer', 'mqGift', 'mqSettle', 'mqSanitize', 'mqGroup', 'mqHas', 'mqIs', 'mqFeeds', 'mqCools', 'MQ_FURN', 'MQ_UPS', 'MQ_UP']);
 let fails = 0, checks = 0;
 const ok = (c, m) => { checks++; if (!c) { fails++; if (fails < 40) console.log('  ✗ ' + m); } };
 const part = (t) => console.log('— ' + t);
@@ -81,6 +81,8 @@ part('Поход: этапы и выбор усилений');
   }
   ok(kinds.size === 8, 'встречаются все виды этапов');
   ok(W.mqSanitize(null) === null && W.mqSanitize({ v: 1, seed: 1 }) === null && W.mqSanitize({ ...W.mqNew(1, 5), ups: ['нет'] }) === null, 'мусор не принимается');
+  // усиление в дорогу — подарок дома: до первого хода и только из предложенных
+  for (let k = 1; k < 40; k++) { const G = W.mqNew(1 + k % 5, k * 37), off = W.mqOffer(G, 1); ok(off.length === 3 && !W.mqGift(G, 'нет') && W.mqGift(G, off[k % 3]) && G.ups.length === 1 && G.st === 0 && G.n === 0 && G.goals.every((g) => g.have === 0) && W.mqSanitize(JSON.parse(JSON.stringify(G))), 'усиление в дорогу'); const u = W.MQ_UP[off[k % 3]]; ok(!u.ch || G.ch[u.id] === u.ch, 'заряды с первого этапа'); }
   // одинаковое зерно — одинаковый поход
   ok(JSON.stringify(W.mqNew(2, 77)) === JSON.stringify(W.mqNew(2, 77)), 'поход повторяется по зерну');
 }

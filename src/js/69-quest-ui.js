@@ -1,7 +1,7 @@
 // ===================== «Слияние»: выбор режима и поход к печи (экран) =====================
-// alc:quest — начатый поход; alc:mqBest — { wins: {жар: побед}, far: дальше всего (этапов пройдено), runs, ups: {id: 1 — встречалось}, heat: выбранный жар }
+// alc:quest — начатый поход; alc:mqBest — { wins: {жар: побед}, far: дальше всего (этапов пройдено), runs, ups: {id: 1 — встречалось}, heat: выбранный жар, gift: усилений в дорогу из дома }
 // MG.view: 'hub' — выбор режима, 'end' — игра на рекорд, 'run' — поход
-const MQ = { g: null, best: { wins: {}, far: 0, runs: 0, ups: {}, heat: 1 }, arm: null, from: null };
+const MQ = { g: null, best: { wins: {}, far: 0, runs: 0, ups: {}, heat: 1, gift: 0 }, arm: null, from: null };
 function saveQuest() { store.set('quest', MQ.g); store.set('mqBest', MQ.best); store.set('mgView', MG.view); }
 function questLoad() {
   MQ.g = mqSanitize(store.get('quest', null));
@@ -9,7 +9,7 @@ function questLoad() {
   const b = store.get('mqBest', null) || {}, n = (x, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+x) || lo));
   const wins = {}; for (let h = 1; h <= 5; h++) if (b.wins && b.wins[h] > 0) wins[h] = n(b.wins[h], 1, 1e6);
   const ups = {}; for (const u of MQ_UPS) if (b.ups && b.ups[u.id]) ups[u.id] = 1;
-  MQ.best = { wins, far: n(b.far, 0, MQ_N), runs: n(b.runs, 0, 1e6), ups, heat: 1 };
+  MQ.best = { wins, far: n(b.far, 0, MQ_N), runs: n(b.runs, 0, 1e6), ups, heat: 1, gift: n(b.gift, 0, 99) };
   MQ.best.heat = n(b.heat, 1, mqHeatMax());
   const v = store.get('mgView', 'hub');
   MG.view = v === 'end' || (v === 'run' && MQ.g) ? v : 'hub';
@@ -46,7 +46,13 @@ function mgHubView() {
 }
 ACT.mgEndGo = () => { sfx('tap'); mgGo('end'); };
 ACT.mqHeat = (el) => { const h = +el.dataset.h; if (h > mqHeatMax()) return; MQ.best.heat = h; saveQuest(); sfx('tap'); render(); };
-ACT.mqStart = () => { MQ.g = mqNew(MQ.best.heat); MQ.best.runs++; sfx('bubble'); mgGo('run'); mqIntro(); };
+ACT.mqStart = () => { MQ.g = mqNew(MQ.best.heat); MQ.best.runs++; sfx('bubble'); mgGo('run'); if (MQ.best.gift) mqGiftAsk(); else mqIntro(); };
+function mqGiftAsk() {
+  const G = MQ.g, ids = mqOffer(G, 1), n = MQ.best.gift;
+  showOver('<div class="ov-kick">Подарок дома</div><div class="ov-name">Усиление в дорогу</div><div class="ov-d">Есть ' + n + '. Возьмёте одно сейчас или прибережёте?</div>' + mqPicks(G, ids, 'mqGiftGo') + '<div class="btns fin-b"><button type="button" class="btn" data-a="mqGiftNo">Приберечь</button></div>', null, 'spark', true);
+}
+ACT.mqGiftNo = () => { closeOverSilently(); mqIntro(); };
+ACT.mqGiftGo = (el) => { const G = MQ.g, id = el.dataset.id; if (!G || !(MQ.best.gift > 0) || !mqGift(G, id)) return; MQ.best.gift--; MQ.best.ups[id] = 1; closeOverSilently(); saveQuest(); render(); mqIntro(); };
 ACT.mqResume = () => { sfx('tap'); mgGo('run'); };
 ACT.mqQuitAsk = () => openSheet('Закончить поход?', '<p>Этот поход пропадёт вместе с усилениями. Рекорды останутся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="mqQuit">Закончить</button></div>');
 ACT.mqQuit = () => { MQ.g = null; closeSheet(); mgGo('hub'); };
@@ -204,8 +210,9 @@ function mqStageOver() {
   MQ.best.far = Math.max(MQ.best.far, G.st + 1); G.pick.forEach((id) => { MQ.best.ups[id] = 1; }); saveQuest();
   showOver('<div class="ov-kick">Этап ' + (G.st + 1) + ' пройден</div><div class="ov-name">Выберите усиление</div>'
     + (G.bonus ? '<div class="ov-d">Осталось ходов: ' + G.left + '. ' + (G.bonus < G.left ? G.bonus + ' ' + plural(G.bonus, 'перейдёт', 'перейдут', 'перейдут') + ' дальше.' : 'Перейдут дальше.') + '</div>' : '')
-    + '<div class="picks">' + G.pick.map((id) => { const u = MQ_UP[id]; return '<button type="button" class="pickb" data-a="mqPick" data-id="' + id + '">' + upMed(u, 'md') + '<span class="grow"><b>' + u.name + (mqHas(G, id) ? ' ×2' : '') + '</b><small>' + u.d + '</small></span></button>'; }).join('') + '</div>', null, 'win', true);
+    + mqPicks(G, G.pick, 'mqPick'), null, 'win', true);
 }
+const mqPicks = (G, ids, act) => '<div class="picks">' + ids.map((id) => { const u = MQ_UP[id]; return '<button type="button" class="pickb" data-a="' + act + '" data-id="' + id + '">' + upMed(u, 'md') + '<span class="grow"><b>' + u.name + (mqHas(G, id) ? ' ×2' : '') + '</b><small>' + u.d + '</small></span></button>'; }).join('') + '</div>';
 ACT.mqPick = (el) => { const G = MQ.g; if (!G || !mqPick(G, el.dataset.id)) return; closeOverSilently(); saveQuest(); render(); mqIntro(); };
 function mqFinish() {
   const G = MQ.g; if (!G || !G.over) return;

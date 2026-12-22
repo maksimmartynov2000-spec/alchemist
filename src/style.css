@@ -539,6 +539,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .wbots{display:flex;gap:6px;justify-content:center}.wbots .bot{width:44px;height:58px}
 @media (max-width:479px){.grid-b.grid-b{gap:4px;grid-template-columns:minmax(0,1fr) repeat(var(--n),min(44px,calc((100vw - 150px)/var(--n))))}.gn .med{display:none}.gn{font-size:13px}.rule{gap:6px}.rules.mini .rule{gap:4px;padding-inline:7px}.rules.mini .rule .nm{flex:none}.rules.mini .rule .nm:last-child{flex:0 1 auto;min-width:0}.rules.mini .rule .med.xs{--s:23px}}
 @media (max-width:479px),(min-width:900px) and (orientation:landscape){.btls.n6,.btls.n7{gap:0;padding-inline:1px}.btls.n6 .btl:has(>.med) .nm,.btls.n7 .btl:has(>.med) .nm{display:none}.btls.n6 .med,.btls.n7 .med{display:inline-grid;--s:27px}}
+@media (max-width:479px){.rules.mini .lng>.med:not(.arr+.med){display:none}}
 @media (max-width:374px){.rule{gap:4px;padding-inline:7px}.rule .p,.rule .arr{font-size:17px}.rules.mini .rule>.med:not(.arr+.med){display:none}.rules.mini .rule .nm{font-size:12.5px}
   .grid-b.grid-b{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.grid-b>span:first-child{display:none}.gn.gn{grid-column:1/-1;margin-top:5px}.gn.gn .med{display:inline-grid;--s:22px}}
 @media (min-width:900px) and (orientation:landscape){.puz2{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start}.puz2>div+.card,.puz2>div+div{margin-top:0}}
@@ -628,6 +629,29 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .mq .board{--cell:min(58px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 318px)/7)))}.mq.tl .board{--cell:min(58px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 390px)/7)))}
 @media (min-width:700px){.mq .board{--cell:min(84px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 318px)/7)))}.mq.tl .board{--cell:min(84px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 390px)/7)))}}
 @media (min-width:700px) and (orientation:landscape){.mq.mq .mg-top{flex-wrap:wrap;justify-content:space-between}.mq .mg-score{flex:1 1 55%}.mq .mg-next{width:100%;justify-content:center;gap:18px}.mq.mq .board{--cell:min(80px,max(44px,calc((100dvh - var(--top) - var(--tab-h) - 118px)/7)))}.mq .btns{flex-direction:column}}
+/* ---------- «Дом мастера» ---------- */
+.aid small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.2}
+#abHome{position:relative}#abHome i{display:none;position:absolute;right:6px;top:6px;width:11px;height:11px;border-radius:50%;background:#ffb040;box-shadow:0 0 10px #ff9a2a;border:2px solid #1a100a}
+#abHome.new{color:var(--gold2)}#abHome.new i{display:block;animation:flick2 2s ease-in-out infinite}@keyframes flick2{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.home{display:grid;gap:14px;justify-items:center}.home>div:last-child{width:100%}
+.house{position:relative;width:min(100%,440px);aspect-ratio:360/462;background-size:100% 100%;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #6a4528,0 8px 26px rgba(0,0,0,.6)}
+.hr{position:absolute;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:flex-start;border-radius:4px;color:#f6e6c4}.hr:active{background:rgba(255,210,130,.12)}
+.hr>span{margin:0 0 5px 5px;padding:2px 8px;border-radius:99px;background:rgba(14,8,5,.78);font:600 12.5px/1.35 var(--f-body);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.hr-attic{justify-content:center}.hr-attic>span{margin-left:0}
+.hr>span i{min-width:18px;height:18px;border-radius:99px;background:#ffb040;color:#2a1606;font:800 12px/18px var(--f-body);text-align:center;margin-right:-4px}
+.door h3{margin:0 0 6px;font-family:var(--f-title);font-size:20px;color:var(--gold2)}.door p{margin:0}.door .btn{margin-top:12px}.door.now{box-shadow:0 0 0 2px #ff9a3a,0 0 26px rgba(255,130,40,.45)}
+.hl h3{margin:0;font-family:var(--f-title);font-size:20px;color:var(--gold2)}
+.hl-r{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid rgba(255,210,150,.14);background:none;color:var(--text);text-align:left;cursor:pointer;font-size:16px}.hl-r:first-of-type{border-top:0}.hl-r small,.hit small{display:block;font-size:13.5px;line-height:1.3;color:var(--muted);font-weight:400}
+.flm{display:flex;gap:5px;flex:none}.flm i{width:9px;height:16px;border-radius:50% 50% 50% 50%/70% 70% 34% 34%;background:#3a2a1e;box-shadow:inset 0 0 0 1px #6a4a30}.flm i.on{background:radial-gradient(circle at 50% 72%,#fff3c8,#ffb040 55%,#e0651c);box-shadow:0 0 9px rgba(255,150,50,.75)}
+.hroom{display:grid;gap:14px;max-width:860px;margin:0 auto}.hr-pic{width:min(100%,calc(44vh*var(--ar)));aspect-ratio:var(--ar);margin:0 auto;background-size:cover;background-position:50% 100%;border-radius:18px;box-shadow:0 0 0 1px #6a4528,0 8px 24px rgba(0,0,0,.55)}
+.hits{display:grid;gap:4px}.hit{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:8px 6px;border:0;border-radius:12px;background:none;color:var(--text);text-align:left;font-size:17px;cursor:pointer}.hit:active{background:rgba(255,210,140,.08)}.hit.off{cursor:default}.hit.off svg{fill:none;stroke:#8a7058;stroke-width:2.4;opacity:.8}
+.hit .dot{width:12px;height:12px;border-radius:50%;background:#ffb040;box-shadow:0 0 10px #ff9a2a;flex:none}.hits+.btn,.hits+p{margin:12px 0 0}
+@media (min-width:700px){.hits{grid-template-columns:1fr 1fr;gap:6px 18px}}
+.fin-pic{width:100%;max-width:440px;aspect-ratio:320/190;background-size:cover;background-position:50%;border-radius:16px;box-shadow:0 0 0 1px #7a5030,0 0 40px rgba(255,140,50,.25);animation:finIn .7s ease-out both}@keyframes finIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.fin-b{width:100%;margin-top:6px}.sheet .fin-pic{margin:0 auto 14px}
+.lea{font:italic 21px/1.45 "Bradley Hand","Segoe Print",var(--f-title);color:#3a2616;background:var(--parch);background-size:260px 180px;border-radius:6px;padding:22px 22px 26px;text-align:left;transform:rotate(-1deg);box-shadow:0 8px 24px rgba(0,0,0,.6);max-width:400px}
+@media (min-width:700px) and (orientation:portrait){.house{width:540px}.hr>span{font-size:14px}}
+@media (min-width:900px) and (orientation:landscape){.home{grid-template-columns:auto minmax(320px,440px);justify-content:center;align-items:start}.house{width:min(520px,calc((100dvh - var(--top) - var(--tab-h) - 34px)*360/462))}}
+@media (prefers-reduced-motion:reduce){#abHome.new i,.fin-pic{animation:none}}
 /* ---------- фон, лица, склянки, искры (рисунки — 61-scene.js, 61b-people.js, 61c-places.js) ---------- */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#120d0a 50% 0/100% 100% no-repeat;pointer-events:none}
 .cnd{position:absolute;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.34),rgba(255,140,50,.1) 45%,transparent 68%);animation:cnd 3.4s ease-in-out infinite}

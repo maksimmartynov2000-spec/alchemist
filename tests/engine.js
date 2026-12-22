@@ -10,7 +10,7 @@ const W = load(['SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', '
   ...SHOP_NAMES, 'AX_CODE', 'ING_CAP', 'KINDS_N', 'TECH_KN',
   'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_LEVELS', 'PUZ_CHAPTERS', 'puzCh', 'puzLevel', 'puzPack', 'puzUnpack', 'puzS0', 'puzRaw', 'puzNoRoom', 'puzDump', 'puzBlots', 'puzOut', 'puzOuts', 'puzPerm', 'puzLuck', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
   'botPar', 'botAll', 'botFit', 'botOut', 'botStars',
-  'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName', 'RIDDLE', 'NOTES', 'discRiddles', 'discMark', 'discTried', 'discPack']);
+  'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName', 'RIDDLE', 'NOTES', 'discRiddles', 'discMark', 'discTried', 'discPack', 'HOME_ROOMS', 'HOME_ATTIC', 'HOME_MEM', 'HOME_INTRO', 'HOME_FINAL', 'HOME_CHOICE', 'HOME_ENDS', 'HOME_DOOR', 'homeNew', 'homeTick', 'homeLit', 'homeAttic', 'homeDoor', 'homeFresh', 'homeSanitize']);
 const QUICK = process.argv.includes('quick');
 let fails = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { fails++; if (fails < 40) console.log('  ✗ ' + msg); } };
@@ -439,6 +439,32 @@ part('Слияние: правила поля');
   W.mgPlace(H, 0); ok(!H.cells[0], 'тигель сжигает элемент');
   const Q = W.mgNew(7); Q.cells.fill(null); Q.cells[0] = { c: 2, t: W.MG_TOP }; Q.cells[1] = { c: 2, t: W.MG_TOP }; Q.next[0] = { c: 2, t: W.MG_TOP };
   const qe = W.mgPlace(Q, 2); ok(qe.some((e) => e.k === 'quint') && Q.cells.every((x) => !x) && Q.quint === 1, 'три высших — Квинтэссенция');
+}
+
+part('Дом мастера: свечи, вещи, подарки, дверца');
+{
+  const RM = W.HOME_ROOMS, H = W.homeNew(), max = { lab: W.SUBS.length, cab: 60, shop: W.TECHS.length, cel: 7 }, names = new Set();
+  const txt = (t, m) => ok(t.length >= 40 && t.length <= 330 && !/ - |\.\.\.|"/.test(t) && !/\d/.test(t), 'текст: ' + m + ' (' + t.length + ')');
+  ok(RM.length === 4 && RM.map((r) => r.tab).sort().join() === 'disc,merge,puz,shop', 'четыре комнаты — четыре режима');
+  const to = {};
+  for (const r of RM) {
+    ok(r.need.length === 4 && r.items.length === 4 && r.need.every((n, i) => n > 0 && n <= max[r.id] && (!i || n > r.need[i - 1])), r.id + ': пороги достижимы и растут');
+    for (const x of r.items) { names.add(x.name); txt(x.t, x.name); ok(W.GLYPH[x.g], 'знак ' + x.g); ok(x.get.to !== r.tab && (x.get.to === 'shop' ? Object.keys(x.get.i).every((k) => W.ING[k]) : x.get.n > 0), x.name + ': подарок — другому режиму'); (to[x.get.to] = to[x.get.to] || new Set()).add(r.id); }
+  }
+  ok(names.size === 16 && Object.keys(to).length === 4 && Object.values(to).every((s) => s.size >= 2), 'подарки получает каждый режим, и не из одного места');
+  ok(W.FOLK.every((f) => W.HOME_MEM[f.id]) && Object.keys(W.HOME_MEM).length === W.FOLK.length, 'мастера помнят все восемь гостей'); for (const k in W.HOME_MEM) txt(W.HOME_MEM[k], k);
+  W.HOME_ATTIC.forEach((x, i) => txt(x[1], 'тетрадь ' + i)); W.HOME_INTRO.forEach((x, i) => txt(x, 'вступление ' + i)); W.HOME_FINAL.forEach((x, i) => txt(x[1], 'финал ' + i));
+  for (const [e, t, d] of W.HOME_CHOICE) { ok(W.HOME_ENDS[e] && t && d, 'развязка ' + e); W.HOME_ENDS[e].p.forEach((x, i) => txt(x[1], e + i)); ok(W.HOME_ENDS[e].after.length > 20 && W.GLYPH[W.HOME_ENDS[e].g], 'после ' + e); }
+  // к дверце уже прочитано всё, что нужно для понимания: тетрадь Леи и записи мастера
+  ok(W.HOME_ATTIC.every((x) => x[0] <= 4 * W.HOME_DOOR), 'тетрадь дочитана до дверцы'); ok(W.NOTES.every((x) => x[0] <= RM[0].need[W.HOME_DOOR - 1]), 'записи мастера открыты до дверцы');
+  // свечи зажигаются и не гаснут
+  ok(!W.homeTick(H, {}).length && W.homeLit(H) === 0 && !W.homeFresh(H), 'в начале темно');
+  ok(W.homeTick(H, { lab: 50, cab: 5 }).join() === 'lab,cab' && H.lit.lab === 2 && H.lit.cab === 1 && W.homeAttic(H) === 1 && W.homeFresh(H) === 4 && W.homeFresh(H, 'lab') === 2, 'накопленное раньше засчитано сразу');
+  ok(!W.homeTick(H, { lab: 4, cab: 0 }).length && H.lit.lab === 2, 'режим начат заново — свечи горят');
+  ok(W.homeTick(H, { folk: { aglaya: 1, marta: 2 } }).join() === 'hall' && H.mem.marta && !H.mem.aglaya, 'гость вспоминает после второй помощи');
+  ok(!W.homeDoor(H), 'дверца закрыта'); W.homeTick(H, { lab: 90, cab: 30, shop: 19, cel: 5 }); ok(!W.homeDoor(H) && W.homeLit(H) === 11, 'в подвале две свечи — закрыта'); W.homeTick(H, { cel: 6 }); ok(W.homeDoor(H) && W.homeLit(H) === 12, 'по три в каждой комнате — открыта');
+  H.got.lab1 = 1; H.seen.lab1 = 1; H.ends.b = 1; H.end = 'b'; ok(JSON.stringify(W.homeSanitize(JSON.parse(JSON.stringify(H)))) === JSON.stringify(H), 'сохранение читается без потерь');
+  const j = W.homeSanitize({ v: 1, lit: { lab: 99, cab: 'x' }, got: { cab1: 1, zz: 1 }, end: 'a', ends: { q: 1 }, mem: { nobody: 1 } }); ok(j.lit.lab === 4 && !j.lit.cab && !j.got.cab1 && !j.got.zz && j.end === '' && !Object.keys(j.ends).length && !Object.keys(j.mem).length, 'мусор в сохранении дома'); ok(W.homeSanitize(null).v === 1, 'пустое сохранение дома');
 }
 
 quest.on('close', (code) => {

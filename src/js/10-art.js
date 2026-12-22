@@ -126,6 +126,12 @@ const GLYPH = {
   tornado: '<path d="M7 9h34M10 16h28M14 23h20M17 30h14M20 37h8M23 43h3"/>',
   crucible: '<path class="f" d="M10 16h28l-4 22a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z"/><path d="M7 16h34"/><path class="s" d="M19 9c2 2 4 2 5 0s3-2 5 0"/>',
   cauldron: '<path class="f" d="M7 19h34c0 13-7 21-17 21S7 32 7 19z"/><path d="M5 19h38M12 40l-2 4M36 40l2 4"/><circle cx="18" cy="12" r="2.5"/><circle cx="27" cy="8" r="3"/>',
+  // вещи в доме мастера (версия 14)
+  boot: '<path class="f" d="M15 7h13v18c3 4 12 4 13 11v4H15z"/><path d="M13 40h30M15 13h13M28 21h-6M28 26h-7"/>',
+  key: '<circle class="f" cx="15" cy="24" r="9"/><circle cx="15" cy="24" r="3.5"/><path d="M24 24h19M36 24v7M42 24v6"/>',
+  letter: '<path class="f" d="M7 12h34v25H7z"/><path d="M7 13l17 14 17-14M7 37l12-13M41 37L29 24"/>',
+  map: '<path class="f" d="M7 12l11-4 12 4 11-4v28l-11 4-12-4-11 4z"/><path d="M18 8v28M30 12v28M11 27l4-4M22 20l4 3M34 28l4-6"/>',
+  pouch: '<path class="f" d="M17 16c-8 6-11 13-9 20 2 6 30 6 32 0 2-7-1-14-9-20z"/><path d="M14 8l4 8h12l4-8c-6-3-14-3-20 0zM16 17h16"/><path d="M24 24v9M20.5 28.5h7"/>',
   // усиления похода (версия 13)
   tongs: '<path d="M18 6c-2 9 1 14 6 18s8 9 6 18M30 6c2 9-1 14-6 18s-8 9-6 18"/><circle class="s" cx="24" cy="24" r="2.6"/><path d="M15 6h6M27 6h6"/>',
   ladle: '<path class="f" d="M7 27h22c0 8-5 13-11 13S7 35 7 27z"/><path d="M29 27c4-3 5-9 7-19M36 8c1-3 5-3 5 0"/>',
