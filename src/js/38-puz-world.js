@@ -75,6 +75,7 @@ for (const line of PSUBS_SRC.trim().split('\n')) {
   for (const pair of rec ? rec.split(',') : []) { const [a, b] = pair.split('+'); PRECIPES.push({ i: PRECIPES.length, a, b, out: id, k: pairKey(a, b) }); }
 }
 const PSUB = Object.fromEntries(PSUBS.map((s) => [s.id, s]));
+PSUB.pust = { id: 'pust', name: 'Пустышка', g: 'bottle', c: '#a8a098' }; // в склянках без этикеток: ни с чем не смешивается
 const PMAKES = Object.fromEntries(PSUBS.map((s) => [s.id, PRECIPES.filter((r) => r.out === s.id)]));
 // глубина: вещества идут в порядке «сначала из чего, потом что», поэтому хватает одного прохода
 const PDEPTH = {};
