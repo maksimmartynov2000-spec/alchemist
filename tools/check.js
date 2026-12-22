@@ -85,7 +85,7 @@ async function layoutOk(page, label, w, h) {
     for (const R of root) {
       const tw = document.createTreeWalker(R, NodeFilter.SHOW_TEXT); let n;
       while ((n = tw.nextNode())) {
-        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .tn i, .tn .ck, .tile .dot')) continue; // значок-счётчик поверх рисунка — так и задумано
+        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .iv .lf, .tn i, .tn .ck, .tile .dot')) continue; // значок-счётчик поверх рисунка — так и задумано
         const g = document.createRange(); g.selectNodeContents(n);
         for (const q of g.getClientRects()) { const c = clip(el, q); if (!c) continue; const pad = (q.height) * 0.2; B.push({ el, l: c.l, r: c.r, t: c.t + pad, b: c.b - pad, x: n.textContent.trim().slice(0, 18), txt: 1 });
           const bt = el.closest('button, .pill, .req'); if (bt) { const z = bt.getBoundingClientRect(); if ((q.left < z.left - 1 || q.right > z.right + 1) && !bt.matches('.tn')) inn.push(n.textContent.trim().slice(0, 20)); } }
@@ -115,9 +115,30 @@ async function layoutOk(page, label, w, h) {
 }
 // утром может случиться встреча или случай у прилавка: выбрать первое и закрыть
 const choose = async (page) => { while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); } };
-// подходящий следующий ход в головоломке (по кратчайшему пути)
-const puzNext = () => { const C = PUZ.cur, lvl = puzLevel(C.L); if (puzWon(lvl, C.inv)) return -1; const d = puzSolve(lvl, C.inv);
-  for (let i = 0; i < lvl.rules.length; i++) { const q = lvl.rules[i]; if (puzCan(C.inv, q) && puzSolve(lvl, puzApply(C.inv, q)) === d - 1) return i; } return -2; };
+// следующее касание в головоломке по решателю: правило, склянка, которую вылить, или -1 — готово
+const puzNext = () => { const C = PUZ.cur; if (!C) return -1; const lvl = puzLevel(C.L), s = C.s, know = C.know; if (puzWon(lvl, s)) return -1; const d = puzSolve(lvl, s, know);
+  for (let i = 0; i < lvl.rules.length; i++) { const q = lvl.rules[i]; if (puzCan(lvl, s, q) && puzOuts(lvl, q, know).every((o) => { const v = puzSolve(lvl, puzApply(lvl, s, q, o), q.blot ? { ...know, [q.k]: o } : know); return v >= 0 && v < d; })) return `[data-a="puzRule"][data-i="${i}"]`; }
+  if (lvl.cap) for (const id in s.inv) if (!puzRaw(lvl, id) && puzSolve(lvl, puzDump(s, id), know) === d) return `[data-a="puzPour"][data-id="${id}"]`;
+  return -2; };
+// решить уровень касаниями: варка — по решателю, склянки — опытами, пока ответ не станет единственным
+async function puzPlayOut(page) {
+  if (await page.evaluate(() => puzLevel(PUZ.cur.L).kind === 'bot')) {
+    for (let k = 0; k < 8; k++) {
+      const pr = await page.evaluate(() => { const C = PUZ.cur, l = puzLevel(C.L), N = l.items.length + (l.help ? 1 : 0), f = botFit(l, C.log); if (f.length === 1) return null; let best = null, bn = 1e9; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { if (C.log.some((e) => e.i === i && e.j === j) || botDose(l, C.log, i) < 1 || botDose(l, C.log, j) < 1) continue; const c = {}; for (const q of f) { const o = botOut(l, q[i], q[j]); c[o] = (c[o] || 0) + 1; } const m = Math.max(...Object.values(c)); if (m < bn) { bn = m; best = [i, j]; } } return best; });
+      if (!pr) break;
+      for (const i of pr) { await page.click(`[data-a="botPick"][data-i="${i}"]`); await page.waitForTimeout(40); }
+    }
+    const ans = await page.evaluate(() => PUZ.cur.p.map((id, i) => i + ':' + id));
+    for (const k of ans) for (let t = 0; t < 2; t++) await page.click(`[data-a="botMark"][data-k="${k}"]`);
+    await page.click('[data-a="botCheck"]');
+  } else for (let k = 0; k < 40; k++) {
+    const sel = await page.evaluate(puzNext);
+    if (sel === -1) break;
+    if (sel === -2) { ok(false, 'головоломка: хода нет'); break; }
+    await page.click(sel); await page.waitForTimeout(60); if (/Pour/.test(sel)) { await page.click('.iv.arm'); await page.waitForTimeout(60); }
+  }
+  await page.waitForSelector('#over:not([hidden])', { timeout: 3000 }).catch(() => ok(false, 'головоломка не решилась'));
+}
 
 // состав для требования — из запасов и рынка (в самой игре подбора нет, это помощник проверки)
 const planFor = () => { const o = shopCur(SHOP); if (!o) return null; const b = findBrew(SHOP, o.req, marketPool(SHOP, true), shopSlots(SHOP)); return b ? b.keys : []; };
@@ -154,7 +175,7 @@ const midShop = () => {
   for (const [name, w, h] of DEVICES.filter((d) => on('look-' + d[0]))) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     await ctx.addInitScript(noSplash); await ctx.addInitScript(appleWidth);
-    await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s7 s8 s9 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 m1 m2 m3 m4'.split(' ').map((k) => [k, 1])))); });
+    await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s7 s8 s9 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 m1 m2 m3 m4'.split(' ').map((k) => [k, 1])))); });
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
     const shot = (s) => page.screenshot({ path: path.join(WORK, `${name}-${s}.png`) });
@@ -261,11 +282,20 @@ const midShop = () => {
     await page.click('.lv[data-l="1"]'); await page.waitForTimeout(250);
     await layoutOk(page, `${name} уровень`, w, h); await shot('8-level');
     // уровень со звёздами, много ходов, длинные названия; победа
-    await page.evaluate(() => { PUZ.max = 58; PUZ.stars[57] = 3; ACT.puzPlay({ dataset: { l: 57 } }); PUZ.cur.moves = 24; render(); }); await page.waitForTimeout(250);
-    await layoutOk(page, `${name} уровень 57`, w, h); await page.screenshot({ path: path.join(WORK, `${name}-8b-level57.png`), fullPage: true });
-    await page.evaluate(() => { ACT.puzToList(); render(); }); await page.click('.lv[data-l="1"]'); await page.waitForTimeout(200);
-    for (let k = 0; k < 12; k++) { const i = await page.evaluate(puzNext); if (i < 0) break; await page.click(`.rule[data-i="${i}"]`); await page.waitForTimeout(150); }
-    await page.waitForTimeout(900); ok(await page.isVisible('#over'), `${name}: уровень пройден`); await layoutOk(page, `${name} победа`, w, h); await shot('8c-win');
+    // все главы открыты: список, по уровню каждого вида — с занятым столом, порчей, кляксами, склянками и записями
+    await page.evaluate(() => { for (let L = 1; L < 60; L++) PUZ.stars[L] = 1 + L % 3; PUZ.free = { 1: 3 }; PUZ.cur = null; puzBack(); }); await page.waitForTimeout(150);
+    await layoutOk(page, `${name} все главы`, w, h); await page.screenshot({ path: path.join(WORK, `${name}-7b-puz-all.png`), fullPage: true });
+    for (const L of [19, 30, 40, 49, 54, 59, 60]) {
+      await page.evaluate((n) => { ACT.puzPlay({ dataset: { l: n } }); const C = PUZ.cur, l = puzLevel(n);
+        if (l.kind === 'bot') { for (const [i, j] of [[0, 1], [2, 3], [1, 4]]) { ACT.botPick({ dataset: { i } }); ACT.botPick({ dataset: { i: j } }); } C.p.forEach((id, i) => { C.g[i + ':' + id] = 2; if (i) C.g[i - 1 + ':' + id] = C.g[i - 1 + ':' + id] || 1; }); }
+        else { for (let k = 0; k < 3; k++) { const i = l.rules.findIndex((q) => puzCan(l, C.s, q)); if (i >= 0) ACT.puzRule({ dataset: { i } }); } C.moves = 24; }
+        render(); window.scrollTo(0, 0); }, L); await page.waitForTimeout(520);
+      if (await page.isVisible('#over')) await page.evaluate(() => closeOver());
+      await layoutOk(page, `${name} уровень ${L}`, w, h); await page.screenshot({ path: path.join(WORK, `${name}-8b-level${L}.png`), fullPage: true });
+    }
+    await page.evaluate(() => { PUZ.cur = null; PUZ.view = 'list'; render(); }); await page.click('.lv[data-l="1"]'); await page.waitForTimeout(200);
+    await puzPlayOut(page);
+    await page.waitForTimeout(500); ok(await page.isVisible('#over'), `${name}: уровень пройден`); await layoutOk(page, `${name} победа`, w, h); await shot('8c-win');
     await page.click('[data-a="puzToList"]'); await page.waitForTimeout(200);
     // Слияние: поле целиком видно над нижним меню (кроме самых маленьких экранов)
     await page.click('[data-tab="merge"]'); await page.waitForTimeout(250);
@@ -433,23 +463,45 @@ const midShop = () => {
     const shop2 = await page.evaluate(() => JSON.stringify({ d: SHOP.day, g: SHOP.gold, i: SHOP.inv, t: SHOP.tech, k: SHOP.kn, b: SHOP.beds }));
     // Головоломки: уровни 1–3 по кратчайшему пути — три звезды
     await page.click('[data-tab="puz"]');
+    ok(await page.evaluate(() => [...document.querySelectorAll('.lv:not(.lock)')].map((x) => x.dataset.l).join()) === '1,2,3', 'головоломки: в начале открыты три уровня');
     for (let L = 1; L <= 3; L++) {
       await page.click(`.lv[data-l="${L}"]`); await page.waitForTimeout(200);
-      for (let k = 0; k < 30; k++) {
-        const i = await page.evaluate(puzNext);
-        if (i < 0) { ok(i === -1, `уровень ${L}: есть ход`); break; }
-        await page.click(`[data-a="puzRule"][data-i="${i}"]`); await page.waitForTimeout(80);
-        if (await page.isVisible('#over')) break;
-      }
-      await page.waitForSelector('#over:not([hidden])', { timeout: 3000 }).catch(() => {});
+      await puzPlayOut(page);
       if (L === 1) { await page.waitForTimeout(500); await page.screenshot({ path: path.join(WORK, 'puz-win.png') }); }
       await page.click('[data-a="puzToList"]'); await page.waitForTimeout(150);
     }
-    ok(await page.evaluate(() => PUZ.max === 4 && [1, 2, 3].every((L) => PUZ.stars[L] === 3)), 'головоломки: три уровня на три звезды, открыт четвёртый');
+    ok(await page.evaluate(() => puzOpenL(6) && !puzOpenL(7) && !puzChOpen(2) && [1, 2, 3].every((L) => PUZ.stars[L] === 3)), 'головоломки: три уровня на три звезды, открыты ещё три');
     await page.click('.lv[data-l="4"]'); await page.waitForTimeout(150);
-    const i4 = await page.evaluate(puzNext); await page.click(`[data-a="puzRule"][data-i="${i4}"]`);
+    const i4 = await page.evaluate(puzNext); await page.click(i4);
     await page.click('[data-a="puzUndo"]'); await page.waitForTimeout(100);
     ok(await page.evaluate(() => PUZ.cur.moves === 0 && PUZ.cur.undos === 1), 'головоломки: отмена хода');
+    await page.click('[data-a="puzRestart"]'); await page.waitForTimeout(100);
+    ok(await page.evaluate(() => PUZ.cur.undos === 0 && !PUZ.cur.hist.length), 'головоломки: «Заново» — новая попытка');
+    // по уровню из каждой главы касаниями: тесный стол (с выливанием), склянки, порча, кляксы, всё сразу
+    const puz0 = await page.evaluate(() => JSON.stringify(PUZ));
+    for (const L of [11, 22, 31, 41, 51, 52]) {
+      await page.evaluate((n) => { for (let k = 1; k < n; k++) PUZ.stars[k] = PUZ.stars[k] || 1; PUZ.cur = null; PUZ.view = 'list'; render(); }, L);
+      await page.click(`.lv[data-l="${L}"]`); await page.waitForTimeout(150);
+      if (L === 22) { // начатые склянки переживают перезагрузку, неверный ответ не засчитан
+        await page.click('[data-a="botPick"][data-i="0"]'); await page.click('[data-a="botPick"][data-i="1"]'); await page.waitForTimeout(80);
+        const c0 = await page.evaluate(() => JSON.stringify([PUZ.cur.p, PUZ.cur.log])); await page.reload(); await page.waitForTimeout(400);
+        ok(await page.evaluate(() => JSON.stringify([PUZ.cur.p, PUZ.cur.log]) + UI.tab) === c0 + 'puz', 'склянки: опыт и раскладка пережили перезагрузку');
+        const wrong = await page.evaluate(() => { const p = PUZ.cur.p; return p.map((_, i) => i + ':' + p[(i + 1) % p.length]); });
+        for (const k of wrong) for (let t = 0; t < 2; t++) await page.click(`[data-a="botMark"][data-k="${k}"]`);
+        await page.click('[data-a="botCheck"]'); await page.waitForTimeout(100);
+        ok(await page.evaluate(() => PUZ.cur && PUZ.cur.bad === 1 && !UI.over), 'склянки: неверный ответ не засчитан');
+        await page.click('[data-a="puzRestart"]'); await page.waitForTimeout(100);
+      }
+      await puzPlayOut(page); await page.waitForTimeout(150);
+      ok(await page.evaluate((n) => PUZ.stars[n] === 3 && !PUZ.cur, L), `головоломки: уровень ${L} решён на три звезды — ` + await page.evaluate((n) => PUZ.stars[n], L));
+      await page.click('[data-a="puzToList"]'); await page.waitForTimeout(100);
+    }
+    // свободная игра появляется, когда глава пройдена
+    await page.evaluate(() => { PUZ.cur = null; PUZ.view = 'list'; render(); }); await page.click('[data-a="puzPlay"][data-l="1001"]'); await page.waitForTimeout(200); await puzPlayOut(page);
+    ok(await page.evaluate(() => PUZ.free[1] === 1), 'головоломки: свободная игра'); await page.click('[data-a="puzNextGo"]'); await page.waitForTimeout(150); ok(await page.evaluate(() => PUZ.cur.L === 1002), 'головоломки: в свободной игре уровни без конца');
+    await page.evaluate((k) => { PUZ = JSON.parse(k); savePuz(); render(); }, puz0);
+    // сохранение версии 11: уровни теперь другие, звёзды начинаются заново, ошибок нет
+    ok(await page.evaluate(() => { const q = puzSanitize({ max: 58, stars: { 1: 3, 57: 2 }, cur: { L: 58, inv: { glaz: 1 }, moves: 2, undos: 0, hist: [] }, view: 'level', fin: 0 }); return !Object.keys(q.stars).length && !q.cur && q.view === 'list'; }), 'головоломки: прежнее сохранение не мешает');
     // Слияние: 25 ходов
     await page.click('[data-tab="merge"]');
     for (let k = 0; k < 25; k++) {
@@ -463,7 +515,7 @@ const midShop = () => {
     await page.reload(); await page.waitForTimeout(400);
     ok(await page.evaluate(() => DISC.found.length) === 17, 'после перезагрузки открытия на месте');
     ok(await page.evaluate(() => JSON.stringify({ d: SHOP.day, g: SHOP.gold, i: SHOP.inv, t: SHOP.tech, k: SHOP.kn, b: SHOP.beds })) === shop2, 'после перезагрузки лавка на месте');
-    ok(await page.evaluate(() => PUZ.max === 4 && PUZ.stars[3] === 3), 'после перезагрузки звёзды на месте');
+    ok(await page.evaluate(() => Object.keys(PUZ.stars).length === 3 && PUZ.stars[3] === 3), 'после перезагрузки звёзды на месте');
     ok(await page.evaluate(() => JSON.stringify(MG.g)) === mg1, 'после перезагрузки поле слияния на месте');
     ok(await page.evaluate(() => UI.tab) === 'merge', 'после перезагрузки открыт тот же режим');
     // сброс режима — через подтверждение

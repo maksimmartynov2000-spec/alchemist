@@ -5,7 +5,8 @@ const { shopBot, SHOP_NAMES } = require('./shopbot');
 const W = load(['SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', 'USES', 'GLYPH', 'CATS', 'pairKey', 'seedRnd',
   'discNew', 'discMix', 'discSanitize', 'discHint', 'discOpen', 'discOpenAny', 'discHas',
   ...SHOP_NAMES, 'AX_CODE', 'ING_CAP', 'KINDS_N', 'TECH_KN',
-  'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_FINAL', 'PUZ_FORCED', 'puzLevel', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
+  'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_LEVELS', 'PUZ_CHAPTERS', 'puzCh', 'puzLevel', 'puzPack', 'puzUnpack', 'puzS0', 'puzRaw', 'puzNoRoom', 'puzDump', 'puzBlots', 'puzOut', 'puzOuts', 'puzPerm', 'puzLuck', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
+  'botPar', 'botAll', 'botFit', 'botOut', 'botStars',
   'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName', 'RIDDLE', 'NOTES', 'discRiddles', 'discMark', 'discTried', 'discPack']);
 const QUICK = process.argv.includes('quick');
 let fails = 0, checks = 0;
@@ -298,43 +299,99 @@ part('Лавка: партии бота');
 }
 
 // ---------- головоломки ----------
-part('Головоломки: каждый уровень решается, рецепты «Открытий» не выдают');
+part('Головоломки: свой мир, рецепты «Открытий» не выдают');
 {
-  const norm = (n) => n.toLowerCase().replace(/ё/g, 'е');
-  const open = new Set(W.SUBS.map((x) => norm(x.name))), mine = new Set(), pairs = new Set();
+  const norm = (x) => x.toLowerCase().replace(/ё/g, 'е'), open = new Set(W.SUBS.map((s) => norm(s.name))), mine = new Set(), pairs = new Set();
   W.PSUBS.forEach((x) => {
     ok(!open.has(norm(x.name)), 'вещество головоломок есть в «Открытиях»: ' + x.name);
     ok(!mine.has(norm(x.name)), 'повтор названия: ' + x.name); mine.add(norm(x.name));
     ok(W.GLYPH[x.g] && /^#[0-9a-f]{6}$/i.test(x.c), 'знак и цвет: ' + x.id);
     ok(W.PMAKES[x.id].length === Math.min(2, W.PDEPTH[x.id]), 'рецептов у вещества головоломок: ' + x.id);
-    for (const r of W.PMAKES[x.id]) { ok(W.PSUB[r.a] && W.PSUB[r.b] && W.PDEPTH[r.a] < W.PDEPTH[x.id] && W.PDEPTH[r.b] < W.PDEPTH[x.id], 'рецепт головоломок ' + r.k); ok(!pairs.has(r.k), 'пара повторяется ' + r.k); pairs.add(r.k); }
+    for (const r of W.PMAKES[x.id]) { ok(W.PSUB[r.a] && W.PSUB[r.b] && W.PDEPTH[r.a] < W.PDEPTH[x.id] && W.PDEPTH[r.b] < W.PDEPTH[x.id], 'рецепт головоломок ' + r.k); ok(!pairs.has(r.k), 'пара дважды: ' + r.k); pairs.add(r.k); }
   });
-  const last = QUICK ? 30 : W.PUZ_FINAL + 20;
-  const targets = {};
-  for (let L = 1; L <= last; L++) {
-    const lvl = W.puzLevel(L);
-    const d = W.puzSolve(lvl, lvl.start);
-    ok(Number.isInteger(d) && d > 0, 'уровень ' + L + ' не решается');
-    ok(d === lvl.min, 'уровень ' + L + ': кратчайшее ' + d + ', записано ' + lvl.min);
-    ok(!W.puzWon(lvl, lvl.start), 'уровень ' + L + ' решён с самого начала');
-    for (const q of lvl.rules) ok(W.PSUB[q.a] && W.PSUB[q.b] && W.PSUB[q.out], 'уровень ' + L + ': правило с неизвестным веществом');
-    if (W.PUZ_FORCED[L]) ok(lvl.target === W.PUZ_FORCED[L], 'уровень ' + L + ' должен вести к ' + W.PUZ_FORCED[L]);
-    ok(JSON.stringify(W.puzLevel(L)) === JSON.stringify(lvl), 'уровень ' + L + ' не повторяется одинаково');
-    // проходим жадно по кратчайшему пути
-    let inv = { ...lvl.start }, steps = 0;
-    while (!W.puzWon(lvl, inv) && steps < 40) {
-      const dd = W.puzSolve(lvl, inv);
-      const q = lvl.rules.find((r) => W.puzCan(inv, r) && W.puzSolve(lvl, W.puzApply(inv, r)) === dd - 1);
-      if (!q) break;
-      inv = W.puzApply(inv, q); steps++;
+  ok(!open.has('пустышка'), 'Пустышки в «Открытиях» нет');
+}
+part('Головоломки: уровни всех глав');
+{
+  ok(W.PUZ_LEVELS.length === 60 && W.PUZ_CHAPTERS.length === 6, 'уровней 60, глав 6');
+  const reg = {}, uses = {}, KIND = [['mix'], ['mix'], ['bot'], ['mix'], ['mix'], ['mix', 'bot']], luck = [];
+  // одинаковая пара во всех уровнях даёт одно и то же; что в «склянках» не смешивается, не смешивается нигде
+  const same = (L, k, out) => { ok(!(k in reg) || reg[k] === out, 'уровень ' + L + ': пара ' + k + ' в другом уровне даёт другое'); reg[k] = out; };
+  for (const r of W.PRECIPES) reg[r.k] = r.out;
+  for (let L = 1; L <= 60; L++) {
+    const l = W.puzLevel(L), c = W.puzCh(L), ids = W.puzItems(l);
+    ok(W.puzPack(l) === W.PUZ_LEVELS[L - 1], 'уровень ' + L + ': запись и чтение совпадают');
+    ok(KIND[c - 1].includes(l.kind) && ids.every((id) => W.PSUB[id]), 'уровень ' + L + ': вещества и вид');
+    ok(new Set(l.rules.map((q) => q.k)).size === l.rules.length, 'уровень ' + L + ': пара в правилах один раз');
+    for (const q of l.rules) same(L, q.k, q.out);
+    if (l.kind === 'bot') {
+      const kinds = [...new Set(l.items.concat(l.help || []))];
+      for (const x of kinds) for (const y of kinds) if (x !== y || l.items.filter((z) => z === x).length > 1) same(L, W.pairKey(x, y), W.botOut(l, x, y));
+      if (!QUICK || L <= 27) ok(W.botPar(l, 6) === l.min, 'склянки ' + L + ': хватит ' + W.botPar(l, 6) + ' опытов, записано ' + l.min);
+      ok(l.min >= 2 && l.lim === l.min + 2 && (!l.dose || l.items.length * l.dose >= l.min), 'склянки ' + L + ': пределы');
+      if (l.items.includes('pust')) ok(!l.rules.some((q) => q.a === 'pust' || q.b === 'pust'), 'Пустышка ни с чем не смешивается');
+      continue;
     }
-    ok(W.puzWon(lvl, inv) && steps === lvl.min, 'уровень ' + L + ' не проходится по шагам');
-    if (L <= W.PUZ_FINAL) targets[lvl.target] = (targets[lvl.target] || 0) + 1;
+    uses[l.target] = (uses[l.target] || 0) + 1;
+    const blots = W.puzBlots(l), d = W.puzSolve(l), k = W.puzLuck(l);
+    ok(d === l.min && d >= 2, 'уровень ' + L + ': решение ' + d + ', записано ' + l.min);
+    ok(!Object.keys(l.life).some((id) => id in l.start) && !(l.target in l.life), 'уровень ' + L + ': портится только сваренное, цель — нет');
+    ok(!l.rules.some((q) => q.out in l.start), 'уровень ' + L + ': запасы не варятся');
+    const x = [0, l.cap ? 0 : 1, 0, Object.keys(l.life).length ? 0 : 1, blots.length ? 0 : 1, 0][c - 1];
+    ok(!x, 'уровень ' + L + ': есть правило своей главы');
+    if (c === 6) ok((l.cap ? 1 : 0) + (Object.keys(l.life).length ? 1 : 0) + (blots.length ? 1 : 0) >= 2, 'уровень ' + L + ': два правила сразу');
+    luck.push([L, k.p]);
+    // правило главы мешает: без него тот же уровень решался бы короче или наугад чаще
+    if (l.cap) ok(W.puzLuck({ ...l, cap: 0 }).p > k.p, 'уровень ' + L + ': тесный стол мешает');
+    if (Object.keys(l.life).length) ok(W.puzLuck({ ...l, life: {} }).p > k.p, 'уровень ' + L + ': порча мешает');
+    // проходим по решателю: каждый шаг приближает к цели (кляксы — при трёх разных раскладках)
+    for (let t = 0; t < (blots.length ? 3 : 1); t++) {
+      const perm = W.puzPerm(l, W.seedRnd(L * 10 + t)), know = {};
+      let s = W.puzS0(l), left = l.min, used = 0;
+      while (!W.puzWon(l, s) && used < 30) {
+        let step = null;
+        for (const q of l.rules) { if (!W.puzCan(l, s, q)) continue; const worst = Math.max(...W.puzOuts(l, q, know).map((o) => { const v = W.puzSolve(l, W.puzApply(l, s, q, o), q.blot ? { ...know, [q.k]: o } : know, left); return v < 0 ? 99 : v; })); if (worst < left) { step = q; break; } }
+        if (!step) { const id = Object.keys(s.inv).find((x2) => l.cap && !W.puzRaw(l, x2) && W.puzSolve(l, W.puzDump(s, x2), know, left) === left); if (!id) break; s = W.puzDump(s, id); continue; }
+        const o = W.puzOut(step, perm); if (step.blot) know[step.k] = o;
+        s = W.puzApply(l, s, step, o); used++; const v = W.puzSolve(l, s, know, left); left = v < 0 ? 99 : v;
+      }
+      ok(W.puzWon(l, s) && used <= l.min, 'уровень ' + L + ': проходится за ' + l.min + ', вышло ' + used);
+    }
   }
-  const top = Math.max(...Object.values(targets));
-  ok(top <= 4, 'одна цель повторяется слишком часто: ' + top);
-  ok(W.puzStars(lvl0(), 2, 0) === 3 && W.puzStars(lvl0(), 2, 2) === 2 && W.puzStars(lvl0(), 5, 0) === 1, 'звёзды');
-  function lvl0() { return { min: 2 }; }
+  ok(Object.values(uses).every((n) => n <= 2), 'одна цель — не больше двух раз');
+  // решить наугад к концу главы почти нельзя, а первый уровень главы — просто
+  for (const [L, p] of luck) ok(p <= (L % 10 === 1 ? 0.6 : L % 10 >= 6 || L % 10 === 0 ? 0.15 : 0.35), 'уровень ' + L + ' слишком легко решается наугад: ' + (p * 100).toFixed(0) + '%');
+  console.log('  наугад: 1-й уровень ' + (luck[0][1] * 100).toFixed(0) + '%, 10-й ' + (luck[9][1] * 100).toFixed(1) + '%, 60-й ' + (luck[luck.length - 1][1] * 100).toFixed(1) + '%');
+}
+part('Головоломки: правила стола, порчи, склянок; свободная игра');
+{
+  const U = (t) => W.puzUnpack(t, 0);
+  // тесный стол: нет места — не смешать; вылили — можно; запасы места не занимают
+  const T = U('penka|iskr3.rosin3|iskr+rosin>ship,ship+ship>penka,iskr+iskr>chad|c1|v|m3');
+  let s = W.puzApply(T, W.puzS0(T), T.rules[0]);
+  ok(!W.puzCan(T, s, T.rules[2]) && W.puzNoRoom(T, s, T.rules[2]), 'стол занят: второе не поставить');
+  s = W.puzDump(s, 'ship'); ok(W.puzCan(T, s, T.rules[2]) && !s.inv.ship && s.inv.iskr === 2, 'вылили — место есть, запасы целы');
+  // порча: живёт одно смешивание — на следующем пропадает, если не пошло в дело
+  const V = U('zyb|iskr4.rosin4|iskr+rosin>ship,iskr+iskr>chad,ship+chad>zyb|c0|vship|m3');
+  let v = W.puzApply(V, W.puzS0(V), V.rules[0]); ok(v.vol.ship[0] === 1, 'только сварили — проживёт одно');
+  const w = W.puzApply(V, v, V.rules[1]); ok(!w.inv.ship && w.lost[0] === 'ship', 'не пустили в дело — испортилось');
+  v = W.puzApply(V, W.puzApply(V, W.puzS0(V), V.rules[1]), V.rules[0]); ok(W.puzWon(V, W.puzApply(V, v, V.rules[2])), 'успели — цель есть');
+  ok(W.puzSolve(V) === 3 && W.puzSolve(T) === -1, 'решатель знает про порчу и тесноту');
+  // звёзды
+  ok(W.puzStars({ min: 3 }, 3, 0) === 3 && W.puzStars({ min: 3 }, 3, 2) === 2 && W.puzStars({ min: 3 }, 4, 0) === 2 && W.puzStars({ min: 3 }, 6, 0) === 1 && W.puzStars({ min: 3 }, 3, 9) === 1, 'звёзды варки');
+  ok(W.botStars({ min: 3 }, 3, 1, 0) === 3 && W.botStars({ min: 3 }, 2, 4, 0) === 2 && W.botStars({ min: 3 }, 4, 1, 0) === 2 && W.botStars({ min: 3 }, 3, 1, 1) === 2 && W.botStars({ min: 3 }, 5, 1, 0) === 1, 'звёзды склянок');
+  // склянки: опыты сужают ответ до верного, верная раскладка не выпадает никогда
+  for (const L of [21, 24, 26, 28]) {
+    const l = W.puzLevel(L), r = W.seedRnd(L), all = W.botAll(l), p = r.pick(all), log = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) { log.push({ i, j, out: W.botOut(l, p[i], p[j]) }); const f = W.botFit(l, log, all); ok(f.some((x) => x.join() === p.join()), 'склянки ' + L + ': верный ответ не потерян'); }
+    ok(W.botFit(l, log, all).length === 1, 'склянки ' + L + ': все опыты вместе дают один ответ');
+  }
+  // свободная игра: своя у каждой главы, строится по номеру, решается
+  for (let c = 1; c <= 6; c++) for (let n = 1; n <= (QUICK ? 3 : 14); n++) {
+    const l = W.puzLevel(c * 1000 + n);
+    ok(l && l.min >= 2 && (l.kind === 'bot' ? W.botPar(l, 6) : W.puzSolve(l)) === l.min, 'свободная игра ' + c + '/' + n);
+    ok(c === 3 ? l.kind === 'bot' : c === 2 || c === 6 ? l.cap : c === 4 ? Object.keys(l.life).length : c === 5 ? W.puzBlots(l).length : !l.cap, 'свободная игра ' + c + '/' + n + ': правило главы');
+  }
 }
 
 // ---------- слияние ----------
