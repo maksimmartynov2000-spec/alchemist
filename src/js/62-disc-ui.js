@@ -25,7 +25,7 @@ TABS.disc = {
       + '<section class="lab" id="dLab">'
       + '<div class="mix" id="dMix">' + slot(0) + '<span class="op">+</span>' + slot(1) + '<span class="op">=</span>' + resHtml + '</div>'
       + (!DUI.sel.length && !r ? '<div class="lab-hint">Коснитесь двух веществ ниже</div>' : '')
-      + '<div class="lab-bar"><div class="prog"><div class="muted small">Открыто</div><div class="nowrap"><b>' + n + '</b> <span class="muted small">из ' + total + '</span></div><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div>'
+      + '<div class="prog"><span class="nowrap"><span class="muted small">Открыто</span> <b>' + n + '</b> <span class="muted small">из ' + total + '</span></span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div><div class="lab-bar">'
       + '<button type="button" class="btn sm sq" data-a="discLeft" aria-label="Ещё не открыто"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
       + '<button type="button" class="btn sm" data-a="discHint"' + (D.hints || D.hint ? '' : ' disabled') + '>Подсказка' + (D.hints ? ' · ' + D.hints : '') + '</button>'
       + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div>'

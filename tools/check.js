@@ -61,6 +61,8 @@ let fails = 0;
 const ok = (cond, what) => { if (!cond) { console.log('  ✗ ' + what); fails++; } else if (process.argv.includes('-v')) console.log('  ✓ ' + what); return cond; };
 
 const noSplash = () => { window.__noSplash = 1; };
+// Буквы как на iPhone: шрифт Apple шире здешнего (по скриншоту владельца 22.12.2026: текст на 4 %, заголовки на 18 %), иначе наезды видно только на устройстве
+const appleWidth = () => { const add = () => { const s = document.createElement('style'); s.textContent = '@font-face{font-family:NYlike;src:local("DejaVu Serif Bold");size-adjust:95%}:root{--f-title:NYlike,serif!important}body,button,input{letter-spacing:.32px}.tn span:last-child{letter-spacing:.08px!important}@media(max-width:374px){.tn span:last-child{letter-spacing:-.25px!important}.chips.tight .chip{letter-spacing:0!important}}'; document.head.append(s); }; if (document.head) add(); else document.addEventListener('DOMContentLoaded', add); };
 
 async function layoutOk(page, label, w, h) {
   const r = await page.evaluate(() => {
@@ -74,8 +76,38 @@ async function layoutOk(page, label, w, h) {
       .filter((b) => { const q = b.getBoundingClientRect(); return q.height < 40 || q.width < 40; }).map((b) => (b.textContent.trim().slice(0, 16) || b.className) + ' ' + Math.round(b.getBoundingClientRect().width) + '×' + Math.round(b.getBoundingClientRect().height));
     // текст не вылезает из своей карточки
     const out = [...document.querySelectorAll('.card, .it, .ing, .rule, .cell, .tile, .pot, .bed, .mk2, .fork, .chips, .loot button')].filter((c) => vis(c) && c.scrollWidth > c.clientWidth + 2).map((c) => c.className);
-    return { sw, small, btns, out };
+    // наезды: текст, кнопки, значки и полоски одного слоя не перекрывают друг друга, текст кнопки — внутри кнопки, ничего не обрезано
+    const top = !document.querySelector('#over').hidden ? '#over' : !document.querySelector('#sheet').hidden ? '#sheet' : '#app, .appbar, .tabbar, .tip';
+    const root = [...document.querySelectorAll(top)], B = [], cut = [];
+    const layer = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const q = getComputedStyle(e).position; if (q === 'fixed' || q === 'sticky') return e; } return null; };
+    const clip = (el, q) => { let [l, t, rr, b] = [q.left, q.top, q.right, q.bottom]; for (let e = el; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') { const z = e.getBoundingClientRect(); l = Math.max(l, z.left); rr = Math.min(rr, z.right); t = Math.max(t, z.top); b = Math.min(b, z.bottom); } } return rr - l > 1 && b - t > 1 ? { l, t, r: rr, b } : null; };
+    const inn = [];
+    for (const R of root) {
+      const tw = document.createTreeWalker(R, NodeFilter.SHOW_TEXT); let n;
+      while ((n = tw.nextNode())) {
+        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .tn i, .tn .ck, .tile .dot')) continue; // значок-счётчик поверх рисунка — так и задумано
+        const g = document.createRange(); g.selectNodeContents(n);
+        for (const q of g.getClientRects()) { const c = clip(el, q); if (!c) continue; const pad = (q.height) * 0.2; B.push({ el, l: c.l, r: c.r, t: c.t + pad, b: c.b - pad, x: n.textContent.trim().slice(0, 18), txt: 1 });
+          const bt = el.closest('button, .pill, .req'); if (bt) { const z = bt.getBoundingClientRect(); if ((q.left < z.left - 1 || q.right > z.right + 1) && !bt.matches('.tn')) inn.push(n.textContent.trim().slice(0, 20)); } }
+        if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'hidden' && el.clientWidth) cut.push(n.textContent.trim().slice(0, 24));
+      }
+      for (const el of R.querySelectorAll('button, .med, .pill, .prog-line, .bar, .ib, .slot, input')) { if (!vis(el)) continue; const c = clip(el, el.getBoundingClientRect()); if (c) B.push({ el, ...c, x: (el.className.baseVal ?? el.className) + (el.tagName === 'BUTTON' ? ':' + el.textContent.trim().slice(0, 14) : '') }); }
+    }
+    for (const q of B) q.lay = layer(q.el);
+    B.sort((a, b) => a.t - b.t); const hit = [];
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length && B[j].t < B[i].b - 2; j++) {
+      const a = B[i], b = B[j]; if (a.lay !== b.lay || a.el.contains(b.el) || b.el.contains(a.el) || (!a.txt && !b.txt && !(a.el.tagName === 'BUTTON' && b.el.tagName === 'BUTTON'))) continue;
+      if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) hit.push(a.x + ' × ' + b.x);
+    }
+    // соседние карточки не слипаются
+    const C = [...document.querySelectorAll('.card, .tile, .lab')].filter((c) => vis(c) && root.some((R) => R.contains(c))).map((el) => ({ el, q: el.getBoundingClientRect(), lay: layer(el) })), glue = [];
+    for (const a of C) for (const b of C) if (a !== b && a.lay === b.lay && !a.el.contains(b.el) && !b.el.contains(a.el) && b.q.top >= a.q.top && b.q.top < a.q.bottom + 5 && b.q.top > a.q.bottom - 30 && Math.min(a.q.right, b.q.right) - Math.max(a.q.left, b.q.left) > 20) glue.push(a.el.textContent.trim().slice(0, 14) + ' / ' + b.el.textContent.trim().slice(0, 14));
+    return { glue, sw, small, btns, out, hit: [...new Set(hit)], inn: [...new Set(inn)], cut: [...new Set(cut)] };
   });
+  ok(r.hit.length === 0, `${label}: ничего не наезжает друг на друга — ${r.hit.slice(0, 4).join(' | ')}`);
+  ok(r.glue.length === 0, `${label}: карточки не слипаются — ${r.glue.slice(0, 3).join(' | ')}`);
+  ok(r.inn.length === 0, `${label}: текст помещается в кнопки — ${r.inn.slice(0, 4).join(' | ')}`);
+  ok(r.cut.length === 0, `${label}: текст не обрезан — ${r.cut.slice(0, 4).join(' | ')}`);
   ok(r.sw <= w, `${label}: нет прокрутки вбок (${r.sw} ≤ ${w})`);
   ok(r.small.length === 0, `${label}: нет текста мельче 12px ${[...new Set(r.small)].slice(0, 3).join(', ')}`);
   ok(r.btns.length === 0, `${label}: кнопки не меньше 40px ${r.btns.slice(0, 4).join(' | ')}`);
@@ -116,7 +148,7 @@ const midShop = () => {
   // ---------- вид всех экранов на всех устройствах ----------
   for (const [name, w, h] of DEVICES.filter((d) => on('look-' + d[0]))) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
-    await ctx.addInitScript(noSplash);
+    await ctx.addInitScript(noSplash); await ctx.addInitScript(appleWidth);
     await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries('d1 d2 d3 s5 s6 s7 s8 s9 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 m1 m2 m3 m4'.split(' ').map((k) => [k, 1])))); });
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
@@ -135,6 +167,11 @@ const midShop = () => {
     // открыто всё: все разделы на экране, страница не шире экрана (разделы переносятся на новые строки)
     const disc0 = await page.evaluate(() => { const k = JSON.stringify(DISC); DISC.found = SUBS.map((x) => x.id); render(); return k; });
     await layoutOk(page, `${name} открыто всё`, w, h); await shot('3b-all');
+    await page.evaluate((k) => { DISC = JSON.parse(k); render(); window.scrollTo(0, 0); }, disc0);
+    // подсказка на экране, описание вещества
+    await page.click('[data-a="discHint"]'); await page.waitForTimeout(250); await layoutOk(page, `${name} подсказка`, w, h); await shot('3d-hint');
+    await page.evaluate(() => { const L = SUBS.slice().sort((a, b) => b.name.length + b.d?.length - a.name.length - a.d?.length); DISC.found = SUBS.map((x) => x.id); ACT.discInfo({ dataset: { id: L[0].id } }); }); await page.waitForTimeout(350);
+    await layoutOk(page, `${name} описание вещества`, w, h); await shot('3e-info'); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     await page.evaluate((k) => { DISC = JSON.parse(k); render(); window.scrollTo(0, 0); }, disc0);
     // что ещё не открыто: названия и силуэты, без рецептов
     await page.click('[data-a="discLeft"]'); await page.waitForTimeout(350);
@@ -171,6 +208,14 @@ const midShop = () => {
     }
     for (const t of ['brew', 'rx', 'kind']) { await page.evaluate((x) => { SUI.logT = x; ACT.shopLog(); }, t); await page.waitForTimeout(300); await layoutOk(page, `${name} журнал ${t}`, w, h); if (t !== 'kind') await shot('s-log-' + t); }
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    for (const [q, what] of [["ACT.shopIngInfo({ dataset: { id: 'ognecvet.gu', k: 'ognecvet.gu' } })", 'ингредиент'], ["ACT.shopPotInfo({ dataset: { i: 3 } })", 'зелье на полке'], ["ACT.shopMarket()", 'большой рынок']]) {
+      await page.evaluate(q); await page.waitForTimeout(350); ok(await page.evaluate(() => !document.querySelector('#sheet').hidden), `${name}: окно «${what}» открылось`);
+      await layoutOk(page, `${name} ${what}`, w, h); await shot('s-w-' + { 'ингредиент': 'ing', 'зелье на полке': 'pot', 'большой рынок': 'mk' }[what]); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    }
+    // большие числа в верхней строке
+    const big = await page.evaluate(() => { const k = [SHOP.day, SHOP.gold, SHOP.kn, SHOP.rep]; [SHOP.day, SHOP.gold, SHOP.kn, SHOP.rep] = [248, 128450, 1284, 100]; render(); return k; });
+    await layoutOk(page, `${name} большие числа`, w, h); await shot('s-big');
+    await page.evaluate((k) => { [SHOP.day, SHOP.gold, SHOP.kn, SHOP.rep] = k; render(); }, big);
     await page.evaluate(() => { SHOP.meet = MEETS.reduce((m, x, i) => (x.t.length > MEETS[m].t.length ? i : m), 0); render(); }); await page.waitForTimeout(700);
     await layoutOk(page, `${name} случай в пути`, w, h); await shot('s-meet');
     await page.click('[data-a="shopChA"]'); await page.waitForTimeout(500); await layoutOk(page, `${name} ответ`, w, h);
@@ -189,16 +234,25 @@ const midShop = () => {
     await layoutOk(page, `${name} головоломки`, w, h); await shot('7-puz');
     await page.click('.lv[data-l="1"]'); await page.waitForTimeout(250);
     await layoutOk(page, `${name} уровень`, w, h); await shot('8-level');
+    // уровень со звёздами, много ходов, длинные названия; победа
+    await page.evaluate(() => { PUZ.max = 58; PUZ.stars[57] = 3; ACT.puzPlay({ dataset: { l: 57 } }); PUZ.cur.moves = 24; render(); }); await page.waitForTimeout(250);
+    await layoutOk(page, `${name} уровень 57`, w, h); await page.screenshot({ path: path.join(WORK, `${name}-8b-level57.png`), fullPage: true });
+    await page.evaluate(() => { ACT.puzToList(); render(); }); await page.click('.lv[data-l="1"]'); await page.waitForTimeout(200);
+    for (let k = 0; k < 12; k++) { const i = await page.evaluate(puzNext); if (i < 0) break; await page.click(`.rule[data-i="${i}"]`); await page.waitForTimeout(150); }
+    await page.waitForTimeout(900); ok(await page.isVisible('#over'), `${name}: уровень пройден`); await layoutOk(page, `${name} победа`, w, h); await shot('8c-win');
+    await page.click('[data-a="puzToList"]'); await page.waitForTimeout(200);
     // Слияние: поле целиком видно над нижним меню (кроме самых маленьких экранов)
     await page.click('[data-tab="merge"]'); await page.waitForTimeout(250);
     await layoutOk(page, `${name} слияние`, w, h); await shot('9-merge');
     const fit = await page.evaluate(() => document.querySelector('#mgBoard').getBoundingClientRect().bottom <= document.querySelector('.tabbar').getBoundingClientRect().top);
     if (h >= 700) ok(fit, `${name}: поле слияния целиком на экране`);
+    await page.click('[data-a="mgChains"]'); await page.waitForTimeout(350); await layoutOk(page, `${name} цепочки`, w, h); await shot('9b-chains'); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    await page.evaluate(() => { MG.g.score = 128450; mgOver(); }); await page.waitForTimeout(600); await layoutOk(page, `${name} партия окончена`, w, h); await shot('9c-over');
+    await page.evaluate(() => { closeOver(); render(); }); await page.waitForTimeout(150);
     await page.click('#abSet'); await page.waitForTimeout(350);
     await layoutOk(page, `${name} настройки`, w, h); await shot('10-settings');
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
-    await page.click('#abHelp'); await page.waitForTimeout(350);
-    await layoutOk(page, `${name} правила`, w, h);
+    for (const t of ['disc', 'shop', 'puz', 'merge']) { await page.click(`[data-tab="${t}"]`); await page.waitForTimeout(120); await page.click('#abHelp'); await page.waitForTimeout(350); await layoutOk(page, `${name} правила ${t}`, w, h); await shot('11-help-' + t); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
     ok(errs.length === 0, `${name}: без ошибок JS ${errs.join('; ')}`);
     await ctx.close();
   }
@@ -289,6 +343,8 @@ const midShop = () => {
     await page.click('[data-a="shopTripGo"]'); await page.waitForTimeout(200);
     ok(await page.evaluate(() => SHOP.trips.length) === 1, 'поход: подмастерье ушёл');
     await page.click('#abBack'); await page.waitForTimeout(100);
+    // висячие слова: число со словом, тире не в начале строки, однобуквенные предлоги
+    ok(await page.evaluate(() => { const d = document.createElement('div'); d.textContent = 'Сдано 3 шт. из 5 — к вам и с ним, зелье × 2'; typo(d); return d.textContent; }) === 'Сдано 3\u00a0шт. из\u00a05\u00a0— к\u00a0вам и\u00a0с\u00a0ним, зелье\u00a0×\u00a02', 'надписи: неразрывные пробелы');
     // отдать с полки: подходящее зелье уходит посетителю, неподходящее — нет
     await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
     await page.evaluate(() => { const o = shopCur(SHOP); o.folk = null; o.who = 0; o.req = reqP('D9'); render(); });

@@ -14,6 +14,7 @@ function render() {
   const t = TABS[UI.tab];
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
   t.render();
+  typo($('#app'));
   // место под подсказку внизу, чтобы она не закрывала конец страницы
   const tp = $('#app .tip');
   document.documentElement.style.setProperty('--tip-h', tp ? tp.offsetHeight + 12 + 'px' : '0px');
@@ -26,11 +27,25 @@ function go(tab) {
   render();
 }
 
+// ---------- висячие слова ----------
+// Число не отрывается от своего слова («4 шт.»), тире не начинает строку, однобуквенные «в», «к», «с» не остаются в конце строки.
+function typo(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const t = n.data; if (t.length < 3 || !/[а-яё]/i.test(t)) continue;
+    // «от 3», «день 33», «зелье × 2», «· 5» — тоже вместе
+    const r = t.replace(/(\d) (?=[а-яё])/gi, '$1\u00a0').replace(/ ([—–·]) /g, '\u00a0$1 ').replace(/ × ?(?=\d)/g, '\u00a0×\u00a0').replace(/(^|[ \u00a0(«])(от|до|на|из|за|ещё|день) (?=\d)/gi, '$1$2\u00a0')
+      .replace(/([вксоуиая]) (?=\S)/gi, (m, c, i, str) => (!i || /[\s(«]/.test(str[i - 1]) ? c + '\u00a0' : m));
+    if (r !== t) n.data = r;
+  }
+}
+
 // ---------- всплывашка ----------
 let toastT = 0;
 function toast(msg, ms) {
   const el = $('#toast');
   el.textContent = msg;
+  typo(el);
   el.hidden = false;
   clearTimeout(toastT);
   toastT = setTimeout(() => { el.hidden = true; }, ms || 2200);
@@ -56,9 +71,11 @@ ACT.tipsAgain = () => { TIPS_SEEN = {}; store.set('tips', TIPS_SEEN); closeSheet
 
 // ---------- окно снизу ----------
 function openSheet(title, html, cls) {
+  if (!UI.sheet) $('#toast').hidden = true; // прежняя надпись не закрывает новое окно
   const sh = $('#sheet');
   sh.className = 'sheet' + (cls ? ' ' + cls : '');
   sh.innerHTML = '<div class="sh-grip"></div><div class="sh-head"><h2>' + esc(title) + '</h2><button type="button" class="sh-x" data-a="closeSheet" aria-label="Закрыть">✕</button></div>' + html;
+  typo(sh);
   sh.hidden = false;
   $('#veil').hidden = false;
   sh.scrollTop = 0;
@@ -76,6 +93,7 @@ let overCb = null;
 function showOver(html, onClose, sound, lock) {
   const el = $('#over');
   el.innerHTML = '<div class="ov-in">' + html + '</div>';
+  typo(el);
   el.hidden = false;
   UI.over = true;
   UI.overLock = !!lock; // выбор: закрывается только кнопкой
