@@ -5,7 +5,10 @@
 // ?scene=1…6 — нужная сцена (для проверок). После загрузки и не раньше 5-й секунды — «Коснитесь, чтобы начать».
 const SPLASH_MS = 10000, SPLASH_TAP_MS = 5000;
 const SPLASH_SCENES = [['iskr', 'rosin', 'ship'], ['iney', 'pesch', 'hrupka'], ['surik', 'olifa', 'pozol'], ['drema', 'blag', 'greza'], ['pruzh', 'morok', 'chasy'], ['edin', 'serdce', 'magist']];
-const SPLASH = { t0: (window.performance && performance.timeOrigin) ? Date.now() - performance.now() : Date.now(), loaded: false, done: false, scene: 0 };
+const SPLASH = { t0: Date.now(), clock: null, loaded: false, done: false, scene: 0 };
+// Одни часы на всё: сцена, надписи, полоса загрузки, «Коснитесь» и закрытие. Часы — анимация самой полосы, она начинается в один миг со сценой;
+// при «уменьшении движения» анимаций нет — тогда просто время от начала сцены.
+const splashNow = () => { const c = SPLASH.clock && SPLASH.clock.currentTime; return c === null || c === undefined ? Date.now() - SPLASH.t0 : +c; };
 
 function splashPick() {
   const forced = +(new URLSearchParams(location.search).get('scene') || 0);
@@ -16,8 +19,9 @@ function splashPick() {
   store.set('splash', i);
   return i;
 }
-// время по сцене, секунды: первое вещество в котле, второе, вспышка
-const SP_A = 2.5, SP_B = 3.6, SP_R = 4.45;
+// Время по сцене, секунды: первое вещество коснулось варева, второе, вспышка, название игры. Всё остальное — здесь и в style.css
+// (--ta, --tb, --tr, --tt) — считается от них: слово на свитке появляется в тот же миг, что и его событие в котле.
+const SP_A = 2.2, SP_B = 3.2, SP_R = 3.9, SP_T = 4.6;
 
 // раскладка: u — пикселей в единице мира, (ox, oy) — где на экране горло котла. Пересчитывается при повороте экрана.
 function splashLayout() {
@@ -53,11 +57,11 @@ function splashRun() {
   const at = (d, t) => 'animation-delay:' + n1(d) + 's;' + (t ? 'animation-duration:' + n1(t) + 's;' : '');
   // вещество: висит сбоку с подписью, потом по дуге падает в котёл; за ним — искры того же пути
   const item = (id, c, sx, show, hit) => {
-    const go = hit - 0.95, v = '--dx:' + sx * 13.2 + 'em;--dy:-15em;';
+    const go = hit - 0.91, v = '--dx:' + sx * 13.2 + 'em;--dy:-15em;';
     return many(6, (k) => '<div class="sp-fx" style="' + v + at(go + 0.05 + k * 0.045) + '"><div class="sp-fy" style="' + v + at(go + 0.05 + k * 0.045) + '">' + P('sp-tr', (R() - 0.5) * 22, (R() - 0.5) * 22, 15 - k * 1.7, 15 - k * 1.7, spSpark(c), at(go + k * 0.045)) + '</div></div>')
       + '<div class="sp-fx" style="' + v + at(go) + '"><div class="sp-fy" style="' + v + at(go) + '"><div class="sp-show" style="' + at(show) + '">'
-      + P('sp-hal', 0, 0, 150, 150, '', '--c:' + c) + '<div class="sp-it">' + medP(id) + '</div></div></div></div>'
-      + P('sp-nm', sx * 132, -99, 130, 22, '<span>' + esc(PSUB[id].name) + '</span>', '--in:' + n1(show + 0.15) + 's;--out:' + n1(go - 0.1) + 's');
+      + P('sp-hal', 0, 0, 150, 150, '', '--c:' + c) + '<div class="sp-it">' + medP(id) + '</div>'
+      + P('sp-nm', 0, 51, 130, 22, '<span>' + esc(PSUB[id].name) + '</span>', at(hit - 0.34)) + '</div></div></div>'; // подпись летит вместе с веществом и гаснет у самого варева
   };
   // всплеск: капли по дугам и круги на поверхности
   const splash = (t, c, n, pow) => many(n, (k) => { const q = (k + 0.5) / n * 2 - 1, x = q * (3.5 + 6.5 * pow) + (R() - 0.5) * 2, y = -(5 + (1 - q * q) * 9 * pow + R() * 3), s = 5 + R() * 6; return '<div class="sp-dx" style="--x:' + n1(x) + 'em;' + at(t + R() * 0.06, 0.8 + pow * 0.12) + '">' + P('sp-dy', q * 14, 0, s, s * 1.25, '', '--c:' + c + ';--y:' + n1(y) + 'em;' + at(t + R() * 0.03, 0.8 + pow * 0.12)) + '</div>'; })
@@ -72,11 +76,11 @@ function splashRun() {
     + P('sp-col', 0, -205, 300, 430, spColumn(cr)) + P('sp-rays', 0, -205, 380, 380, '', '--c:' + cr) + P('sp-circ', 0, -205, 218, 218, '<div class="sp-rot">' + spCircle('#ffd78a') + '</div>')
     // очаг и задние языки
     + [[-46, 74, 0], [-18, 92, 0.3], [14, 86, 0.15], [44, 76, 0.45]].map((f, k) => P('sp-fl', f[0], 192 - f[1] / 2, f[1] * 0.62, f[1], spFlame('b' + k, k), at(-f[2] * 2, 0.62 + f[2] * 0.5))).join('')
-    + '<div class="sp-sh">' + caul(spCaulBack()) + [['l1', ca, SP_A], ['l2', cb, SP_B], ['l3', cr, SP_R - 0.35]].map((l, k) => P('sp-liq l' + (k + 1), 0, 5, 200, 40, spLiquid(l[1], 'spL' + k), at(l[2]))).join('')
+    + '<div class="sp-sh">' + caul(spCaulBack()) + [['l1', ca, SP_A - 0.05], ['l2', cb, SP_B - 0.05], ['l3', cr, SP_R - 0.05]].map((l, k) => P('sp-liq l' + (k + 1), 0, 5, 200, 40, spLiquid(l[1], 'spL' + k), at(l[2]))).join('')
     + '<div class="sp-sw"><div>' + spSwirl() + '</div></div>' + many(9, (k) => P('sp-bub', (R() - 0.5) * 150, 3 + (R() - 0.5) * 10, 9 + R() * 9, 7 + R() * 6, '', '--c:' + (k % 2 ? cr : cb) + ';' + at(1 + k * 0.21, 1.1 + R() * 0.7))) + '</div>'
     // всё, что падает в котёл и поднимается из него: ниже поверхности не видно
-    + '<div class="sp-clip"><div class="sp-org">' + item(a, ca, -1, 0.9, SP_A) + item(b, cb, 1, 1.25, SP_B) + '<div class="sp-r" id="spR" style="--c:' + cr + '"><div class="sp-hov">' + P('sp-hal', 0, 0, 230, 230, '', '--c:' + cr) + '<div class="sp-it big">' + medP(r) + '</div></div></div></div></div>'
-    + splash(SP_A - 0.14, ca, 9, 0.75) + splash(SP_B - 0.14, cb, 11, 1) + splash(SP_R, cr, 15, 1.5)
+    + '<div class="sp-clip"><div class="sp-org">' + item(a, ca, -1, 0.4, SP_A) + item(b, cb, 1, 0.75, SP_B) + '<div class="sp-r" id="spR" style="--c:' + cr + '"><div class="sp-hov">' + P('sp-hal', 0, 0, 230, 230, '', '--c:' + cr) + '<div class="sp-it big">' + medP(r) + '</div></div></div></div></div>'
+    + splash(SP_A - 0.03, ca, 9, 0.75) + splash(SP_B - 0.03, cb, 11, 1) + splash(SP_R, cr, 15, 1.5)
     + P('sp-flash', 0, -20, 460, 460, '', '--c:' + cr)
     + '<div class="sp-sh" id="spCaul">' + caul(spCaulFront()) + caul(spFireLit(), 'sp-lit') + caul(spRunesLit(cr), 'sp-rune') + '</div>'
     // дрова и передние языки
@@ -89,16 +93,22 @@ function splashRun() {
     + many(7, (k) => { const q = (k / 7 + 0.07) * 2 * Math.PI, L = 88 + (k % 3) * 14; return P('sp-tw late', Math.cos(q) * L, -205 + Math.sin(q) * L, 11 + (k % 3) * 4, 11 + (k % 3) * 4, spSpark(k % 2 ? cr : '#ffe2a0'), at(SP_R + 1.4 + k * 0.23, 1.9 + (k % 3) * 0.3)); })
     + '</div><div class="sp-vig"></div>';
 
-  $('#spLbl').innerHTML = [[SP_A, esc(PSUB[a].name)], [SP_B, '+ ' + esc(PSUB[b].name)], [SP_R + 0.8, '= <b>' + esc(PSUB[r].name) + '</b>']].map((w) => '<span style="' + at(w[0]) + '">' + w[1] + '</span>').join(' ');
-  $('#spTitle').innerHTML = [...'Алхимик'].map((ch, k) => '<span style="' + at(5.5 + k * 0.09) + '">' + ch + '</span>').join('');
+  $('#spLbl').innerHTML = [[SP_A - 0.05, esc(PSUB[a].name)], [SP_B - 0.05, '+ ' + esc(PSUB[b].name)], [SP_R, '= <b>' + esc(PSUB[r].name) + '</b>']].map((w) => '<span style="' + at(w[0]) + '">' + w[1] + '</span>').join(' ');
+  $('#spTitle').innerHTML = [...'Алхимик'].map((ch, k) => '<span style="' + at(SP_T + k * 0.06) + '">' + ch + '</span>').join('');
+  // с классом go всё начинается разом: и нарисованное здесь, и то, что уже было на странице (свиток, название, полоса)
+  const el = $('#splash'), bar = $('.sp-bar>i', el);
+  for (const [k, t] of [['--ta', SP_A], ['--tb', SP_B], ['--tr', SP_R], ['--tt', SP_T]]) el.style.setProperty(k, t + 's');
+  SPLASH.t0 = Date.now();
+  el.classList.add('go');
   splashLayout();
+  SPLASH.clock = bar.getAnimations ? bar.getAnimations()[0] || null : null;
   window.addEventListener('resize', splashLayout);
-  $('#splash').classList.add('go');
 }
 function splashReady() {
   if (SPLASH.loaded) return;
   SPLASH.loaded = true;
   const el = $('#splash');
+  if (SPLASH.clock && SPLASH.clock.playState === 'paused') SPLASH.clock.play();
   if (el) el.classList.add('loaded');
   splashTick();
 }
@@ -106,10 +116,13 @@ function splashTick() {
   if (SPLASH.done) return;
   const el = $('#splash');
   if (!el) { SPLASH.done = true; return; }
-  const t = Date.now() - SPLASH.t0;
-  if (SPLASH.loaded && t >= SPLASH_MS) { splashHide(); return; }
+  const t = splashNow(), late = Date.now() - SPLASH.t0 > 3 * SPLASH_MS; // late — страховка, если анимации на устройстве почему-то не идут
+  if (SPLASH.loaded && (t >= SPLASH_MS - 1 || late)) { splashHide(); return; }
+  // полоса идёт вместе со сценой и заполняется к её концу; игра ещё не загрузилась — полоса ждёт у девяти десятых
+  if (SPLASH.clock) { if (!SPLASH.loaded && t >= SPLASH_MS * 0.9) SPLASH.clock.pause(); }
+  else $('.sp-bar>i', el).style.transform = 'translateX(' + (Math.min(SPLASH.loaded ? 1 : 0.9, t / SPLASH_MS / 0.98) * 100 - 100).toFixed(1) + '%)';
   if (SPLASH.loaded && t >= SPLASH_TAP_MS) el.classList.add('tap');
-  setTimeout(splashTick, SPLASH.loaded ? Math.min(250, Math.max(30, (t < SPLASH_TAP_MS ? SPLASH_TAP_MS : SPLASH_MS) - t)) : 250);
+  setTimeout(splashTick, Math.min(250, Math.max(30, (t < SPLASH_TAP_MS ? SPLASH_TAP_MS : SPLASH_MS) - t)));
 }
 function splashHide() {
   if (SPLASH.done) return;

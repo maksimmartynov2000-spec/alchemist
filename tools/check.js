@@ -518,7 +518,7 @@ const midShop = () => {
     for (const k of ['rec', 't', 'sub', 'bar', 'tap', 'res', 'caul']) ok(inside(r[k]), `${name}: на экране целиком — ${k}`);
     ok(r.lbl.l >= r.rec.l + 18 && r.lbl.r <= r.rec.r - 18, `${name}: рецепт помещается на свитке (${Math.round(r.lbl.w)} из ${Math.round(r.rec.w)} px)`);
     ok(r.rec.t >= r.caul.b - 1 || r.rec.l >= r.caul.r, `${name}: свиток не закрывает котёл`);
-    ok(r.sub.t >= r.t.b - 3 && r.bar.t >= r.sub.b && r.t.t >= r.rec.b, `${name}: надписи не наезжают друг на друга`);
+    ok(r.sub.t >= r.t.b - 3 && r.bar.t >= r.sub.b && r.t.t >= r.rec.b && r.tap.t >= r.bar.b + 4, `${name}: надписи не наезжают друг на друга`);
     ok(r.subFs >= 13 && r.lblFs >= 15 && r.nmFs >= 13, `${name}: надписи не мельче 13 px, рецепт — 15 (${r.lblFs})`);
     ok(r.caul.w >= Math.min(w, h) * 0.3 && r.res.w >= 74, `${name}: сцена крупная (котёл ${Math.round(r.caul.w)} px)`);
     ok(r.room.w >= w - 1 && r.room.b >= h - 1, `${name}: комната — на весь экран`);
@@ -544,23 +544,39 @@ const midShop = () => {
       await page.goto(url + '?scene=' + k); await page.waitForTimeout(100);
       const props = await page.evaluate(() => { const s = new Set(); for (const a of document.getElementById('splash').getAnimations({ subtree: true })) if (!(a instanceof CSSTransition)) for (const f of a.effect.getKeyframes()) for (const p of Object.keys(f)) s.add(p); for (const p of ['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity']) s.delete(p); return [...s]; });
       ok(props.length === 0, `сцена ${k}: анимируются только transform и opacity ${props.join(', ')}`);
-      const st = {};
-      for (const t of [0.6, 1.8, 3, 4.3, 7]) {
-        st[t] = await page.evaluate((t) => {
-          SPLASH.t0 = Date.now() + 6e4;
-          for (const a of document.getElementById('splash').getAnimations({ subtree: true })) { a.pause(); a.currentTime = t * 1000; }
-          const op = (el) => { let o = 1; for (; el && el.id !== 'splash'; el = el.parentElement) o *= +getComputedStyle(el).opacity; return o; };
-          const clip = document.querySelector('.sp-clip').getBoundingClientRect().bottom; // ниже — под поверхностью варева
-          const up = (el) => op(el) > 0.5 && el.getBoundingClientRect().top < clip - 4;
-          const I = [...document.querySelectorAll('.sp-show .med')], N = [...document.querySelectorAll('.sp-nm')], W = [...document.querySelectorAll('#spLbl span')];
-          return [I.map(up), up(document.querySelector('#spR .med')), N.map((e) => op(e) > 0.5), W.map((e) => op(e) > 0.5)].flat().map(Number).join('');
-        }, t);
-        if (k === 1) await page.screenshot({ path: path.join(WORK, `splash-t${t}.png`) });
+      // когда что видно, по шагам 0,02 с: [появилось, пропало]
+      const T = await page.evaluate(() => {
+        SPLASH.t0 = Date.now() + 6e4; SPLASH.done = true; // заставка сама не закроется
+        const one = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
+        const A = one('#splash').getAnimations({ subtree: true });
+        for (const x of A) x.pause();
+        const op = (el) => { let o = 1; for (; el && el.id !== 'splash'; el = el.parentElement) o *= +getComputedStyle(el).opacity; return o; };
+        const box = (el) => el.getBoundingClientRect(), clip = box(one('.sp-clip')).bottom; // ниже — под поверхностью варева
+        const M = all('.sp-show .med'), N = all('.sp-nm'), W = all('#spLbl span'), L = all('.sp-liq'), S = all('#spTitle span'), R = one('#spR .med'), pp = one('.sp-rec .pp'), bar = one('.sp-bar'), fill = one('.sp-bar>i');
+        const r = { bar: [] }, mark = (k, on, t) => { const x = r[k] = r[k] || []; if (on !== (x.length % 2 === 1)) x.push(+t.toFixed(2)); };
+        for (let t = 0; t <= 10.001; t += 0.02) {
+          for (const x of A) x.currentTime = t * 1000;
+          if (Math.abs(t * 2 - Math.round(t * 2)) < 0.01) r.bar.push(+((box(fill).right - box(bar).left) / box(bar).width).toFixed(2));
+          if (t > 7) continue;
+          for (const i of [0, 1]) { const b = box(M[i]); mark('med' + i, op(M[i]) > 0.5 && b.top < clip, t); mark('hit' + i, (b.top + b.bottom) / 2 > clip, t); mark('name' + i, op(N[i]) > 0.5, t); }
+          for (const i of [0, 1, 2]) { mark('word' + i, op(W[i]) > 0.5, t); mark('liq' + i, op(L[i]) > 0.5, t); }
+          mark('res', box(R).top < clip - 4, t); mark('flash', op(one('.sp-flash')) > 0.5, t); mark('scroll', op(pp) > 0.5 && box(pp).width > 200, t);
+          mark('title0', op(S[0]) > 0.5, t); mark('title1', op(S[S.length - 1]) > 0.5, t); mark('sub', op(one('.sp-sub')) > 0.5, t);
+        }
+        return r;
+      });
+      const near = (x, y, d, what) => ok(Math.abs(x - y) <= d, `сцена ${k}: ${what} — вместе (${x} и ${y} с)`);
+      for (const i of [0, 1]) {
+        near(T['name' + i][0], T['med' + i][0], 0.06, `вещество ${i + 1} и его подпись`);
+        ok(T['name' + i][1] - T['name' + i][0] >= 1.2 && T['name' + i][1] < T['hit' + i][0], `сцена ${k}: подпись ${i + 1} успеваешь прочитать, у варева её уже нет (${T['name' + i].join('–')} с)`);
+        near(T['word' + i][0], T['hit' + i][0], 0.15, `вещество ${i + 1} в вареве и слово на свитке`);
+        near(T['liq' + i][0], T['hit' + i][0], 0.15, `вещество ${i + 1} в вареве и новый цвет`);
       }
-      // первое, второе, результат · имена · слова рецепта
-      const want = { 0.6: '00000000', 1.8: '11001000', 4.3: '00000110', 7: '00100111' };
-      for (const t of [0.6, 1.8, 4.3, 7]) ok(st[t] === want[t], `сцена ${k}, ${t} с: вещества и подписи на месте (${st[t]})`);
-      ok(st[3].startsWith('010') && st[3].endsWith('100'), `сцена ${k}, 3 с: первое уже в котле, второе ещё нет (${st[3]})`);
+      near(T.word2[0], T.res[0], 0.15, 'результат и его имя на свитке'); near(T.flash[0], T.res[0], 0.15, 'вспышка и результат');
+      const order = [T.scroll[0], T.word0[0], T.word1[0], T.word2[0], T.title0[0], T.title1[0], T.sub[0]];
+      ok(order.every((x, i) => !i || x > order[i - 1]) && T.sub[0] <= 5.5, `сцена ${k}: надписи идут по порядку, к «Коснитесь» всё на месте (${order.join(', ')} с)`);
+      ok(T.bar.every((x, i) => Math.abs(x - Math.min(1, i / 2 / 9.8)) < 0.05), `сцена ${k}: полоса заполняется по ходу сцены (${T.bar.filter((x, i) => i % 4 === 0).join(', ')})`);
+      if (k === 1) for (const t of [0.6, 1.8, 3, 4.3, 7]) { await page.evaluate((t) => { for (const x of document.getElementById('splash').getAnimations({ subtree: true })) x.currentTime = t * 1000; }, t); await page.screenshot({ path: path.join(WORK, `splash-t${t}.png`) }); }
     }
     await ctx.close();
   }
@@ -577,6 +593,7 @@ const midShop = () => {
     const t = await page.evaluate(() => performance.now());
     ok(t >= 4990, `«Коснитесь, чтобы начать» — не раньше 5-й секунды (${Math.round(t)} мс)`);
     await page.waitForTimeout(800);
+    ok(await page.evaluate(() => { const b = document.querySelector('.sp-bar').getBoundingClientRect(), i = document.querySelector('.sp-bar>i').getBoundingClientRect(), k = (i.right - b.left) / b.width; return k > 0.45 && k < 0.75 && getComputedStyle(document.querySelector('.sp-tap')).opacity > 0.5; }), '«Коснитесь» — под полосой, полоса при этом на середине');
     await page.screenshot({ path: path.join(WORK, 'splash-tap.png') });
     await page.mouse.click(196, 426);
     await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 3000 }).catch(() => {});
@@ -590,6 +607,27 @@ const midShop = () => {
     ok(t3 >= 9990 && t3 < 12500, `без касания заставка уходит сама через 10 секунд (${Math.round(t3)} мс)`);
     await ctx.close();
   }
+  // полоса в живом времени: идёт вместе со сценой, без загрузки ждёт у девяти десятых
+  if (on('splash')) {
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
+    const page = await ctx.newPage();
+    const bar = () => page.evaluate(() => { const b = document.querySelector('.sp-bar').getBoundingClientRect(), i = document.querySelector('.sp-bar>i').getBoundingClientRect(); return [(i.right - b.left) / b.width, splashNow() / 9800, SPLASH.loaded]; });
+    await page.goto(url + '?scene=3'); await page.waitForTimeout(600);
+    const st = await page.evaluate(() => new Set(document.getElementById('splash').getAnimations({ subtree: true }).map((a) => Math.round(a.startTime))).size);
+    ok(st === 1, `сцена, надписи и полоса начинаются в один миг (${st})`);
+    ok(await page.evaluate(() => { const el = document.getElementById('splash'); el.classList.remove('go'); const n = el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSTransition)).length, v = getComputedStyle(document.querySelector('.sp-rec')).visibility; return n === 0 && v === 'hidden'; }), 'пока сцены нет, надписи скрыты и ничего не начинается');
+    await page.goto(url + '?scene=3'); await page.waitForTimeout(1500);
+    const b1 = await bar();
+    ok(b1[2] && b1[0] < 0.35 && Math.abs(b1[0] - b1[1]) < 0.05, `игра уже загрузилась, а полоса идёт по ходу сцены (${b1[0].toFixed(2)})`);
+    await page.evaluate(() => { SPLASH.loaded = false; SPLASH.clock.currentTime = 8800; });
+    await page.waitForTimeout(1900);
+    const b2 = await bar();
+    ok(b2[0] > 0.85 && b2[0] < 0.97 && await page.evaluate(() => !SPLASH.done), `игра не загрузилась — полоса ждёт, заставка не уходит (${b2[0].toFixed(2)})`);
+    await page.evaluate(() => splashReady());
+    await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 }).catch(() => {});
+    ok(await page.evaluate(() => SPLASH.done && !document.getElementById('splash')), 'загрузилась — полоса дошла до конца, заставка ушла');
+    await ctx.close();
+  }
   // «уменьшение движения»: сразу последний кадр, без анимаций
   if (on('splash')) {
     const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, reducedMotion: 'reduce' });
@@ -599,6 +637,8 @@ const midShop = () => {
     ok(n === 0, `уменьшение движения: на заставке нет анимаций (${n})`);
     ok(await page.evaluate(() => getComputedStyle(document.getElementById('spR')).opacity === '1' && getComputedStyle(document.querySelector('.sp-title')).opacity === '1'), 'уменьшение движения: сразу готовый кадр');
     await page.screenshot({ path: path.join(WORK, 'splash-reduce.png') });
+    const rb = await page.evaluate(async () => { const f = () => { const b = document.querySelector('.sp-bar').getBoundingClientRect(), i = document.querySelector('.sp-bar>i').getBoundingClientRect(); return (i.right - b.left) / b.width; }; const x = f(); await new Promise((r) => setTimeout(r, 1200)); return [x, f()]; });
+    ok(rb[0] < 0.15 && rb[1] > rb[0] + 0.05 && rb[1] < 0.35, `уменьшение движения: полоса всё равно идёт по времени (${rb.map((x) => x.toFixed(2)).join(' → ')})`);
     await ctx.close();
   }
 
