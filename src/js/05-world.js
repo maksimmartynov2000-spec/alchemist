@@ -161,6 +161,46 @@ citrinitas|Цитринитас|stage|#ffd84a|opus|Третья стадия —
 rubedo|Рубедо|stage|#ff4a4a|opus|Четвёртая стадия — покраснение: Великое делание почти завершено.
 stone_ph|Философский камень|philo|#ff4a5a|opus|Цель Великого делания. Превращает свинец в золото и дарует долгую жизнь.
 elixir|Эликсир жизни|bottle|#ff9ad8|opus|Философский камень, растворённый в «воде жизни». Венец алхимии.
+aurora|Северное сияние|aurora|#7af0c0|sky
+comet|Комета|comet|#bfe8ff|sky|Гостья с хвостом. Её появления боялись и записывали в летописи.
+meteor|Метеорит|meteor|#d08a5a|sky|Небесный камень. Самые древние железные клинки ковали из таких.
+hail|Град|hail|#c8e4f4|sky
+river|Река|stream|#4ab0f0|nat
+waterfall|Водопад|waterfall|#7ad0ff|nat
+geyser|Гейзер|geyser|#a8e0e8|nat
+whale|Кит|whale|#6a9ad8|cre
+siren|Русалка|siren|#4ad0a0|cre
+spider|Паук|spider|#a89ab8|cre
+web|Паутина|web|#dfe4ea|nat
+moth|Мотылёк|moth|#e0c8a0|cre
+firefly|Светлячок|firefly|#d8ff6a|cre
+owl|Сова|owl|#d0a878|cre
+cat|Кошка|cat|#f0a85a|cre
+unicorn|Единорог|unicorn|#f4d8ff|cre|Его рогу приписывали силу очищать любую отраву. За него выдавали бивень нарвала.
+dwarf|Гном|dwarf|#e07a4a|cre|У алхимика Парацельса гномы — духи земли: ходят сквозь неё, как мы сквозь воздух.
+gunpowder|Порох|barrel|#b0a498|sub|Китайские алхимики искали с ним бессмертие. Нашли совсем другое.
+firework|Фейерверк|rocket|#ff7ac0|lab
+bell|Колокол|bell|#e8b860|lab
+clock|Часы|clock|#e0c080|lab
+compass|Компас|compass|#ff8a6a|lab|Первые такие приборы делали так: намагниченную иглу пускали плавать в чашке.
+map|Карта|map|#e6cf98|lab
+ship|Корабль|ship|#c89868|lab
+flour|Мука|sack|#f4ecd8|lab
+dough|Тесто|dough|#f0d8a8|lab
+bread|Хлеб|bread|#e0a050|lab
+porcelain|Фарфор|vase|#e8f2ff|lab|Европа не знала его секрета, пока его не открыл алхимик Бётгер, от которого требовали золото.
+lens|Линза|lens|#b8ecff|lab
+telescope|Телескоп|spyglass|#d8a860|lab
+observatory|Обсерватория|dome|#9ab0e8|lab
+perfume|Духи|perfume|#ffa8d8|lab
+tea|Чай|cup|#d89a5a|lab
+garden|Сад|garden|#ff9ab0|nat
+broom|Метла|broom|#c8a060|lab
+salve|Мазь|jar|#c8e0a0|lab
+snowman|Снеговик|snowman|#eef6ff|cre
+cave|Пещера|cave|#8a80a0|nat
+treasure|Клад|chest|#ffcc4a|lab
+dream|Сновидение|dreamc|#b0a8ff|opus|Алхимики записывали сны рядом с опытами: искали в них подсказки.
 `;
 
 // Рецепты: «а+б=в» (порядок а и б не важен). Можно получить одно вещество разными рецептами.
@@ -313,6 +353,50 @@ rubedo+star=stone_ph
 stone_ph+lead=gold
 stone_ph+aquavitae=elixir
 shadow+decoction=invis
+light+cold=aurora
+star+ice=comet
+star+earth=meteor
+ice+storm=hail
+mountain+rain=river
+river+mountain=waterfall
+steam+earth=geyser
+sea+life=whale
+fish+soul=siren
+life+dust=spider
+spider+wall=web
+candle+life=moth
+bee+light=firefly
+bird+book=owl
+life+night=cat
+rainbow+life=unicorn
+life+mountain=dwarf
+sulfur+charcoal=gunpowder
+gunpowder+paper=firework
+bronze+tower=bell
+hourglass+steel=clock
+magnet+water=compass
+compass+paper=map
+logs+sea=ship
+grass+stone=flour
+flour+water=dough
+dough+heat=bread
+clay+ash=porcelain
+glass+light=lens
+lens+sky=telescope
+telescope+tower=observatory
+flower+aquavitae=perfume
+boiling+flower=tea
+flower+flower=garden
+logs+grass=broom
+wax+decoction=salve
+snow+snow=snowman
+mountain+shadow=cave
+gold+cave=treasure
+sleep+soul=dream
+meteor+heat=iron
+river+salt=sea
+garden+bee=honey
+cave+life=bat
 `;
 
 const BASE = ['fire', 'water', 'earth', 'air'];
