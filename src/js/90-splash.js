@@ -132,7 +132,6 @@ function splashHide() {
   el.classList.add('done');
   window.removeEventListener('resize', splashLayout);
   setTimeout(() => { el.remove(); homeCheck(); }, 800);
-  if (SPLASH.after) { const f = SPLASH.after; SPLASH.after = null; f(); }
 }
 function splashBind() {
   const el = $('#splash');

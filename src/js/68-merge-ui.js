@@ -110,7 +110,7 @@ function mgAfter(G, ev, p, prevTop) {
   const q = ev.find((e) => e.k === 'quint');
   if (q) toast('Квинтэссенция ' + MG_CHAINS[q.c].name.toLowerCase() + '! +' + fmt(q.pts), 3000);
   else if (G.top > prevTop && G.top >= 3) toast('Новая вершина: ' + mgName(ev.filter((e) => e.k === 'merge').pop().it) + ' · +' + fmt(pts), 2600);
-  if (G.over) setTimeout(mgOver, 500);
+  if (G.over) { MG.busy = true; setTimeout(() => { MG.busy = false; mgOver(); }, 500); } // busy — чтобы обновление не съело итог партии
 }
 function mgOver() {
   const G = MG.g;
