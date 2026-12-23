@@ -10,7 +10,7 @@ const CATS = [
   { id: 'sub', name: 'Вещества' },
   { id: 'cre', name: 'Существа' },
   { id: 'lab', name: 'Лаборатория' },
-  { id: 'opus', name: 'Великое делание' },
+  { id: 'opus', name: 'Великое делание', s: 'Делание' },
 ];
 
 const SUBS_SRC = `

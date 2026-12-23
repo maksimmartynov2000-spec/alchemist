@@ -79,11 +79,11 @@ part('Открытия: от четырёх стихий до всех веще�
   ok(W.discHeard(d, h1.id)[0] === h1.k && d.hints === 0 && W.discHint(d, W.seedRnd(4)) === null && d.hint.lv === 1, 'подсказка запомнилась как мечта; без подсказок прежняя остаётся');
   d.hints = 2; W.discHint(d, W.seedRnd(4)); const h3 = W.discHint(d, W.seedRnd(4));
   ok(h3.lv === 1 && h3.k !== h1.k && d.hints === 0, 'третья — уже о другом рецепте');
-  // +1 подсказка за 3 открытия
+  // +1 подсказка за 5 открытий
   const e = W.discNew(); e.hints = 0;
   let got = 0; const rr = W.seedRnd(9);
-  while (got < 3) { const op = W.discOpen(e); const q = rr.pick(op); W.discMix(e, q.a, q.b); got++; }
-  ok(e.hints === 1, 'за 3 открытия — одна подсказка, стало ' + e.hints);
+  while (got < 5) { const op = W.discOpen(e); const q = rr.pick(op); W.discMix(e, q.a, q.b); got++; }
+  ok(e.hints === 1, 'за 5 открытий — одна подсказка, стало ' + e.hints);
   // восстановление сохранения
   const bad = W.discSanitize({ found: ['fire', 'nope', 'steam', 'steam'], rec: { 'x+y': 1 }, hints: -3, hint: { k: 'zzz' } });
   ok(bad.found.includes('water') && bad.found.includes('steam') && !bad.found.includes('nope'), 'sanitize: вещества');

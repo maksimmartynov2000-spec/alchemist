@@ -104,7 +104,7 @@ function loadAll() {
 function boot() {
   const params = new URLSearchParams(location.search);
   // после самообновления (?v=) и в проверках (window.__noSplash, ?splash=0) заставки нет
-  const noSplash = window.__noSplash || params.get('splash') === '0' || params.has('v');
+  const noSplash = window.__noSplash || params.get('splash') === '0' || params.has('v') || params.has('copy');
   if (noSplash) { const el = $('#splash'); if (el) el.remove(); SPLASH.done = true; }
   loadAll();
   skinInit();
@@ -119,6 +119,7 @@ function boot() {
     history.replaceState(null, '', location.pathname + location.hash);
     setTimeout(() => toast('Игра обновлена'), 300);
   }
+  if (params.has('copy')) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast('Копия загружена'), 300); }
   if (UPD_ON) {
     setTimeout(() => updCheck(true), 1500);
     setInterval(() => { if (document.visibilityState === 'visible') updCheck(); }, 600000);

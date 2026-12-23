@@ -6,7 +6,7 @@
 //   say: {id: [ключи рецептов]} — о чём вещество уже проговорилось (мечты — 22-disc-dreams.js),
 //   rid: [id] — загадки на открытой странице дневника, solved: [id] — разгаданные, seenN: сколько записей мастера прочитано }
 const DISC_HINTS0 = 3;   // подсказок в начале
-const DISC_HINT_EVERY = 3; // +1 подсказка за каждые 3 открытия
+const DISC_HINT_EVERY = 5; // +1 подсказка за каждые 5 открытий
 const DISC_RID = 3;        // загадок на открытой странице
 const DISC_RID_HINT = 3;   // +1 подсказка за каждые 3 разгаданные
 const SUB_I = Object.fromEntries(SUBS.map((s, i) => [s.id, i]));

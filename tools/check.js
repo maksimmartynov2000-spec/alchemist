@@ -113,6 +113,8 @@ async function layoutOk(page, label, w, h) {
   ok(r.btns.length === 0, `${label}: кнопки не меньше 40px ${r.btns.slice(0, 4).join(' | ')}`);
   ok(r.out.length === 0, `${label}: содержимое не вылезает из карточек ${r.out.slice(0, 3).join(', ')}`);
 }
+// телефон: полка — в окне, на планшете — на странице
+const fromShelf = async (page) => { if (await page.isVisible('[data-a="shopShelf"]')) { await page.click('[data-a="shopShelf"]'); await page.waitForTimeout(350); await page.click('#sheet [data-a="shopFromShelf"]'); } else await page.click('[data-a="shopFromShelf"]'); };
 // утром может случиться встреча или случай у прилавка: выбрать первое и закрыть
 const choose = async (page) => { while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); } };
 // следующее касание в головоломке по решателю: правило, склянка, которую вылить, или -1 — готово
@@ -330,6 +332,20 @@ const midShop = () => {
     await layoutOk(page, `${name} рынок`, w, h); await shot('5-market');
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(200);
+    // листают запасы: между котлом и меню (или подсказкой) остаётся место хотя бы на два ряда, и каждый ингредиент можно достать
+    if (h > 560) {
+      const r = await page.evaluate(async () => {
+        const its = [...document.querySelectorAll('.itm')], seen = new Set(), low = document.querySelector('#app .tip:not(.inl)') || document.querySelector('#tabbar'); let gap = 1e4;
+        for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 30) {
+          window.scrollTo(0, y); await new Promise((f) => requestAnimationFrame(f));
+          for (const b of its) { const q = b.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (e && e.closest('.itm') === b) seen.add(b); }
+          const c = document.querySelector('.cbar'), t = getComputedStyle(c).position === 'sticky' && c.getBoundingClientRect().right > its[0].getBoundingClientRect().left ? c.getBoundingClientRect().bottom : document.querySelector('.appbar').getBoundingClientRect().bottom;
+          gap = Math.round(low.getBoundingClientRect().top - t);
+        }
+        return { all: seen.size === its.length, gap };
+      });
+      ok(r.all, `${name}: каждый ингредиент можно достать`); ok(r.gap >= 200, `${name}: под котлом видно запасы (${r.gap} px)`);
+    }
     for (const id of ['valeriana', 'romashka']) { await page.click(`[data-a="shopPut"][data-id="${id}"]`); await page.waitForTimeout(60); }
     await page.waitForTimeout(400); await page.evaluate(() => window.scrollTo(0, 0));
     await layoutOk(page, `${name} посетитель`, w, h); await shot('6-customer');
@@ -591,21 +607,21 @@ const midShop = () => {
     // на полке — «сонное»: сначала просьба, которой оно не поможет, потом та, которой поможет
     const setSit = (id) => page.evaluate((x) => { const o = shopCur(SHOP), s = SIT[x]; delete o.folk; delete o.due; o.who = CUSTOMERS.findIndex((c) => sitFits(s, c)); o.sit = x; o.core = o.txt = sayFor(s, s.t, CUSTOMERS[o.who].f); o.pat = 4; o.hint = ''; SHOP.fin = null; SHOP.shelf[0] = { v: { son: 4 }, k: 'mak+valeriana' }; render(); }, id);
     await page.evaluate(() => { delete SHOP.eff.son; }); await setSit('st_pyatno'); const fl = await page.evaluate(() => shopCur(SHOP).core);
-    await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
+    await fromShelf(page); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.shelf.length) === 0 && await page.isVisible('.q.ans') && await page.evaluate(() => shopCur(SHOP).pat) === 3, 'полка: не подошло — рассказал, что вышло, и ждать готов меньше');
     ok(await page.isVisible('.named') && await page.evaluate(() => SHOP.eff.son === 2 && potionName(SHOP, { son: 4 }) === 'Сонное зелье'), 'зелье увидели в деле — теперь у него есть имя');
     ok((await page.textContent('.cust .q')).length > 20 && fl.length > 20, 'рассказ на месте');
     await page.screenshot({ path: path.join(WORK, 'shop-no.png') });
     await page.click('[data-a="shopAskGo"]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => shopCur(SHOP).asked && shopCur(SHOP).pat === 2 && document.querySelector('[data-a="shopAskGo"]').disabled), 'расспросить можно один раз');
-    await setSit('st_son'); await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
+    await setSit('st_son'); await fromShelf(page); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.shelf.length === 0 && SHOP.fin.k === 'ok') && await page.isVisible('.fin.ok'), 'полка: подходящее помогло');
     await page.reload(); await page.waitForTimeout(400); ok(await page.isVisible('.fin.ok'), 'карточка исхода переживает перезагрузку');
     await page.click('[data-a="shopFinGo"]'); await page.waitForTimeout(150);
     // серьёзная беда: забрал зелье, назавтра вернулся с рассказом
     if (await page.isVisible('[data-a="shopAskGo"]')) {
       await setSit(await page.evaluate(() => SITS.find((s) => s.big && !s.need.length && s.sol.some((x) => x.e.join() !== 'son') && !s.sol.some((x) => x.e.join() === 'son')).id));
-      await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
+      await fromShelf(page); await page.waitForTimeout(150);
       ok(await page.isVisible('.fin.took') && await page.evaluate(() => SHOP.back.length === 1), 'беда: зелье забрали до завтра'); await page.screenshot({ path: path.join(WORK, 'shop-took.png') });
       await page.click('[data-a="shopFinGo"]'); await page.waitForTimeout(150);
     }
@@ -711,6 +727,10 @@ const midShop = () => {
     await page.click('[data-id="fire"]'); await page.click('[data-id="earth"]'); await page.waitForTimeout(700);
     if (await page.isVisible('#over')) await page.click('#over');
     ok(await tip() === 'd2', 'после первого смешивания — следующая подсказка');
+    // обычное вещество показывается и уходит само; касание закрывает раньше
+    await page.click('[data-id="fire"]'); await page.click('[data-id="air"]'); await page.waitForSelector('#over .ov-name', { timeout: 3000 });
+    await page.waitForTimeout(1500); ok(await page.isVisible('#over .ov-name'), 'новое вещество: показ держится');
+    ok(await page.waitForFunction(() => !UI.over, null, { timeout: 5000 }).then(() => true, () => false), 'новое вещество: показ уходит сам');
     await page.reload(); await page.waitForTimeout(300);
     ok(await tip() === 'd2', 'после перезагрузки: прочитанная не возвращается, непрочитанная на месте');
     await page.click('[data-a="tipOk"]');
@@ -720,13 +740,29 @@ const midShop = () => {
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
     ok(await tip() === 's10', 'лавка днём — подсказка, как понять посетителя');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-guest.png') }); await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150);
-    ok(await tip() === 's7', 'потом — подсказка, как складывать');
-    await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-shop.png') });
-    await page.click('[data-a="tipOk"]');
+    ok(await tip() === '', 'у посетителя — одна подсказка, не две подряд');
     for (const id of ['romashka', 'perec']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
     await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
-    ok(await tip() === 's11', 'сварили — подсказка, что делать дальше');
+    // подсказка про варку — в самой карточке: кнопок не закрывает
+    const free = () => page.evaluate(() => { const b = document.querySelector('.result .btns').getBoundingClientRect(), t = document.querySelector('.result .tip').getBoundingClientRect(); return t.top >= b.bottom - 1; });
+    ok(await tip() === 's7' && await free(), 'мутная водица — подсказка, как складывать');
+    await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-shop.png') });
+    await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopPourGo"]'); await page.waitForTimeout(200);
+    for (const id of ['romashka', 'valeriana']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
+    await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
+    ok(await tip() === 's11' && await free(), 'сварили — подсказка, что делать дальше');
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopShelveGo"]').catch(() => {}); await page.waitForTimeout(200);
+    // просьба остаётся на виду, пока листают запасы
+    const mini = () => page.evaluate(() => { const m = document.querySelector('.askbar').getBoundingClientRect(), e = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return !!(e && e.closest('.askbar')); });
+    ok(!(await mini()), 'посетитель на экране — полоски с просьбой не видно');
+    await page.evaluate(() => { for (const x of INGS.slice(0, 40)) SHOP.inv[x.id] = 3; render(); window.scrollTo(0, 700); }); await page.waitForTimeout(150);
+    ok(await mini() && await page.evaluate(() => document.querySelector('.askbar').textContent.replace(/\u00a0/g, ' ') === shopCur(SHOP).core), 'листают запасы — просьба на виду, над котлом');
+    await page.screenshot({ path: path.join(WORK, 'mini.png') });
+    await page.click('.askbar'); await page.waitForTimeout(700);
+    ok(await page.evaluate(() => window.scrollY === 0), 'касание полоски возвращает к посетителю');
+    await page.click('[data-a="shopShelf"]'); await page.waitForTimeout(350);
+    ok((await page.$$('#sheet [data-a="shopFromShelf"]')).length === 1, 'телефон: полка открывается окном');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     await page.click('#app [data-a="shopMarket"]'); await page.waitForTimeout(450);
     ok(await page.$('#sheet .tip[data-tip="k1"]') && (await page.$$('#sheet .mk2')).length >= 5 && !(await page.$('#sheet .ib')), 'рынок: подсказка, что видно только название');
     await page.screenshot({ path: path.join(WORK, 'tip-market.png') });
@@ -749,6 +785,28 @@ const midShop = () => {
     await page.click('[data-a="tipsAgain"]'); await page.waitForTimeout(300);
     await page.click('[data-tab="disc"]'); await page.waitForTimeout(150);
     ok(await tip() === 'd1', '«Показать заново» в настройках возвращает подсказки');
+    // копия прогресса: сохранить файл, играть дальше, загрузить — и вернуть, как было
+    const nums = () => page.evaluate(() => [DISC.found.length, SHOP.day, Object.keys(TIPS_SEEN).length]), n0 = await nums();
+    await page.click('#abSet'); await page.waitForTimeout(300);
+    await layoutOk(page, 'настройки', 393, 852);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-a="copySave"]')]);
+    const file = path.join(WORK, 'copy.json'); await dl.saveAs(file);
+    ok(/^alchemist-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()) && JSON.parse(fs.readFileSync(file, 'utf8')).d.disc.found.length === n0[0], 'копия: файл со всем прогрессом');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { const r = seedRnd(3); while (DISC.found.length < 20) discMix(DISC, r.pick(DISC.found), r.pick(DISC.found)); SHOP.day = 7; saveDisc(); saveShop(); render(); });
+    const n1 = await nums(), load = async (what) => { await page.click('#abSet'); await page.waitForTimeout(300); const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-a="copyLoad"]')]); await ch.setFiles(what); await page.waitForTimeout(400); };
+    await load({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+    ok(!(await page.isVisible('[data-a="copyGo"]')) && (await page.textContent('#toast')).includes('не копия'), 'копия: чужой файл не принимается');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await load(file);
+    const cmp = (await page.textContent('.copyt')).replace(/\u00a0/g, ' ');
+    ok(cmp.includes('день ' + n0[1]) && cmp.includes('день 7') && JSON.stringify(await nums()) === JSON.stringify(n1), 'копия: сначала видно, что изменится, и ничего ещё не заменено');
+    await layoutOk(page, 'загрузить копию', 393, 852); await page.screenshot({ path: path.join(WORK, 'copy.png') });
+    await Promise.all([page.waitForNavigation(), page.click('[data-a="copyGo"]')]); await page.waitForTimeout(500);
+    ok(JSON.stringify(await nums()) === JSON.stringify(n0) && !/copy=/.test(page.url()) && (await page.textContent('#toast')).includes('Копия загружена'), 'копия: прогресс стал таким, как в файле');
+    await page.click('#abSet'); await page.waitForTimeout(300); await page.click('[data-a="copyBack"]'); await page.waitForTimeout(300);
+    await Promise.all([page.waitForNavigation(), page.click('[data-a="copyGo"]')]); await page.waitForTimeout(500);
+    ok(JSON.stringify(await nums()) === JSON.stringify(n1), 'копия: можно вернуть, как было до загрузки ' + JSON.stringify([n0, n1, await nums()]));
     ok(errs.length === 0, 'подсказки без ошибок JS ' + errs.join('; '));
     await ctx.close();
   }
@@ -896,7 +954,7 @@ const midShop = () => {
     await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 16000 }).catch(() => {});
     const t3 = await page.evaluate(() => performance.now());
     ok(t3 >= 9990 && t3 < 12500, `без касания заставка уходит сама через 10 секунд (${Math.round(t3)} мс)`);
-    ok(await page.evaluate(() => !$('#toast').hidden && $('#toast').textContent.includes('Загляните')), 'после заставки — надпись про дом');
+    ok(await page.evaluate(() => !$('#toast').hidden && $('#toast').textContent.includes('зажглась')), 'после заставки — надпись про дом');
     await ctx.close();
   }
   // полоса в живом времени: идёт вместе со сценой, без загрузки ждёт у девяти десятых

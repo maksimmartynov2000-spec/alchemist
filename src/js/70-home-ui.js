@@ -5,7 +5,7 @@ const HM = { room: '', from: 'disc', say: [], pg: 0, end: '' };
 function saveHome() { store.set('home', HOME); }
 const homeNow = () => ({ lab: DISC.found.length, cab: Object.keys(PUZ.stars).length, shop: SHOP ? techN(SHOP) : 0, cel: mqWins() ? 7 : Math.min(6, MQ.best.far), folk: SHOP ? Object.fromEntries(Object.keys(SHOP.folk).map((k) => [k, SHOP.folk[k].s])) : {} });
 const homeRoomName = (id) => (id === 'hall' ? 'Прихожая' : id === 'attic' ? 'Чердак' : HOME_ROOM[id].name);
-// после каждой отрисовки: не зажглась ли свеча. Надпись — когда на экране нет других окон
+// после каждой отрисовки: не зажглась ли свеча. Надпись — когда виден значок дома и нет других окон
 function homeCheck() {
   if (!HOME) return;
   const add = homeTick(HOME, homeNow());
@@ -13,9 +13,9 @@ function homeCheck() {
   const b = $('#abHome'), n = homeFresh(HOME) + (homeDoor(HOME) && !HOME.end ? 1 : 0);
   b.hidden = UI.tab === 'home' || !!UI.back;
   b.classList.toggle('new', n > 0);
-  if (HM.say.length && !$('#splash') && !UI.over && !UI.sheet && $('#toast').hidden) {
+  if (HM.say.length && !b.hidden && !$('#splash') && !UI.over && !UI.sheet && $('#toast').hidden) {
     const s = HM.say.splice(0), c = s.filter((r) => r !== 'hall');
-    if (UI.tab !== 'home') { toast(c.length && !HOME.intro ? 'В доме зажглась свеча. Загляните: значок дома вверху' : c.length ? 'В доме зажглась свеча: ' + c.map((r) => homeRoomName(r)).join(', ').toLowerCase() : 'Гость вспомнил, кто здесь жил', 3600); sfx('spark'); }
+    if (UI.tab !== 'home') { toast(c.length ? 'В доме зажглась свеча →' : 'Гость вспомнил мастера →', 3600, true); sfx('spark'); }
   }
 }
 function homeOpen() { if (UI.tab !== 'home') HM.from = UI.tab; HM.room = ''; sfx('tap'); go('home'); if (!HOME.intro) homeIntro(0); }
@@ -131,7 +131,7 @@ function homeRoomView() {
   let list = '', note = '';
   if (R) {
     list = R.items.map((x, i) => { const k = homeKey(id, i); return i < H.lit[id] ? homeItem(k, med(x.g, x.c, 'sm'), x.name, H.got[k] ? 'осмотрено' : H.seen[k] ? 'подарок ждёт' : 'появилось недавно', !H.seen[k]) : homeDark(REQ[id](R.need[i])); }).join('');
-    note = '<button type="button" class="btn wide" data-a="homeTo" data-t="' + R.tab + '">Открыть «' + { disc: 'Открытия', puz: 'Головоломки', shop: 'Лавку', merge: 'Слияние' }[R.tab] + '»</button>';
+    note = '<button type="button" class="btn wide" data-a="homeTo" data-t="' + R.tab + '">Перейти в «' + { disc: 'Открытия', puz: 'Головоломки', shop: 'Лавку', merge: 'Слияние' }[R.tab] + '»</button>';
   } else if (id === 'attic') {
     list = HOME_ATTIC.map((x, i) => (i < homeAttic(H) ? homeItem('attic' + i, med('scroll', '#ffb0c0', 'sm'), 'Тетрадь Леи, лист ' + (i + 1), H.seen['attic' + i] ? 'прочитано' : 'ещё не читали', !H.seen['attic' + i]) : homeDark('Темно. Нужно ' + x[0] + ' ' + plural(x[0], 'свеча', 'свечи', 'свечей') + ' в доме, сейчас ' + homeLit(H)))).join('');
   } else {

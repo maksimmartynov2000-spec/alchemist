@@ -10,8 +10,9 @@ TABS.disc = {
     const total = discTotal();
     const n = D.found.length;
     const cats = CATS.filter((c) => D.found.some((id) => SUB[id].cat === c.id));
-    if (DUI.cat !== 'all' && !cats.some((c) => c.id === DUI.cat)) DUI.cat = 'all';
-    const items = D.found.filter((id) => DUI.cat === 'all' || SUB[id].cat === DUI.cat);
+    const use = D.found.filter((id) => !discDone(D, id)), few = n < 12; // пока веществ мало, разделы не нужны
+    if (few || (DUI.cat === 'use' ? !use.length : DUI.cat !== 'all' && !cats.some((c) => c.id === DUI.cat))) DUI.cat = 'all';
+    const items = DUI.cat === 'use' ? use : D.found.filter((id) => DUI.cat === 'all' || SUB[id].cat === DUI.cat);
     // выбрано одно вещество: что с ним уже пробовали — бледнеет, а о чём оно мечтало, видно на пергаменте
     const one = DUI.sel.length === 1 ? DUI.sel[0] : null;
     const slot = (i) => {
@@ -22,17 +23,18 @@ TABS.disc = {
     const r = DUI.res;
     const out = r && r.out ? SUB[r.out] : null;
     const resHtml = '<div class="kot" id="dKot">' + caulHtml(out && out.c) + '<div class="slot res" id="dRes">' + (out ? medSub(r.out) + '<span class="slot-n">' + esc(out.name) + '</span>' : '') + '</div></div>';
-    $('#app').innerHTML = '<div class="disc">'
+    const chip = (c, name, k) => '<button type="button" class="chip' + (DUI.cat === c ? ' on' : '') + '" data-a="discCat" data-c="' + c + '">' + name + '<small>' + k + '</small></button>';
+    $('#app').innerHTML = '<div class="disc"><div class="dside">'
       + '<section class="lab" id="dLab">'
       + '<div class="mix" id="dMix">' + slot(0) + slot(1) + resHtml + '</div>'
       + (!DUI.sel.length && !r ? '<div class="lab-hint">Коснитесь двух веществ ниже</div>' : '')
-      + '<div class="prog"><span class="nowrap"><span class="muted small">Открыто</span> <b>' + n + '</b> <span class="muted small">из ' + total + '</span></span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div><div class="lab-bar">'
+      + discStrip(D, one) + '</section>'
+      + '<div class="dbar"><div class="prog"><span class="nowrap"><span class="muted small">Открыто</span> <b>' + n + '</b> <span class="muted small">из ' + total + '</span></span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div><div class="lab-bar">'
       + '<button type="button" class="btn sm sq" data-a="discLeft" aria-label="Ещё не открыто"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
       + '<button type="button" class="btn sm" data-a="discHint"' + (D.hints || D.hint ? '' : ' disabled') + '>Подсказка' + (D.hints ? ' · ' + D.hints : '') + '</button>'
-      + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div>'
-      + '</section>'
-      + '<section>' + discTips(D) + discStrip(D, one) + '<div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
-      + cats.map((c) => '<button type="button" class="chip' + (DUI.cat === c.id ? ' on' : '') + '" data-a="discCat" data-c="' + c.id + '">' + c.name + '<small>' + D.found.filter((id) => SUB[id].cat === c.id).length + '</small></button>').join('') + '</div>'
+      + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div></div></div>'
+      + '<section>' + discTips(D) + (few ? '' : '<div class="chips">' + chip('all', 'Все', n) + (use.length < n ? chip('use', 'В деле', use.length) : '')
+        + cats.map((c) => chip(c.id, c.s || c.name, D.found.filter((id) => SUB[id].cat === c.id).length)).join('') + '</div>')
       + '<div class="grid cab" id="dGrid">' + items.map((id) => {
         const cls = ['it'];
         if (discDone(D, id)) cls.push('done');
@@ -56,10 +58,10 @@ function cabFill() {
 // одноразовые подсказки «Открытий»
 function discTips(D) {
   return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
-    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка»: кто-нибудь проговорится. Глаз — список того, что ещё не открыто. Долгое касание вещества — описание и рецепты.') : '')
-    || (Object.keys(D.say).length ? tipHtml('d5', 'Пара не подошла — зато вещество проговорилось, чего ему хочется. О ком это оно? Облачко остаётся на веществе, пока желание не сбудется: коснитесь — и оно повторит.') : '')
-    || (D.found.length >= 7 ? tipHtml('d6', 'На пергаменте — загадка из дневника мастера. Она о веществе, которое уже можно получить. Коснитесь — там все загадки и записи.') : '')
-    || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены, его можно не пробовать.') : '');
+    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Глаз — список того, что ещё не открыто.') : '')
+    || (Object.keys(D.say).length ? tipHtml('d5', 'Пара не подошла, зато вещество проговорилось, чего ему хочется. О ком это оно? Облачко останется на нём, пока желание не сбудется.') : '')
+    || (D.found.length >= 7 ? tipHtml('d6', 'На пергаменте — загадка мастера о веществе, которое уже можно получить. Коснитесь — там весь дневник.') : '')
+    || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены. Раздел «В деле» прячет такие. Долгое касание — описание и рецепты.') : '');
 }
 // ---------- дневник мастера ----------
 // полоса пергамента на главном экране режима. Что на ней — по порядку: мечты выбранного вещества; что сказали только что;
@@ -72,7 +74,7 @@ function discPages(D, one) {
   const h = D.hint;
   if (h && !DUI.sel.length && DUI.hint) {
     const l = [Object.assign(say(h.id, h.k), { k: 'Подсказка · ' + SUB[h.id].name })], e = discEcho(h);
-    if (h.lv === 2) l.push(e ? { k: 'Кто-то отзывается', t: e, mute: 1 } : { k: 'Никто не отзывается', t: 'Похоже, ждёт такого же, как само.', mute: 1 });
+    if (h.lv === 2) l.push(e ? { k: SUB[h.id].name + ' · кто-то отзывается', to: h.id, t: e, mute: 1 } : { k: SUB[h.id].name + ' · никто не отзывается', to: h.id, t: 'Похоже, ждёт такого же, как само.', mute: 1 });
     return l;
   }
   return null;
@@ -82,7 +84,7 @@ function discStrip(D, one) {
   const pg = discPages(D, one);
   if (pg) {
     const i = DUI.sk % pg.length, x = pg[i], more = pg.length > 1;
-    return '<div class="rid tells' + (x.mute ? ' mute' : '') + '"><button type="button" class="rid-m" data-a="' + (x.id ? 'discInfo' : more ? 'discSayNext' : 'discHush') + '"' + (x.id ? ' data-id="' + x.id + '"' : '') + '>' + (x.id ? medSub(x.id, 'md') : '') + '<span class="rid-b"><span class="rid-k">' + esc(x.k) + (more ? ' · ' + (i + 1) + ' из ' + pg.length : '') + '</span><span class="rid-t">' + (x.mute ? '' : '«') + esc(x.t) + (x.mute ? '' : '»') + '</span></span></button>'
+    return '<div class="rid tells' + (x.mute ? ' mute' : '') + '"><button type="button" class="rid-m" data-a="' + (x.id ? 'discInfo' : more ? 'discSayNext' : 'discHush') + '"' + (x.id ? ' data-id="' + x.id + '"' : '') + '>' + (x.id || x.to ? medSub(x.id || x.to, 'md' + (x.to ? ' far2' : '')) : '') + '<span class="rid-b"><span class="rid-k">' + esc(x.k) + (more ? ' · ' + (i + 1) + ' из ' + pg.length : '') + '</span><span class="rid-t">' + (x.mute ? '' : '«') + esc(x.t) + (x.mute ? '' : '»') + '</span></span></button>'
       + (more ? '<button type="button" class="rid-n" data-a="discSayNext" aria-label="Дальше">' + nextIco + '</button>' : '') + '</div>';
   }
   const fresh = notesOpen(D.found.length) > D.seenN, n = D.rid.length;
@@ -115,7 +117,7 @@ ACT.discLeft = () => {
     + CATS.map((c) => {
       const all = SUBS.filter((s) => s.cat === c.id), l = all.filter((s) => !discHas(D, s.id));
       if (!l.length) return '';
-      return '<div class="h-sec">' + c.name + ' <span class="small muted" style="font-family:var(--f-body)">' + l.length + ' из ' + all.length + '</span></div><div class="grid">' + l.map((s) => '<div class="it sil">' + med(s.g, '#6b5a4a') + '<span class="nm">' + esc(s.name) + '</span></div>').join('') + '</div>';
+      return '<div class="h-sec">' + c.name + ' <span class="small muted" style="font-family:var(--f-body)">осталось ' + l.length + '</span></div><div class="grid">' + l.map((s) => '<div class="it sil">' + med(s.g, '#6b5a4a') + '<span class="nm">' + esc(s.name) + '</span></div>').join('') + '</div>';
     }).join(''));
 };
 ACT.discCat = (el) => { DUI.cat = el.dataset.c; render(); };
@@ -125,6 +127,7 @@ ACT.discUnsel = (el) => {
 };
 ACT.discPick = (el) => {
   if (DUI.busy) return; // показывается новое вещество
+  $('#toast').hidden = true; // надпись о прошлой паре уже не нужна
   const id = el.dataset.id;
   if (DUI.sel.length >= 2) DUI.sel = [];
   DUI.sel.push(id);
@@ -188,7 +191,7 @@ function discShow(res, a, b) {
       + (s.d ? '<div class="ov-d">' + esc(s.d) + '</div>' : '')
       + '<div class="ov-hint">Коснитесь, чтобы продолжить</div>';
     // сначала вещество всплывает в котле, потом открывается показ
-    const show = () => { DUI.busy = false; showOver(html, () => { if (res.fin && !DISC.fin) discFinale(); else render(); }, res.fin ? 'final' : 'new'); };
+    const show = () => { DUI.busy = false; showOver(html, () => { if (res.fin && !DISC.fin) discFinale(); else render(); }, res.fin ? 'final' : 'new'); if (!res.fin && !res.rid) overAuto(s.d ? 4600 : 2800); };
     if (RM()) show(); else { sfx('bubble'); setTimeout(show, 480); }
   } else if (res.res === 'recipe') {
     sfx('known');
@@ -246,16 +249,18 @@ ACT.discInfo = (el) => {
     + (RIDDLE[id] ? '<div class="h-sec">В дневнике мастера</div><div class="page-p">' + esc(RIDDLE[id]) + '</div>' : '')
     + (tried.length ? '<div class="h-sec">Пробовали, не вышло <span class="small muted" style="font-family:var(--f-body)">' + tried.length + '</span></div><p class="small muted ph">' + tried.map((x) => esc(SUB[x].name)).join(', ') + '</p>' : ''));
 };
-ACT.discBook = () => {
-  const D = DISC;
-  const nrec = Object.keys(D.rec).length;
-  let html = '<p class="muted small" style="margin-top:0">Открыто ' + D.found.length + ' из ' + discTotal() + ' веществ, найдено ' + nrec + ' из ' + RECIPES.length + ' рецептов. Смешиваний: ' + D.mixes + '.</p>';
-  for (const c of CATS) {
-    const ids = D.found.filter((id) => SUB[id].cat === c.id);
-    const all = SUBS.filter((s) => s.cat === c.id).length;
-    if (!ids.length) continue;
-    html += '<div class="h-sec">' + c.name + ' <span class="small muted">' + ids.length + ' / ' + all + '</span></div>';
-    html += ids.map((id) => '<div class="bk-row">' + medSub(id, 'md') + '<div class="grow"><div class="nm">' + esc(SUB[id].name) + '</div><div class="rc">' + (BASE.includes(id) ? 'стихия' : discRecipesOf(id).join(' · ')) + '</div></div></div>').join('');
+// книга: разделы — кнопками, чтобы не листать всё подряд
+ACT.discBook = () => { DUI.book = 'all'; discBookShow(); };
+ACT.discBookC = (el) => { DUI.book = el.dataset.c; sfx('tap'); discBookShow(); };
+function discBookShow() {
+  const D = DISC, cats = CATS.map((c) => ({ c, ids: D.found.filter((id) => SUB[id].cat === c.id), all: SUBS.filter((s) => s.cat === c.id).length })).filter((x) => x.ids.length);
+  const chip = (id, name) => '<button type="button" class="chip' + (DUI.book === id ? ' on' : '') + '" data-a="discBookC" data-c="' + id + '">' + name + '</button>';
+  let html = '<p class="muted small" style="margin-top:0">Открыто ' + D.found.length + ' из ' + discTotal() + ' веществ, найдено ' + Object.keys(D.rec).length + ' из ' + RECIPES.length + ' рецептов. Смешиваний: ' + D.mixes + '.</p>'
+    + (D.found.length < 12 ? '' : '<div class="chips disc">' + chip('all', 'Все') + cats.map((x) => chip(x.c.id, x.c.s || x.c.name)).join('') + '</div>');
+  for (const x of cats) {
+    if (DUI.book !== 'all' && DUI.book !== x.c.id) continue;
+    html += '<div class="h-sec">' + x.c.name + ' <span class="small muted" style="font-family:var(--f-body)">' + x.ids.length + ' из ' + x.all + '</span></div>'
+      + x.ids.map((id) => '<div class="bk-row">' + medSub(id, 'md') + '<div class="grow"><div class="nm">' + esc(SUB[id].name) + '</div><div class="rc">' + (BASE.includes(id) ? 'стихия' : discRecipesOf(id).join(' · ')) + '</div></div></div>').join('');
   }
-  openSheet('Книга алхимика', html);
-};
+  openSheet('Книга алхимика', html, D.found.length < 12 ? '' : 'tall');
+}
