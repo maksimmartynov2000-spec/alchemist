@@ -485,7 +485,7 @@ const midShop = () => {
       if (!p) break;
       await page.click(`[data-a="discPick"][data-id="${p[0]}"]`); await page.waitForTimeout(p[0] === p[1] ? 420 : 60); await page.click(`[data-a="discPick"][data-id="${p[1]}"]`);
       await page.waitForSelector(p[2] === 'say' ? '.rid.tells .med' : '.rid.tells.mute', { timeout: 3000 }).then(() => { kinds[p[2]] = 1; }, () => ok(false, 'мечта: ждали ' + p[2]));
-      if (p[2] === 'say') ok(await page.evaluate(() => { const q = DUI.say, t = document.querySelector('.rid.tells').textContent.replace(/\u00a0/g, ' '); return t.includes(DREAM[q.k][q.id]) && !!document.querySelector('[data-a="discPick"][data-id="' + q.id + '"] .say') && !!(discSanitize(store.get('disc')).say[q.id] || []).includes(q.k); }), 'открытия: мечта видна, запомнена, на веществе облачко');
+      if (p[2] === 'say') ok(await page.evaluate(() => { const q = DUI.say, t = document.querySelector('.rid.tells').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '); return t.includes(DREAM[q.k][q.id]) && !!document.querySelector('[data-a="discPick"][data-id="' + q.id + '"] .say') && !!(discSanitize(store.get('disc')).say[q.id] || []).includes(q.k); }), 'открытия: мечта видна, запомнена, на веществе облачко');
       await page.waitForTimeout(300);
       ok(await page.evaluate((q) => discTried(DISC, q[0], q[1]) && discTried(discSanitize(store.get('disc')), q[0], q[1]), p), 'открытия: проба запомнена и сохранена');
     }
@@ -496,9 +496,11 @@ const midShop = () => {
       const said = await page.evaluate(() => { DISC.seenN = notesOpen(DISC.found.length); DISC.hints = 2; DISC.hint = null; DUI.say = null; DUI.sel = []; render(); return DISC.found.find((x) => discHeard(DISC, x).length); });
       const h0 = await top(); await page.click(`[data-a="discPick"][data-id="${said}"]`); await page.waitForTimeout(100);
       const h1 = await top(); await page.click('[data-a="discHint"]'); await page.waitForTimeout(120);
-      const h2 = await top(), one = await page.evaluate(() => [DISC.hints, document.querySelectorAll('.it.hint').length, document.querySelector('.rid.tells').textContent.replace(/\u00a0/g, ' ').includes(DREAM[DISC.hint.k][DISC.hint.id]), DUI.sel.length]);
+      const h2 = await top(), one = await page.evaluate(() => [DISC.hints, document.querySelectorAll('.it.hint').length, document.querySelector('.rid.tells').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' ').includes(DREAM[DISC.hint.k][DISC.hint.id]), DUI.sel.length]);
+      const lost = await page.evaluate(() => { const el = document.createElement('p'), bad = []; for (const k in DREAM) for (const id in DREAM[k]) { el.textContent = DREAM[k][id]; typo(el); if (el.textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' ') !== DREAM[k][id]) bad.push(k); } return bad; });
+      ok(!lost.length, 'открытия: мечты на экране не искажаются — ' + lost.slice(0, 3));
       await page.click('[data-a="discHint"]'); await page.waitForTimeout(120);
-      const h3 = await top(), two = await page.evaluate(() => { const r = PAIR[DISC.hint.k], id = DISC.hint.id === r.a ? r.b : r.a, t = document.querySelector('.rid.tells').textContent.replace(/\u00a0/g, ' '); return [DISC.hints, DISC.hint.lv, r.a === r.b || (t.includes(discEcho(DISC.hint)) && !t.includes(SUB[id].name)), !!document.querySelector('.rid-n')]; });
+      const h3 = await top(), two = await page.evaluate(() => { const r = PAIR[DISC.hint.k], id = DISC.hint.id === r.a ? r.b : r.a, t = document.querySelector('.rid.tells').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '); return [DISC.hints, DISC.hint.lv, r.a === r.b || (t.includes(discEcho(DISC.hint)) && !t.includes(SUB[id].name)), !!document.querySelector('.rid-n')]; });
       const free = await page.evaluate(() => { DUI.say = { t: SILENCE[0] }; DISC.hints = 1; render(); document.querySelector('[data-a="discHint"]').click(); const a = [DISC.hints, DISC.hint.lv, !!document.querySelector('.rid.tells') && !DUI.say]; DISC.hints = 0; DISC.hint = null; DUI.hint = 0; render(); return a; });
       ok(JSON.stringify(free) === '[1,2,true]', 'открытия: заслонённая подсказка показывается ещё раз бесплатно — ' + JSON.stringify(free));
       ok(Math.max(h0, h1, h2, h3) - Math.min(h0, h1, h2, h3) <= 2, 'открытия: полоса одной высоты — ' + [h0, h1, h2, h3]);
@@ -644,7 +646,7 @@ const midShop = () => {
     ok(await page.evaluate(() => puzOpenL(6) && !puzOpenL(7) && !puzChOpen(2) && [1, 2, 3].every((L) => PUZ.stars[L] === 3)), 'головоломки: три уровня на три звезды, открыты ещё три');
     await page.click('.lv[data-l="4"]'); await page.waitForTimeout(150);
     // цель загадана; «Назвать прямо» — со второго касания, имя видно, три звезды уже не дадут; решённый уровень называет цель сразу
-    const nm4 = await page.evaluate(() => PSUB[puzLevel(4).target].name), goal4 = () => page.evaluate(() => document.querySelector('#app .card').textContent.replace(/\u00a0/g, ' '));
+    const nm4 = await page.evaluate(() => PSUB[puzLevel(4).target].name), goal4 = () => page.evaluate(() => document.querySelector('#app .card').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '));
     ok(!(await goal4()).includes(nm4) && await page.isVisible('.ask .rid-t'), 'головоломки: цель — загадка, имени нет'); await page.click('[data-a="puzTell"]'); await page.waitForTimeout(60);
     ok(!(await goal4()).includes(nm4), 'первое касание только спрашивает'); await page.click('[data-a="puzTell"]'); await page.waitForTimeout(60); ok((await goal4()).includes(nm4) && await page.evaluate(() => PUZ.cur.told === 1), 'второе касание называет цель');
     const i4 = await page.evaluate(puzNext); await page.click(i4);
@@ -756,8 +758,20 @@ const midShop = () => {
     const mini = () => page.evaluate(() => { const m = document.querySelector('.askbar').getBoundingClientRect(), e = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2); return !!(e && e.closest('.askbar')); });
     ok(!(await mini()), 'посетитель на экране — полоски с просьбой не видно');
     await page.evaluate(() => { for (const x of INGS.slice(0, 40)) SHOP.inv[x.id] = 3; render(); window.scrollTo(0, 700); }); await page.waitForTimeout(150);
-    ok(await mini() && await page.evaluate(() => document.querySelector('.askbar').textContent.replace(/\u00a0/g, ' ') === shopCur(SHOP).core), 'листают запасы — просьба на виду, над котлом');
+    ok(await mini() && await page.evaluate(() => document.querySelector('.askbar').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' ') === shopCur(SHOP).core), 'листают запасы — просьба на виду, над котлом');
     await page.screenshot({ path: path.join(WORK, 'mini.png') });
+    ok(await page.evaluate(() => { const s = document.querySelector('.askbar span:last-child'), b = document.querySelector('.askbar').getBoundingClientRect(), q = s.getBoundingClientRect(), c = document.querySelector('.cbar').getBoundingClientRect(); return q.top >= b.top - 1 && q.bottom <= b.bottom + 1 && b.bottom <= c.top + 1; }), 'просьба над котлом видна целиком');
+    // запасы: разделы и поиск
+    const seen = () => page.evaluate(() => [...document.querySelectorAll('#app .itm')].filter((b) => b.offsetParent).map((b) => b.dataset.id));
+    ok((await seen()).length >= 40, 'запасы: сначала видно всё');
+    await page.click('.kinds [data-k="m"]');
+    ok(await seen().then((l) => l.length > 2 && l.length < 12) && await page.evaluate(() => [...document.querySelectorAll('#app .itm')].filter((b) => b.offsetParent).every((b) => ING[keyId(b.dataset.id)].kind === 'm')), 'запасы: раздел «Минералы»');
+    await page.click('.kinds [data-k=""]'); await page.click('#stkQ'); await page.keyboard.type('Мед'); await page.waitForTimeout(100);
+    ok(await seen().then((l) => l.join() === 'med') && await page.evaluate(() => document.activeElement.id === 'stkQ'), 'запасы: поиск («мед» находит «Мёд»), ввод не прерывается');
+    await page.click('#app .itm[data-id="med"]'); await page.waitForTimeout(450);
+    ok(await page.evaluate(() => SHOP.pot.join() === 'med' && document.querySelector('#stkQ').value === 'Мед'), 'запасы: найденное ложится в котёл, поиск остаётся');
+    await page.click('[data-a="stkClear"]'); ok((await seen()).length >= 40, 'запасы: поиск очищен');
+    await page.evaluate(() => { shopTake(SHOP, 0); render(); });
     await page.click('.askbar'); await page.waitForTimeout(700);
     ok(await page.evaluate(() => window.scrollY === 0), 'касание полоски возвращает к посетителю');
     await page.click('[data-a="shopShelf"]'); await page.waitForTimeout(350);

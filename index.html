@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-23·f3957c14">
-<meta name="app-version" content="18">
+<meta name="app-build" content="2026-12-24·80a79025">
+<meta name="app-version" content="19">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -313,8 +313,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* посетитель */
 .cust{display:flex;gap:14px;align-items:flex-start}
 /* просьба на виду: лежит за котлом и выезжает из-за него, когда посетитель уехал вверх */
-.askbar{position:sticky;top:calc(var(--top) + 5px);z-index:4;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:66px;margin:12px 4px -66px;padding:4px 12px 4px 9px;border:1px solid #8a6330;border-radius:13px;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 18px rgba(120,76,24,.38),0 3px 9px rgba(0,0,0,.5);color:#2c1c10;text-align:left;cursor:pointer}
-.askbar .med{--s:38px;flex:none}.askbar span:last-child{min-width:0;font-size:13.5px;line-height:18px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.askbar{position:sticky;top:calc(var(--top) + 5px);z-index:4;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:var(--ask-h,66px);margin:12px 4px calc(-1*var(--ask-h,66px));padding:4px 12px 4px 9px;border:1px solid #8a6330;border-radius:13px;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 18px rgba(120,76,24,.38),0 3px 9px rgba(0,0,0,.5);color:#2c1c10;text-align:left;cursor:pointer}
+.askbar .med{--s:38px;flex:none}.askbar span:last-child{min-width:0;font-size:13.5px;line-height:18px;font-weight:600}.askbar.dense span:last-child{font-size:13px;line-height:16.5px}
 /* посетитель у прилавка: за ним полки, слова — на пергаменте */
 .visit{background-size:auto 100%;background-position:50% 0;background-repeat:repeat-x}
 .cust .med.lg{--s:78px}
@@ -343,7 +343,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .bub{position:absolute;top:30px;left:22%;width:10px;height:9px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#e8fff8,#7fb8ac 45%,#3f7a70);animation:bub 3.1s ease-in infinite}
 .bub:nth-child(2){left:74%;top:44px;width:8px;height:7px;animation-delay:-1.2s}.bub:nth-child(3){left:50%;top:72px;width:12px;height:10px;animation-delay:-2.2s}
 /* котёл остаётся под рукой, пока листаете запасы */
-.askbar+.cbar{top:calc(var(--top) + 76px)!important}
+.askbar+.cbar{top:calc(var(--top) + var(--ask-h,66px) + 10px)!important}
 .cbar{position:sticky;top:calc(var(--top) + 6px);z-index:5;gap:7px;padding:10px 12px 12px;box-shadow:var(--edge),var(--shadow);background:radial-gradient(64% 50% at 50% 56%,rgba(255,140,50,.26),transparent 74%),linear-gradient(180deg,rgba(26,17,11,.55),#1f150e 82%),var(--stone) 50% 0/200px 90px,#1a120d}
 .brewrow{display:flex;gap:12px;align-items:center}
 .brewrow>.btn{flex:1}
@@ -352,7 +352,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 @media (max-width:479px){.cbar .cauld{height:102px;padding-top:12px}.cbar .btn.big{min-height:48px;padding-top:9px;padding-bottom:9px}}
 @media (max-height:560px){.cbar{position:static}.askbar{display:none}.askbar+.cbar{margin-top:12px}}
 /* невысокий экран: просьба в две строки, котёл ниже — чтобы запасам осталось место */
-@media (min-height:561px) and (max-height:720px){.askbar{height:46px;margin-bottom:-46px}.askbar .med{--s:32px}.askbar span:last-child{-webkit-line-clamp:2}.askbar+.cbar{top:calc(var(--top) + 55px)!important}
+@media (min-height:561px) and (max-height:720px){.askbar .med{--s:32px}.askbar span:last-child,.askbar.dense span:last-child{font-size:12.5px;line-height:15px}
   /* над меню висит подсказка — котёл не держим: иначе между ними один ряд запасов */
   #app:has(.tip:not(.inl)) .cbar{position:static;margin-top:12px}#app:has(.tip:not(.inl)) .askbar{display:none}}
 .toshelf{display:none}@media (max-width:699px){.shelfc{display:none}.toshelf{display:inline-block}}@media (max-width:479px){.stk-h:has(.toshelf){margin-left:0!important}.stk-h:has(.toshelf) .grow{display:none}.stk-h:has(.toshelf) .btn{flex:1;padding-left:6px;padding-right:6px}}.toshelf small{margin-left:6px;color:var(--gold2);font-size:14px}
@@ -402,6 +402,15 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .itm .nm{font-size:13.5px;font-weight:600;line-height:1.15;text-align:center;text-wrap:balance}
 .itm .tg{font-size:12px;line-height:1.1;color:#d8c4a4;text-align:center}
 .itm .cnt{position:absolute;right:5px;top:5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#1c110a;border:1px solid #8a5a36;color:var(--gold2);font-style:normal;font-size:13px;font-weight:800;line-height:20px;text-align:center}
+.itm[hidden]{display:none}
+/* поиск и разделы запасов */
+.stockw.many{min-height:62vh}
+.find{position:relative;margin:0 0 8px}.find .ico{position:absolute;left:12px;top:12px;width:20px;height:20px;color:#b89a74;pointer-events:none}
+.find input{width:100%;height:44px;padding:0 48px 0 40px;border-radius:13px;border:1px solid #5a3a24;background:rgba(14,9,6,.86);box-shadow:inset 0 2px 6px rgba(0,0,0,.6);color:var(--ink);font:500 16px/1.2 var(--f-body);-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:#a5927a;opacity:1}.find input:focus{outline:0;border-color:#d99a5e}
+.find-x{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.find-x[hidden]{display:none}
+.chips.kinds{gap:6px;padding-bottom:10px}.chips.kinds .chip{padding:5px 11px;font-size:14px}
+@media (max-width:479px){.chips.kinds{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}.chips.kinds .chip{grid-column:span 3;padding:5px 2px;font-size:13.5px}.chips.kinds .chip:nth-child(n+5){grid-column:span 4}.chips.kinds small{display:none}}
 .itm:active{filter:brightness(1.15)}
 .itm:disabled{opacity:.42}
 .itm.in{opacity:1;border-color:#7fc7b8;box-shadow:0 0 0 1.5px #7fc7b8,0 0 14px rgba(127,199,184,.35)}
@@ -446,8 +455,13 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* полотно исследований — тёмная доска, на которой светятся линии */
 .sci{padding:0 0 8px;border-radius:18px;background:radial-gradient(60% 30% at 50% 30%,rgba(120,150,255,.1),transparent),linear-gradient(180deg,rgba(16,10,7,.9),rgba(14,9,12,.84));box-shadow:0 0 0 1px #5a3a24,inset 0 0 50px rgba(0,0,0,.6)}
 .sci-h{border-radius:18px 18px 0 0}
+.sci-now{padding:12px 14px;margin-bottom:12px}.sci-now>b{color:var(--gold2)}
+.nowl{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-top:9px}
+.nowt{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 8px;border-radius:13px;border:1px solid #5a3a24;background:rgba(16,10,7,.6);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.nowt .med.sm{--s:38px;flex:none}.nowt b{display:block;font-size:14px;line-height:1.15}.nowt .cost{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:3px;font-size:13px;font-weight:700}.nowt .cost>span{display:inline-flex;align-items:center;gap:3px}.nowt .cost .med.xs{--s:17px}@media (max-width:479px){.nowt{padding:6px;gap:7px}.nowt .med.sm{--s:34px}.nowt .cost{gap:2px 7px;font-size:12.5px;letter-spacing:-.2px}.nowt .cost .med.xs{--s:15px}}.nowt .no{color:var(--bad)}
 .sci-g{position:relative;margin-top:6px}
 .sci-g>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sci-g>svg path.go{stroke-width:3.6}
 .sci-g>svg path{fill:none;stroke-width:2.6;vector-effect:non-scaling-stroke}
 .tn{position:absolute;width:16.6667%;height:92px;padding:4px 1px 0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
 .tn .med{--s:48px}
@@ -17752,6 +17766,7 @@ function render() {
   bgUpdate();
   homeCheck();
   typo($('#app'));
+  askFit();
   // длинная реплика — чуть мельче, чтобы полоса дневника не меняла высоту
   const rm = $('#app .rid-m');
   if (rm && rm.offsetHeight > parseFloat(getComputedStyle(rm).minHeight) + 1) rm.classList.add('tight');
@@ -17950,6 +17965,8 @@ function bindUI() {
   });
   const cancel = (e) => { if (e.type !== 'pointermove' || Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) clearTimeout(LP.t); };
   ['pointerup', 'pointercancel', 'pointermove'].forEach((t) => document.addEventListener(t, cancel, { passive: true }));
+  document.addEventListener('input', (e) => { if (e.target.id === 'stkQ') { SUI.sq = e.target.value; stockFilter(); } });
+  window.addEventListener('resize', askFit);
   document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-lp]')) e.preventDefault(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (UI.over) { if (!UI.overLock) closeOver(); } else if (UI.sheet) closeSheet(); }
@@ -19218,16 +19235,53 @@ function shopMorningHtml(S) {
     + (S.back.length ? '<p class="small muted" style="margin:12px 4px 0">Сегодня вернутся вчерашние: ' + S.back.map((o) => custName(o)).join(', ') + '.</p>' : '')
     + (nx ? '<p class="small muted" style="margin:12px 4px 0">С репутацией ' + nx.rep + ' на рынке появится новое.</p>' : '');
 }
+// запасы по разделам и с поиском: когда ингредиентов много (меньше STOCK_MIN — просто плитки).
+// Раздел и слово помнит SUI (sk, sq); плитки только прячутся, поэтому клавиатура при поиске не закрывается
+const STOCK_MIN = 13;
+const STOCK_KINDS = [['h', 'Травы'], ['m', 'Минералы'], ['a', 'Звери'], ['s', 'Диковины'], ['r', 'Редкости'], ['w', 'Походы']];
+const stockNorm = (t) => t.toLowerCase().replace(/ё/g, 'е').trim();
+const stockFits = (k) => (!SUI.sk || ING[keyId(k)].kind === SUI.sk) && (!SUI.sq || stockNorm(keyName(k) + ' ' + (keyM(k) ? keyTags(k) : '')).includes(stockNorm(SUI.sq)));
+function stockWrap(ids, tile) {
+  const many = ids.length >= STOCK_MIN;
+  if (!many || !ids.some((k) => ING[keyId(k)].kind === SUI.sk)) SUI.sk = '';
+  if (!many) SUI.sq = '';
+  const n = (id) => ids.filter((k) => ING[keyId(k)].kind === id).length, any = ids.some(stockFits);
+  return '<div class="stockw' + (many ? ' many' : '') + '">' + (many ? '<div class="find"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="stkQ" type="text" inputmode="search" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Найти по названию" aria-label="Найти в запасах" value="' + esc(SUI.sq || '') + '">'
+    + '<button type="button" class="find-x" data-a="stkClear" aria-label="Очистить"' + (SUI.sq ? '' : ' hidden') + '>✕</button></div>'
+    + '<div class="chips kinds"><button type="button" class="chip' + (SUI.sk ? '' : ' on') + '" data-a="stkKind" data-k="">Всё</button>' + STOCK_KINDS.filter(([k]) => n(k)).map(([k, t]) => '<button type="button" class="chip' + (SUI.sk === k ? ' on' : '') + '" data-a="stkKind" data-k="' + k + '">' + t + '<small>' + n(k) + '</small></button>').join('') + '</div>' : '')
+    + '<div class="stock">' + ids.map((k) => tile(k, stockFits(k) ? '' : ' hidden')).join('') + '</div><p class="muted stk-no"' + (any ? ' hidden' : '') + '>В запасах такого нет.</p></div>';
+}
+function stockFilter() {
+  for (const w of $$('.stockw')) {
+    let any = false;
+    for (const b of w.querySelectorAll('.itm')) { const on = stockFits(b.dataset.id); b.hidden = !on; any = any || on; }
+    w.querySelector('.stk-no').hidden = any;
+    for (const c of w.querySelectorAll('.kinds .chip')) c.classList.toggle('on', c.dataset.k === (SUI.sk || ''));
+    const x = w.querySelector('.find-x'); if (x) x.hidden = !SUI.sq;
+  }
+}
+ACT.stkKind = (el) => { SUI.sk = el.dataset.k; sfx('tap'); stockFilter(); };
+ACT.stkClear = () => { SUI.sq = ''; const q = $('#stkQ'); if (q) q.value = ''; sfx('tap'); stockFilter(); };
+// просьба над котлом видна целиком: полоска растёт под текст (самые длинные рассказы гостей — чуть мельче)
+function askFit() {
+  const b = $('#app .askbar'), root = document.documentElement;
+  if (!b) return;
+  b.classList.remove('dense');
+  root.style.setProperty('--ask-h', '66px');
+  const s = b.querySelector('span:last-child'), need = () => s.scrollHeight + 14;
+  if (need() > 66) b.classList.add('dense');
+  root.style.setProperty('--ask-h', Math.max(46, need()) + 'px');
+}
 // запасы ингредиентов плитками: в котёл (active) или посмотреть. Видно только название и рисунок; долгое касание — что вы о нём знаете
 function shopShelfHtml(S, active) {
   const ids = invKeys(S);
   if (!ids.length) return '<p class="muted">Запасов нет — загляните на рынок.</p>';
   const full = S.pot.length >= shopSlots(S);
-  return '<div class="stock">' + ids.map((k) => {
+  return stockWrap(ids, (k, hid) => {
     const inPot = active && S.pot.includes(k), left = S.inv[k] - (inPot ? S.por : 0), off = active && (full || potHas(S, k) || potLeft(S, k) <= 0);
-    return '<button type="button" class="itm' + (inPot ? ' in' : '') + '" data-a="' + (active ? 'shopPut' : 'shopIngInfo') + '" data-id="' + k + '"' + (active ? ' data-lp="shopIngInfo"' : '') + (off ? ' disabled' : '') + '>'
+    return '<button type="button" class="itm' + (inPot ? ' in' : '') + '" data-a="' + (active ? 'shopPut' : 'shopIngInfo') + '" data-id="' + k + '"' + (active ? ' data-lp="shopIngInfo"' : '') + (off ? ' disabled' : '') + hid + '>'
       + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + left + '</i></button>';
-  }).join('') + '</div>';
+  });
 }
 
 // ---------- котёл (и утром, и при посетителе) ----------
@@ -19545,17 +19599,20 @@ SHOP_VIEWS.sci = {
   html: (S) => {
     const n = techN(S), rk = shopRank(S), nx = RANKS[rk + 1];
     // линии: каждая — от нужного исследования к новому
-    let lines = '';
+    // яркие — те, что ведут к доступному сейчас; пройденное бледнеет, чтобы в переплетении было видно, куда идти дальше
+    const lines = ['', '', ''];
     for (const t of TECHS) for (const id of t.needs) {
       const f = TECH[id], x1 = f.col * 100 + 50, y1 = (f.row - 1) * SCI_H + 50, x2 = t.col * 100 + 50, y2 = (t.row - 1) * SCI_H + 6;
-      const on = !!S.tech[id], c = BRANCHES[f.col].c;
-      lines += '<path d="M' + x1 + ' ' + y1 + (f.col === t.col ? 'V' + y2 : 'C' + x1 + ' ' + (y1 + 46) + ' ' + x2 + ' ' + (y2 - 46) + ' ' + x2 + ' ' + y2) + '" stroke="' + (on ? c : '#6b5a48') + '" stroke-opacity="' + (on ? 0.85 : 0.4) + '"' + (f.col === t.col ? '' : ' stroke-dasharray="' + (on ? '0' : '3 5') + '"') + '/>';
+      const on = !!S.tech[id], c = BRANCHES[f.col].c, z = S.tech[t.id] ? 1 : on && techState(S, t) === 'open' ? 2 : 0;
+      lines[z] += '<path d="M' + x1 + ' ' + y1 + (f.col === t.col ? 'V' + y2 : 'C' + x1 + ' ' + (y1 + 46) + ' ' + x2 + ' ' + (y2 - 46) + ' ' + x2 + ' ' + y2) + '" stroke="' + (on ? c : '#6b5a48') + '" stroke-opacity="' + [0.38, 0.26, 1][z] + '"' + (f.col === t.col ? '' : ' stroke-dasharray="' + (on ? '0' : '3 5') + '"') + (z === 2 ? ' class="go"' : '') + '/>';
     }
+    const now = TECHS.filter((t) => techState(S, t) === 'open').sort((a, b) => a.col - b.col || a.row - b.row);
     return purse(S, 1)
       + '<div class="card sci-top"><div class="row"><div class="grow"><b style="color:var(--gold2)">' + RANKS[rk][1] + '</b><div class="small muted">Изучено ' + n + ' из ' + TECHS.length + (nx ? '. Следующая ступень — «' + nx[1] + '», после ' + nx[0] + ' ' + plural(nx[0], 'исследования', 'исследований', 'исследований') : '') + '</div></div>'
       + (S.today.scroll ? '<span class="small muted" style="text-align:right">Новая рукопись —<br>завтра</span>' : btn('shopScrollGo', 'Рукопись: ' + knN(scrollKn(S)) + ' за ' + goldN(scrollCost(S)), { off: S.gold < scrollCost(S) })) + '</div></div>'
+      + (now.length ? '<div class="card sci-now"><b>Можно изучить сейчас</b><div class="nowl">' + now.map((t) => '<button type="button" class="nowt" data-a="shopTech" data-id="' + t.id + '">' + med(t.g, BRANCHES[t.col].c, 'sm') + '<span class="grow"><b>' + t.name + '</b><span class="cost"><span class="' + (S.kn < t.kn ? 'no' : '') + '">' + knHtml() + t.kn + '</span><span class="' + (S.gold < t.gold ? 'no' : '') + '">' + coinHtml() + fmt(t.gold) + '</span></span></span></button>').join('') + '</div></div>' : '')
       + '<div class="sci"><div class="sci-h">' + BRANCHES.map((b) => '<b style="color:' + b.c + '">' + b.s + '</b>').join('') + '</div>'
-      + '<div class="sci-g" style="height:' + 9 * SCI_H + 'px"><svg viewBox="0 0 600 ' + 9 * SCI_H + '" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>'
+      + '<div class="sci-g" style="height:' + 9 * SCI_H + 'px"><svg viewBox="0 0 600 ' + 9 * SCI_H + '" preserveAspectRatio="none" aria-hidden="true">' + lines.join('') + '</svg>'
       + TECHS.map((t) => {
         const st = techState(S, t), can = st === 'open' && !techWhy(S, t);
         return '<button type="button" class="tn ' + st + (can ? ' can' : '') + (t.work ? ' wk' : '') + '" data-a="shopTech" data-id="' + t.id + '" style="left:' + (t.col * 100 / 6).toFixed(3) + '%;top:' + (t.row - 1) * SCI_H + 'px;--b:' + BRANCHES[t.col].c + '">'
@@ -19602,7 +19659,7 @@ SHOP_VIEWS.work = {
     return '<div class="card"><div class="row"><b class="grow">' + (free ? 'Свободных столов: ' + free : 'Все столы заняты до утра') + '</b><span class="small muted">до ' + jobSize(S) + ' шт. на стол</span></div>' + jobs + '</div>'
       + '<div class="chips" style="margin-top:14px">' + M.map((x) => '<button type="button" class="chip' + (x.id === m.id ? ' on' : '') + '" data-a="shopMeth" data-m="' + x.id + '">' + x.name + '</button>').join('') + '</div>'
       + '<p class="muted" style="margin:2px 4px 10px">' + m.d + '</p>'
-      + (list.length ? '<div class="stock">' + list.map((k) => '<button type="button" class="itm" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + '>' + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + S.inv[k] + '</i></button>').join('') + '</div>'
+      + (list.length ? stockWrap(list, (k, hid) => '<button type="button" class="itm" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + hid + '>' + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + S.inv[k] + '</i></button>')
         : '<p class="muted">В запасах нет ничего, что это изменит.</p>')
       + tipHtml('w1', 'Выберите способ и ингредиент. Здесь только то, что этим способом правда меняется. Работа идёт ночью — готово будет утром.');
   },

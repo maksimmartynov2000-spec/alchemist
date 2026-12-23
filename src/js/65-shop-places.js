@@ -41,17 +41,20 @@ SHOP_VIEWS.sci = {
   html: (S) => {
     const n = techN(S), rk = shopRank(S), nx = RANKS[rk + 1];
     // линии: каждая — от нужного исследования к новому
-    let lines = '';
+    // яркие — те, что ведут к доступному сейчас; пройденное бледнеет, чтобы в переплетении было видно, куда идти дальше
+    const lines = ['', '', ''];
     for (const t of TECHS) for (const id of t.needs) {
       const f = TECH[id], x1 = f.col * 100 + 50, y1 = (f.row - 1) * SCI_H + 50, x2 = t.col * 100 + 50, y2 = (t.row - 1) * SCI_H + 6;
-      const on = !!S.tech[id], c = BRANCHES[f.col].c;
-      lines += '<path d="M' + x1 + ' ' + y1 + (f.col === t.col ? 'V' + y2 : 'C' + x1 + ' ' + (y1 + 46) + ' ' + x2 + ' ' + (y2 - 46) + ' ' + x2 + ' ' + y2) + '" stroke="' + (on ? c : '#6b5a48') + '" stroke-opacity="' + (on ? 0.85 : 0.4) + '"' + (f.col === t.col ? '' : ' stroke-dasharray="' + (on ? '0' : '3 5') + '"') + '/>';
+      const on = !!S.tech[id], c = BRANCHES[f.col].c, z = S.tech[t.id] ? 1 : on && techState(S, t) === 'open' ? 2 : 0;
+      lines[z] += '<path d="M' + x1 + ' ' + y1 + (f.col === t.col ? 'V' + y2 : 'C' + x1 + ' ' + (y1 + 46) + ' ' + x2 + ' ' + (y2 - 46) + ' ' + x2 + ' ' + y2) + '" stroke="' + (on ? c : '#6b5a48') + '" stroke-opacity="' + [0.38, 0.26, 1][z] + '"' + (f.col === t.col ? '' : ' stroke-dasharray="' + (on ? '0' : '3 5') + '"') + (z === 2 ? ' class="go"' : '') + '/>';
     }
+    const now = TECHS.filter((t) => techState(S, t) === 'open').sort((a, b) => a.col - b.col || a.row - b.row);
     return purse(S, 1)
       + '<div class="card sci-top"><div class="row"><div class="grow"><b style="color:var(--gold2)">' + RANKS[rk][1] + '</b><div class="small muted">Изучено ' + n + ' из ' + TECHS.length + (nx ? '. Следующая ступень — «' + nx[1] + '», после ' + nx[0] + ' ' + plural(nx[0], 'исследования', 'исследований', 'исследований') : '') + '</div></div>'
       + (S.today.scroll ? '<span class="small muted" style="text-align:right">Новая рукопись —<br>завтра</span>' : btn('shopScrollGo', 'Рукопись: ' + knN(scrollKn(S)) + ' за ' + goldN(scrollCost(S)), { off: S.gold < scrollCost(S) })) + '</div></div>'
+      + (now.length ? '<div class="card sci-now"><b>Можно изучить сейчас</b><div class="nowl">' + now.map((t) => '<button type="button" class="nowt" data-a="shopTech" data-id="' + t.id + '">' + med(t.g, BRANCHES[t.col].c, 'sm') + '<span class="grow"><b>' + t.name + '</b><span class="cost"><span class="' + (S.kn < t.kn ? 'no' : '') + '">' + knHtml() + t.kn + '</span><span class="' + (S.gold < t.gold ? 'no' : '') + '">' + coinHtml() + fmt(t.gold) + '</span></span></span></button>').join('') + '</div></div>' : '')
       + '<div class="sci"><div class="sci-h">' + BRANCHES.map((b) => '<b style="color:' + b.c + '">' + b.s + '</b>').join('') + '</div>'
-      + '<div class="sci-g" style="height:' + 9 * SCI_H + 'px"><svg viewBox="0 0 600 ' + 9 * SCI_H + '" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>'
+      + '<div class="sci-g" style="height:' + 9 * SCI_H + 'px"><svg viewBox="0 0 600 ' + 9 * SCI_H + '" preserveAspectRatio="none" aria-hidden="true">' + lines.join('') + '</svg>'
       + TECHS.map((t) => {
         const st = techState(S, t), can = st === 'open' && !techWhy(S, t);
         return '<button type="button" class="tn ' + st + (can ? ' can' : '') + (t.work ? ' wk' : '') + '" data-a="shopTech" data-id="' + t.id + '" style="left:' + (t.col * 100 / 6).toFixed(3) + '%;top:' + (t.row - 1) * SCI_H + 'px;--b:' + BRANCHES[t.col].c + '">'
@@ -98,7 +101,7 @@ SHOP_VIEWS.work = {
     return '<div class="card"><div class="row"><b class="grow">' + (free ? 'Свободных столов: ' + free : 'Все столы заняты до утра') + '</b><span class="small muted">до ' + jobSize(S) + ' шт. на стол</span></div>' + jobs + '</div>'
       + '<div class="chips" style="margin-top:14px">' + M.map((x) => '<button type="button" class="chip' + (x.id === m.id ? ' on' : '') + '" data-a="shopMeth" data-m="' + x.id + '">' + x.name + '</button>').join('') + '</div>'
       + '<p class="muted" style="margin:2px 4px 10px">' + m.d + '</p>'
-      + (list.length ? '<div class="stock">' + list.map((k) => '<button type="button" class="itm" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + '>' + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + S.inv[k] + '</i></button>').join('') + '</div>'
+      + (list.length ? stockWrap(list, (k, hid) => '<button type="button" class="itm" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + hid + '>' + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + S.inv[k] + '</i></button>')
         : '<p class="muted">В запасах нет ничего, что это изменит.</p>')
       + tipHtml('w1', 'Выберите способ и ингредиент. Здесь только то, что этим способом правда меняется. Работа идёт ночью — готово будет утром.');
   },

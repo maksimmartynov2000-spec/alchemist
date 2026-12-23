@@ -287,8 +287,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* посетитель */
 .cust{display:flex;gap:14px;align-items:flex-start}
 /* просьба на виду: лежит за котлом и выезжает из-за него, когда посетитель уехал вверх */
-.askbar{position:sticky;top:calc(var(--top) + 5px);z-index:4;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:66px;margin:12px 4px -66px;padding:4px 12px 4px 9px;border:1px solid #8a6330;border-radius:13px;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 18px rgba(120,76,24,.38),0 3px 9px rgba(0,0,0,.5);color:#2c1c10;text-align:left;cursor:pointer}
-.askbar .med{--s:38px;flex:none}.askbar span:last-child{min-width:0;font-size:13.5px;line-height:18px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.askbar{position:sticky;top:calc(var(--top) + 5px);z-index:4;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:var(--ask-h,66px);margin:12px 4px calc(-1*var(--ask-h,66px));padding:4px 12px 4px 9px;border:1px solid #8a6330;border-radius:13px;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 18px rgba(120,76,24,.38),0 3px 9px rgba(0,0,0,.5);color:#2c1c10;text-align:left;cursor:pointer}
+.askbar .med{--s:38px;flex:none}.askbar span:last-child{min-width:0;font-size:13.5px;line-height:18px;font-weight:600}.askbar.dense span:last-child{font-size:13px;line-height:16.5px}
 /* посетитель у прилавка: за ним полки, слова — на пергаменте */
 .visit{background-size:auto 100%;background-position:50% 0;background-repeat:repeat-x}
 .cust .med.lg{--s:78px}
@@ -317,7 +317,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .bub{position:absolute;top:30px;left:22%;width:10px;height:9px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#e8fff8,#7fb8ac 45%,#3f7a70);animation:bub 3.1s ease-in infinite}
 .bub:nth-child(2){left:74%;top:44px;width:8px;height:7px;animation-delay:-1.2s}.bub:nth-child(3){left:50%;top:72px;width:12px;height:10px;animation-delay:-2.2s}
 /* котёл остаётся под рукой, пока листаете запасы */
-.askbar+.cbar{top:calc(var(--top) + 76px)!important}
+.askbar+.cbar{top:calc(var(--top) + var(--ask-h,66px) + 10px)!important}
 .cbar{position:sticky;top:calc(var(--top) + 6px);z-index:5;gap:7px;padding:10px 12px 12px;box-shadow:var(--edge),var(--shadow);background:radial-gradient(64% 50% at 50% 56%,rgba(255,140,50,.26),transparent 74%),linear-gradient(180deg,rgba(26,17,11,.55),#1f150e 82%),var(--stone) 50% 0/200px 90px,#1a120d}
 .brewrow{display:flex;gap:12px;align-items:center}
 .brewrow>.btn{flex:1}
@@ -326,7 +326,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 @media (max-width:479px){.cbar .cauld{height:102px;padding-top:12px}.cbar .btn.big{min-height:48px;padding-top:9px;padding-bottom:9px}}
 @media (max-height:560px){.cbar{position:static}.askbar{display:none}.askbar+.cbar{margin-top:12px}}
 /* невысокий экран: просьба в две строки, котёл ниже — чтобы запасам осталось место */
-@media (min-height:561px) and (max-height:720px){.askbar{height:46px;margin-bottom:-46px}.askbar .med{--s:32px}.askbar span:last-child{-webkit-line-clamp:2}.askbar+.cbar{top:calc(var(--top) + 55px)!important}
+@media (min-height:561px) and (max-height:720px){.askbar .med{--s:32px}.askbar span:last-child,.askbar.dense span:last-child{font-size:12.5px;line-height:15px}
   /* над меню висит подсказка — котёл не держим: иначе между ними один ряд запасов */
   #app:has(.tip:not(.inl)) .cbar{position:static;margin-top:12px}#app:has(.tip:not(.inl)) .askbar{display:none}}
 .toshelf{display:none}@media (max-width:699px){.shelfc{display:none}.toshelf{display:inline-block}}@media (max-width:479px){.stk-h:has(.toshelf){margin-left:0!important}.stk-h:has(.toshelf) .grow{display:none}.stk-h:has(.toshelf) .btn{flex:1;padding-left:6px;padding-right:6px}}.toshelf small{margin-left:6px;color:var(--gold2);font-size:14px}
@@ -376,6 +376,15 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .itm .nm{font-size:13.5px;font-weight:600;line-height:1.15;text-align:center;text-wrap:balance}
 .itm .tg{font-size:12px;line-height:1.1;color:#d8c4a4;text-align:center}
 .itm .cnt{position:absolute;right:5px;top:5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#1c110a;border:1px solid #8a5a36;color:var(--gold2);font-style:normal;font-size:13px;font-weight:800;line-height:20px;text-align:center}
+.itm[hidden]{display:none}
+/* поиск и разделы запасов */
+.stockw.many{min-height:62vh}
+.find{position:relative;margin:0 0 8px}.find .ico{position:absolute;left:12px;top:12px;width:20px;height:20px;color:#b89a74;pointer-events:none}
+.find input{width:100%;height:44px;padding:0 48px 0 40px;border-radius:13px;border:1px solid #5a3a24;background:rgba(14,9,6,.86);box-shadow:inset 0 2px 6px rgba(0,0,0,.6);color:var(--ink);font:500 16px/1.2 var(--f-body);-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:#a5927a;opacity:1}.find input:focus{outline:0;border-color:#d99a5e}
+.find-x{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.find-x[hidden]{display:none}
+.chips.kinds{gap:6px;padding-bottom:10px}.chips.kinds .chip{padding:5px 11px;font-size:14px}
+@media (max-width:479px){.chips.kinds{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}.chips.kinds .chip{grid-column:span 3;padding:5px 2px;font-size:13.5px}.chips.kinds .chip:nth-child(n+5){grid-column:span 4}.chips.kinds small{display:none}}
 .itm:active{filter:brightness(1.15)}
 .itm:disabled{opacity:.42}
 .itm.in{opacity:1;border-color:#7fc7b8;box-shadow:0 0 0 1.5px #7fc7b8,0 0 14px rgba(127,199,184,.35)}
@@ -420,8 +429,13 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* полотно исследований — тёмная доска, на которой светятся линии */
 .sci{padding:0 0 8px;border-radius:18px;background:radial-gradient(60% 30% at 50% 30%,rgba(120,150,255,.1),transparent),linear-gradient(180deg,rgba(16,10,7,.9),rgba(14,9,12,.84));box-shadow:0 0 0 1px #5a3a24,inset 0 0 50px rgba(0,0,0,.6)}
 .sci-h{border-radius:18px 18px 0 0}
+.sci-now{padding:12px 14px;margin-bottom:12px}.sci-now>b{color:var(--gold2)}
+.nowl{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-top:9px}
+.nowt{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 8px;border-radius:13px;border:1px solid #5a3a24;background:rgba(16,10,7,.6);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.nowt .med.sm{--s:38px;flex:none}.nowt b{display:block;font-size:14px;line-height:1.15}.nowt .cost{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:3px;font-size:13px;font-weight:700}.nowt .cost>span{display:inline-flex;align-items:center;gap:3px}.nowt .cost .med.xs{--s:17px}@media (max-width:479px){.nowt{padding:6px;gap:7px}.nowt .med.sm{--s:34px}.nowt .cost{gap:2px 7px;font-size:12.5px;letter-spacing:-.2px}.nowt .cost .med.xs{--s:15px}}.nowt .no{color:var(--bad)}
 .sci-g{position:relative;margin-top:6px}
 .sci-g>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sci-g>svg path.go{stroke-width:3.6}
 .sci-g>svg path{fill:none;stroke-width:2.6;vector-effect:non-scaling-stroke}
 .tn{position:absolute;width:16.6667%;height:92px;padding:4px 1px 0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
 .tn .med{--s:48px}
