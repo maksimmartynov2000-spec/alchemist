@@ -6,11 +6,12 @@
 // Уровни 1–60 подобраны заранее (tools/puzgen.js) и лежат строками в 39-puz-levels.js; свободная игра строится по номеру прямо здесь.
 // Уровень варки: { kind: 'mix', target, goalN, start: {id: n}, rules: [{a, b, out, n, k, blot}], cap, life: {id: n}, min }
 //   Запасы (start) стоят на полке и не портятся; сваренное стоит на столе: занимает склянку (cap) и портится (life).
-// Уровень со склянками: { kind: 'bot', items: [id…] (бывают повторы), help: id | null (подписанная склянка), rules, dose, min, lim }
+// Уровень со склянками: { kind: 'bot', items: [id…] (бывают повторы), help: id | null (подписанная склянка), rules, dose, min,
+//   note: [id…] — у этих склянок есть приметы, par — сколько опытов хватит, если понять приметы, lim }; min — сколько хватило бы без примет
 const PUZ_CHAPTERS = [
   { name: 'Ученик', rule: 'Расчёт', d: 'Всё на виду. Смешивание тратит оба вещества, а часть правил — ловушки.' },
   { name: 'Подмастерье', rule: 'Тесный стол', d: 'Всё сваренное занимает склянки, а их мало. Важен порядок.' },
-  { name: 'Аптекарь', rule: 'Без этикеток', d: 'Мастер соскоблил этикетки. Опытами выясните, что в какой склянке.' },
+  { name: 'Аптекарь', rule: 'Без этикеток', d: 'Мастер соскоблил этикетки. Что где — подскажут приметы и опыты.' },
   { name: 'Алхимик', rule: 'Скоропортящееся', d: 'Сваренное портится через несколько смешиваний. Успейте пустить его в дело.' },
   { name: 'Магистр', rule: 'Кляксы', d: 'Итог некоторых правил залит чернилами. Узнаете, только когда смешаете.' },
   { name: 'Великое делание', rule: 'Всё сразу', d: 'Тесный стол, скоропортящееся и кляксы вместе.' },
@@ -156,9 +157,10 @@ function botAll(lvl) {
 // Раскладки, которые не противоречат опытам log: [{i, j, out}]
 const botFit = (lvl, log, all) => (all || botAll(lvl)).filter((p) => log.every((e) => botOut(lvl, p[e.i], p[e.j]) === e.out));
 const botDose = (lvl, log, i) => (lvl.dose && i < lvl.items.length ? lvl.dose - log.filter((e) => e.i === i || e.j === i).length : 99);
-// Сколько опытов хватит при любой раскладке (−1 — не различить)
-function botPar(lvl, max) {
-  const N = lvl.items.length + (lvl.help ? 1 : 0), all = botAll(lvl), B = new Set(lvl.rules.map((q) => q.out)).size + 1;
+// Сколько опытов хватит при любой раскладке (−1 — не различить). note — вещества, которые уже узнали по приметам: ставим их в первые склянки
+function botPar(lvl, max, note) {
+  const kn = note ? lvl.items.filter((x) => note.includes(x)) : [];
+  const N = lvl.items.length + (lvl.help ? 1 : 0), all = botAll(lvl).filter((p) => kn.every((x, i) => p[i] === x)), B = new Set(lvl.rules.map((q) => q.out)).size + 1;
   const T = {}; // ответ на пару веществ
   for (const x of new Set(lvl.items.concat(lvl.help || []))) for (const y of new Set(lvl.items.concat(lvl.help || []))) T[x + '|' + y] = botOut(lvl, x, y);
   let work = 0;
@@ -166,7 +168,7 @@ function botPar(lvl, max) {
     if (c.length <= 1) return true;
     if (d <= 0 || c.length > B ** d || work > 400000) return false;
     for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
-      if (!log.length && !(i === 0 && (j === 1 || j === N - 1))) continue; // вначале все склянки одинаковы
+      if (!kn.length && !log.length && !(i === 0 && (j === 1 || j === N - 1))) continue; // вначале все склянки одинаковы
       if (lvl.dose && (botDose(lvl, log, i) < 1 || botDose(lvl, log, j) < 1)) continue;
       if (log.some((e) => e.i === i && e.j === j)) continue;
       work += c.length;
@@ -182,16 +184,34 @@ function botPar(lvl, max) {
   return -1;
 }
 
+// У каких склянок будут приметы: у одной, а если склянок пять и больше — у двух веществ. Из всех наборов — те, после которых ещё есть что выяснять
+function botNotes(lvl) {
+  const k = [...new Set(lvl.items)].filter((x) => x !== PUZ_BLANK).sort(), sets = lvl.items.length < 5 ? k.map((x) => [x]) : k.flatMap((x, i) => k.slice(i + 1).map((y) => [x, y]));
+  const all = sets.map((note) => ({ note, par: botPar(lvl, 6, note) })), top = Math.max(...all.map((x) => x.par)), fit = all.filter((x) => x.par === top);
+  const best = seedRnd(lvl.L * 97 + 5).pick(fit);
+  lvl.note = best.note; lvl.par = best.par; lvl.lim = best.par + 2;
+}
+// Примета склянки i при раскладке p ('' — стекло закопчено). Начиная с 26-го уровня вторая примета слабее; у одинаковых веществ приметы разные
+function botNote(lvl, p, i) {
+  const id = p[i], w = (lvl.note || []).indexOf(id), same = p.slice(0, i).filter((x) => x === id).length;
+  if (w < 0) return '';
+  const weak = w === 1 && puzSer(lvl.L) >= 6 && lvl.items.filter((x) => x === id).length === 1;
+  return weak ? PSAY[id]['н'][0] : PSAY[id]['п'][(same + lvl.L) % 2];
+}
+const puzSer = (L) => (L > 1000 ? 9 : (L - 1) % PUZ_N + 1); // который уровень в главе
+// Загадка цели вместо названия
+const puzAsk = (lvl) => PSAY[lvl.target]['ц'][Math.floor(lvl.L / 7) % 2];
+
 // ---------- звёзды: только за эту попытку («Заново» — новая попытка с чистого листа) ----------
 // Варка: 3 — кратчайший путь без отмен; 2 — на одно смешивание длиннее или до трёх отмен; иначе 1.
 function puzStars(lvl, moves, undos) {
   if (moves <= lvl.min && !undos) return 3;
   return moves <= lvl.min + 1 && undos <= 3 ? 2 : 1;
 }
-// Склянки: 3 — опытов не больше нужного и ответ следует из опытов; 2 — на один больше или угадали; иначе 1. bad — неверных проверок
-function botStars(lvl, n, fits, bad) {
-  if (n <= lvl.min && fits === 1 && !bad) return 3;
-  return n <= lvl.min + 1 && bad <= 1 ? 2 : 1;
+// Склянки: 3 — опытов не больше нужного и верно с первой проверки; 2 — на один опыт или на одну проверку больше; иначе 1. bad — неверных проверок
+function botStars(lvl, n, bad) {
+  if (n <= lvl.par && !bad) return 3;
+  return n <= lvl.par + 1 && bad <= 1 ? 2 : 1;
 }
 
 // ---------- уровни строками ----------
@@ -356,6 +376,6 @@ let PUZ_REGA = null;
 function puzRegAll() { if (!PUZ_REGA) { PUZ_REGA = { ...PUZ_REG }; for (const t of PUZ_LEVELS) puzReg(puzUnpack(t, 0), PUZ_REGA); } return PUZ_REGA; }
 const PUZ_CACHE = {};
 function puzLevel(L) {
-  if (!PUZ_CACHE[L]) { PUZ_CACHE[L] = L <= PUZ_FINAL ? puzUnpack(PUZ_LEVELS[L - 1], L) : puzFree(L); PUZ_CACHE[L].L = L; }
+  if (!PUZ_CACHE[L]) { PUZ_CACHE[L] = L <= PUZ_FINAL ? puzUnpack(PUZ_LEVELS[L - 1], L) : puzFree(L); PUZ_CACHE[L].L = L; if (PUZ_CACHE[L].kind === 'bot') botNotes(PUZ_CACHE[L]); }
   return PUZ_CACHE[L];
 }
