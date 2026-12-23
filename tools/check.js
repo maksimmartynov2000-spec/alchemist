@@ -85,7 +85,7 @@ async function layoutOk(page, label, w, h) {
     for (const R of root) {
       const tw = document.createTreeWalker(R, NodeFilter.SHOW_TEXT); let n;
       while ((n = tw.nextNode())) {
-        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .iv .lf, .tn i, .tn .ck, .tile .dot, .tool > i, .fw i, .hbtn i')) continue; // значок-счётчик поверх рисунка — так и задумано
+        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .iv .lf, .inf, .tn i, .tn .ck, .tile .dot, .tool > i, .fw i, .hbtn i')) continue; // значок-счётчик поверх рисунка — так и задумано
         const g = document.createRange(); g.selectNodeContents(n);
         for (const q of g.getClientRects()) { const c = clip(el, q); if (!c) continue; const pad = (q.height) * 0.2; B.push({ el, l: c.l, r: c.r, t: c.t + pad, b: c.b - pad, x: n.textContent.trim().slice(0, 18), txt: 1 });
           const bt = el.closest('button, .pill, .req'); if (bt) { const z = bt.getBoundingClientRect(); if ((q.left < z.left - 1 || q.right > z.right + 1) && !bt.matches('.tn')) inn.push(n.textContent.trim().slice(0, 20)); } }
@@ -419,9 +419,9 @@ const midShop = () => {
     await layoutOk(page, `${name} уровень`, w, h); await shot('8-level');
     // уровень со звёздами, много ходов, длинные названия; победа
     // все главы открыты: список, по уровню каждого вида — с занятым столом, порчей, кляксами, склянками и записями
-    await page.evaluate(() => { for (let L = 1; L < 60; L++) PUZ.stars[L] = 1 + L % 3; PUZ.free = { 1: 3 }; PUZ.cur = null; puzBack(); }); await page.waitForTimeout(150);
+    await page.evaluate(() => { for (let L = 1; L < 80; L++) if (L !== 60) PUZ.stars[L] = 1 + L % 3; delete PUZ.stars[79]; delete PUZ.stars[70]; PUZ.free = { 1: 3 }; PUZ.cur = null; puzBack(); }); await page.waitForTimeout(150);
     await layoutOk(page, `${name} все главы`, w, h); await page.screenshot({ path: path.join(WORK, `${name}-7b-puz-all.png`), fullPage: true });
-    for (const L of [19, 30, 40, 49, 54, 59, 60]) {
+    for (const L of [19, 30, 40, 49, 54, 59, 60, 69, 70, 79, 80]) {
       await page.evaluate((n) => { ACT.puzPlay({ dataset: { l: n } }); const C = PUZ.cur, l = puzLevel(n);
         if (l.kind === 'bot') { for (const [i, j] of [[0, 1], [2, 3], [1, 4]]) { ACT.botPick({ dataset: { i } }); ACT.botPick({ dataset: { i: j } }); } C.p.forEach((id, i) => { C.g[i + ':' + id] = 2; if (i) C.g[i - 1 + ':' + id] = C.g[i - 1 + ':' + id] || 1; }); }
         else { for (let k = 0; k < 3; k++) { const i = l.rules.findIndex((q) => puzCan(l, C.s, q)); if (i >= 0) ACT.puzRule({ dataset: { i } }); } C.moves = 24; }

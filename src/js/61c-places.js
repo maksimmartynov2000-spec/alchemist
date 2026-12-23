@@ -108,8 +108,8 @@ function bedSvg(st) {
 const bedSkin = (st) => skin('bed' + st, () => bedSvg(st));
 
 // ---------- полка главы «Головоломок»: от простых банок ученика до сокровищ магистра ----------
-const CHAP_ITEMS = [['jar', 'pile', 'candle', 'mortar', 'jar', 'books', 'jar'], ['cone', 'jar', 'candle', 'books', 'round', 'mortar', 'tall'], ['tall', 'jar', 'jar', 'candle', 'round', 'jar', 'tall'], ['round', 'gems', 'cone', 'candle', 'books', 'round', 'hour'], ['gems', 'hour', 'round', 'candle', 'books', 'gems', 'cone'], ['gems', 'round', 'candle', 'gems', 'candle', 'round', 'gems']];
-const CHAP_C = ['#e0a05a', '#7ad0a0', '#7ab8ff', '#c08aff', '#ff8ab0', '#ffd27a'];
+const CHAP_ITEMS = [['jar', 'pile', 'candle', 'mortar', 'jar', 'books', 'jar'], ['cone', 'jar', 'candle', 'books', 'round', 'mortar', 'tall'], ['tall', 'jar', 'jar', 'candle', 'round', 'jar', 'tall'], ['round', 'gems', 'cone', 'candle', 'books', 'round', 'hour'], ['gems', 'hour', 'round', 'candle', 'books', 'gems', 'cone'], ['gems', 'round', 'candle', 'gems', 'candle', 'round', 'gems'], ['round', 'tall', 'gems', 'candle', 'gems', 'tall', 'round'], ['hour', 'jar', 'candle', 'hour', 'books', 'candle', 'hour']];
+const CHAP_C = ['#e0a05a', '#7ad0a0', '#7ab8ff', '#c08aff', '#ff8ab0', '#ffd27a', '#8ad8d0', '#ff9a6a'];
 const chapSkin = (c) => skin('chap' + c, () => {
   let s = spShelf(-10, 370, 58);
   CHAP_ITEMS[c].forEach((k, i) => { const x = 28 + i * 51; s += (k === 'candle' ? '<circle cx="' + x + '" cy="24" r="42" fill="url(#g)"/>' : '') + spPut(k, x, 58, i % 2 ? CHAP_C[c] : CHAP_C[(c + i) % 6], 0.86) + (k === 'candle' ? '<ellipse cx="' + x + '" cy="26" rx="3" ry="6.500" fill="#ffd98a"/>' : ''); });
