@@ -246,8 +246,8 @@ async function puzPlayOut(page) {
   await page.waitForSelector('#over:not([hidden])', { timeout: 3000 }).catch(() => ok(false, 'головоломка не решилась'));
 }
 
-// состав для требования — из запасов и рынка (в самой игре подбора нет, это помощник проверки)
-const planFor = () => { const o = shopCur(SHOP); if (!o) return null; const b = findBrew(SHOP, o.req, marketPool(SHOP, true), shopSlots(SHOP)); return b ? b.keys : []; };
+// состав, который поможет посетителю, — из запасов и рынка (в самой игре подбора нет, это помощник проверки)
+const planFor = () => { const o = shopCur(SHOP); if (!o) return null; const z = sitSolve(SHOP, sitOf(o), marketPool(SHOP, true)); return z ? z.b.keys : []; };
 // лавка в середине игры: открыто почти всё, на каждой странице есть что показать
 const midShop = () => {
   const S = shopNew(9); S.day = 33; S.rep = 72; S.gold = 2450; S.kn = 66;
@@ -255,20 +255,24 @@ const midShop = () => {
   for (const w of ['k9', 'l9']) { S.tech[w] = 1; S.work[w] = { got: WORK[w].needs.map(() => 0), last: 0, go: 0, done: 0 }; }
   for (const x of INGS) S.inv[x.id] = 1 + x.i % 7;
   S.inv['romashka.g'] = 3; S.inv['ognecvet.gu'] = 4;
-  S.folk = { aglaya: { s: 5, at: 0 }, tishka: { s: 3, at: 99 }, marta: { s: 1, at: 99 }, foma: { s: 5, at: 0 } };
-  S.shelf = [[0, 6, 2], [0, 6, 2], [-8, 1, 0], [0, 16, 13], [1, -12, -11]].map((v) => ({ v, k: 'med+med' }));
+  for (const [id, n] of [['aglaya', 5], ['tishka', 3], ['marta', 1], ['foma', 5], ['vera', 5], ['klara', 2]]) S.folk[id] = { s: n, at: n === 5 ? 0 : 99 };
+  for (const e of ['son', 'zdorov', 'teplo', 'smeh', 'svet', 'bodr']) S.eff[e] = 2;
+  for (const e of ['holod', 'nevid', 'sny']) S.eff[e] = 1;
+  const put = (keys, n) => { const v = brewCalc(S, keys).v, see = brewSee(v, [], seedRnd(n)); S.log.push({ k: potKey(keys), n: 1 + n % 3, d: 3 + n, a: actOf(v), s: see }); return { v, k: potKey(keys) }; };
+  const l = ['mak+valeriana', 'romashka+shalfey', 'perec+imbir', 'sosulka+ledmokh', 'svetlyak+svecha', 'mak+valeriana+petuh', 'ognecvet.gu+perec.g+zvezda', 'romashka+sol', 'mysh+loskut+sova+rosa'].map((k, i) => put(k.split('+'), i));
+  S.shelf = [l[0], l[0], l[1], l[3], l[6], l[7], l[8]].map((p) => ({ v: { ...p.v }, k: p.k }));
   shopBeds(S); S.beds[0] = { id: 'mandragora', left: 1 }; S.beds[1] = { id: 'med', left: 4 };
-  S.jobs = [{ k: 'romashka', m: 'g', n: 4 }]; S.trips = [{ p: 'gory', left: 1, pot: 1 }, { p: 'les', left: 2 }];
-  S.log = ['med+romashka', 'ledmokh+ledmokh+sol', 'mysh+voron', 'med+med', 'imbir+sol', 'ognecvet.gu+romashka.g+zvezda'].map((k, i) => ({ k, n: 1 + i % 3, d: 3 + i }));
-  S.rx = { 'romashka+myata': 1, 'ledmokh+sol': 1, 'zhemchug+rosa': 2 }; for (const k in S.rx) if (!REACT[k]) delete S.rx[k];
-  S.kinds = { 'Целебное зелье': 1, 'Ледяное светлое зелье': 1 };
-  SHOP = S; shopMorning(S); S.meet = null; S.case = null; S.fresh = null; S.ask = null;
-  for (let i = 0; i < 2; i++) { const o = genOffer(S, seedRnd(i + 4), 0); S.offers.push(o); }
-  const d = genOffer(S, seedRnd(8), 0); d.due = S.day + 1; S.deals = [d];
+  S.jobs = [{ k: 'romashka', m: 'g', n: 4 }]; S.trips = [{ p: 'gory', left: 1, pot: 1, v: { teplo: 4 } }, { p: 'les', left: 2, pot: 0, v: null }];
+  REACTS.slice(0, 5).forEach((r, i) => { S.rx[r.k] = i === 2 ? 2 : 1; });
+  S.mk = S.rep; SHOP = S; shopMorning(S); S.meet = null; S.case = null; S.fresh = null; S.ask = null;
+  for (let i = 0; i < 2; i++) { const o = genOffer(S, seedRnd(i + 4), i); if (o) S.offers.push(o); }
+  const d = genOffer(S, seedRnd(8), 0) || S.offers.shift(); d.due = S.day + 1; S.deals = [d];
   shopJob(S, 'imbir', 'g', 3); shopTrip(S, 'boloto', null);
-  S.trk = { les: [0, 1, 5] };
-  S.told = [{ w: 'Бабушка', t: SIT_BY.L2[0].t, v: [0, 6, 1], d: 30 }, { w: 'foma', t: FOLKS.foma.steps[0].say, v: [1, 0, 7], d: 29 }, { w: 'Кузнец', t: saySex(SIT_BY.H4[0].t, 0), v: [10, -1, 2], d: 27 }];
-  S.deals[0].hint = missText(S.deals[0].req, [1, -1, 1], seedRnd(2), 0); S.work.k9.hint = [workText(WORK.k9.needs[0].r, [2, 9, 3]), null];
+  S.trk = { les: ['teplo'] };
+  S.talk = SITS.filter((x) => x.sol.some((y) => y.rum)).slice(0, 2).map((x) => sayFor(x, x.sol.find((y) => y.rum).rum, 0));
+  for (const x of SITS.slice(20, 26)) { const w = CUSTOMERS.find((c) => sitFits(x, c)); if (w) tellAbout(S, w.name, sayFor(x, x.t, w.f), x.sol[0], sayFor(x, x.sol[0].t, w.f)); }
+  if (FOLKS.aglaya && FOLKS.aglaya.steps[4]) tellAbout(S, 'aglaya', FOLKS.aglaya.steps[4].t, FOLKS.aglaya.steps[4].sol[0], FOLKS.aglaya.steps[4].sol[0].t);
+  S.deals[0].hint = failText(LET[d.let], { k: 'wrong', e: 'smeh' }, seedRnd(2), 0); S.work.k9.hint = [workText(S, WORK.k9.needs[0], l[2].v, seedRnd(3)), null];
   SUI.view = 'hub'; saveShop(); render(); window.scrollTo(0, 0);
 };
 
@@ -326,7 +330,7 @@ const midShop = () => {
     await layoutOk(page, `${name} рынок`, w, h); await shot('5-market');
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(200);
-    for (const id of ['imbir', 'sol']) { await page.click(`[data-a="shopPut"][data-id="${id}"]`); await page.waitForTimeout(60); }
+    for (const id of ['valeriana', 'romashka']) { await page.click(`[data-a="shopPut"][data-id="${id}"]`); await page.waitForTimeout(60); }
     await page.waitForTimeout(400); await page.evaluate(() => window.scrollTo(0, 0));
     await layoutOk(page, `${name} посетитель`, w, h); await shot('6-customer');
     await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(1500); await page.evaluate(() => window.scrollTo(0, 0));
@@ -348,7 +352,7 @@ const midShop = () => {
       if (v === 'work') { await page.click('[data-a="shopJobAsk"]:not([disabled])').catch(() => {}); await page.waitForTimeout(350); await layoutOk(page, `${name} обработка`, w, h); await shot('s-job'); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
       await page.click('#abBack'); await page.waitForTimeout(100);
     }
-    for (const t of ['brew', 'told', 'rx', 'kind']) { await page.evaluate((x) => { SUI.logT = x; ACT.shopLog(); }, t); await page.waitForTimeout(300); await layoutOk(page, `${name} журнал ${t}`, w, h); if (t !== 'kind') await shot('s-log-' + t); }
+    for (const t of ['brew', 'told', 'rx', 'eff']) { await page.evaluate((x) => { SUI.logT = x; ACT.shopLog(); }, t); await page.waitForTimeout(300); await layoutOk(page, `${name} журнал ${t}`, w, h); await shot('s-log-' + t); }
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     for (const [q, what] of [["ACT.shopIngInfo({ dataset: { id: 'ognecvet.gu', k: 'ognecvet.gu' } })", 'ингредиент'], ["ACT.shopPotInfo({ dataset: { i: 3 } })", 'зелье на полке'], ["ACT.shopMarket()", 'большой рынок']]) {
       await page.evaluate(q); await page.waitForTimeout(350); ok(await page.evaluate(() => !document.querySelector('#sheet').hidden), `${name}: окно «${what}» открылось`);
@@ -377,7 +381,17 @@ const midShop = () => {
     await page.evaluate(() => { shopOpen(SHOP); render(); window.scrollTo(0, 500); }); await page.waitForTimeout(200);
     await layoutOk(page, `${name} день, середина игры`, w, h); await shot('s-day');
     if (h > 560) ok(await page.evaluate(() => { const q = document.querySelector('.cbar').getBoundingClientRect(); return q.top >= 50 && q.top < 200; }), `${name}: котёл остаётся на экране при прокрутке запасов`);
-    await page.evaluate(() => { SHOP.tech.t5 = 'show'; while (SHOP.phase === 'day') shopSkip(SHOP); render(); window.scrollTo(0, 0); }); await page.waitForTimeout(150);
+    // результат варки, ответ «не то», карточки исхода: самые длинные тексты
+    await page.evaluate(() => { const o = shopCur(SHOP), s = SITS.slice().sort((a, b) => b.t.length - a.t.length)[0]; o.folk = null; o.who = CUSTOMERS.findIndex((c) => sitFits(s, c)); o.sit = s.id; o.core = o.txt = sayFor(s, s.t, CUSTOMERS[o.who].f); o.pat = 3; o.hint = failText(s, { k: 'wrong', e: 'sny' }, seedRnd(3), 0); o.news = ['son']; render(); window.scrollTo(0, 0); }); await page.waitForTimeout(200);
+    await layoutOk(page, `${name} длинный рассказ`, w, h); await shot('s-long');
+    await page.evaluate(() => { SHOP.pot = ['mysh', 'loskut', 'sova', 'rosa']; for (const k of SHOP.pot) SHOP.inv[k] = 3; SHOP.por = 2; shopBrew(SHOP); render(); }); await page.waitForTimeout(200);
+    await layoutOk(page, `${name} что получилось`, w, h); await shot('s-brew');
+    await page.evaluate(() => { SHOP.brew = null; const s = SITS.slice().sort((a, b) => Math.max(...b.sol.map((x) => x.t.length)) - Math.max(...a.sol.map((x) => x.t.length)))[0], x = s.sol.slice().sort((a, b) => b.t.length - a.t.length)[0], o = shopCur(SHOP); o.sit = s.id; o.who = CUSTOMERS.findIndex((c) => sitFits(s, c)); o.txt = o.core = sayFor(s, s.t, 0); o.pat = 3; o.res = Object.fromEntries(x.e.map((e) => [e, 4])); o.due = SHOP.day; shopTurn(SHOP); render(); window.scrollTo(0, 0); }); await page.waitForTimeout(200);
+    ok(await page.evaluate(() => SHOP.fin && SHOP.fin.k === 'ok') && await page.isVisible('[data-a="shopFinGo"]'), `${name}: карточка исхода`);
+    await layoutOk(page, `${name} чем кончилось`, w, h); await shot('s-fin1'); await page.click('[data-a="shopFinGo"]'); await page.waitForTimeout(150);
+    const fk = await page.evaluate(() => { const l = FOLK.flatMap((f) => f.steps.map((s, i) => [f.id, i, s.ask ? s.ask.t.length : 0])).sort((a, b) => b[2] - a[2])[0]; if (!l || !l[2] || !shopCur(SHOP)) return false; const f = FOLKS[l[0]], s = f.steps[l[1]], o = shopCur(SHOP); delete o.sit; o.folk = l[0]; o.step = l[1]; o.txt = o.core = s.t; o.pat = 3; o.res = Object.fromEntries(s.sol[0].e.map((e) => [e, 4])); o.due = SHOP.day; shopTurn(SHOP); render(); window.scrollTo(0, 0); return true; });
+    if (fk) { await layoutOk(page, `${name} вопрос гостя`, w, h); await shot('s-ask'); await page.click('[data-a="shopAnsA"]'); await page.waitForTimeout(150); await layoutOk(page, `${name} ответ гостя`, w, h); await page.click('[data-a="shopFinGo"]'); await page.waitForTimeout(150); }
+    await page.evaluate(() => { SHOP.tech.t5 = 'show'; while (SHOP.phase === 'day') SHOP.fin ? shopNext(SHOP) : shopSkip(SHOP); render(); window.scrollTo(0, 0); }); await page.waitForTimeout(150);
     await layoutOk(page, `${name} вечер`, w, h); await shot('s-evening');
     await page.evaluate(() => { SHOP.closed = 1; render(); }); await layoutOk(page, `${name} лавка закрыта`, w, h);
     await page.evaluate(() => { shopWorkDone('k9'); }); await page.waitForTimeout(600); await layoutOk(page, `${name} Великая работа`, w, h); await shot('s-fin');
@@ -489,10 +503,10 @@ const midShop = () => {
     // Лавка: два дня целиком — состав кладём руками, докупаем на рынке
     await page.click('[data-tab="shop"]');
     const buyFor = async (keys) => {
-      const need = await page.evaluate((ks) => { const c = {}; ks.forEach((k) => { c[k] = (c[k] || 0) + 1; }); return Object.keys(c).filter((k) => (SHOP.inv[k] || 0) < c[k]).map((k) => [k, c[k] - (SHOP.inv[k] || 0)]); }, keys);
+      const need = await page.evaluate((ks) => { return ks.filter((k) => !SHOP.inv[k]).map((k) => [k, ING[k].kind]); }, keys);
       if (!need.length) return;
       await page.click('#app [data-a="shopMarket"]'); await page.waitForTimeout(300);
-      for (const [k, n] of need) for (let i = 0; i < n; i++) await page.click(`#sheet [data-a="shopBuyGo"][data-id="${k}"]:not([data-n])`, { timeout: 2000 }).catch(() => {});
+      for (const [k, t] of need) { await page.click(`#sheet [data-a="shopMkT"][data-t="${t}"]`); await page.waitForTimeout(80); await page.click(`#sheet [data-a="shopBuyGo"][data-id="${k}"]:not([data-n])`, { timeout: 2000 }).catch(() => {}); }
       await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     };
     let cooked = false;
@@ -504,18 +518,21 @@ const midShop = () => {
         if (!st.length) { await page.click('[data-a="shopSkipGo"]'); await page.waitForTimeout(150); continue; }
         await buyFor(st);
         // золота не хватило — такое бывает и у игрока
-        if (!(await page.evaluate((ks) => ks.every((k) => (SHOP.inv[k] || 0) >= ks.filter((x) => x === k).length), st))) { await page.click('[data-a="shopSkipGo"]'); await page.waitForTimeout(150); continue; }
+        if (!(await page.evaluate((ks) => ks.every((k) => SHOP.inv[k]), st))) { await page.click('[data-a="shopSkipGo"]'); await page.waitForTimeout(150); continue; }
         for (const id of st) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
         const first = !cooked; cooked = true;
-        if (first) ok(!(await page.$('.gauges')), 'лавка: до варки результат не показан');
+        if (first) ok(!(await page.$('.sees, .sees1')), 'лавка: до варки ничего не подсказано');
         await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
-        if (first) ok(await page.isVisible('.gauges') && !(await page.$('.req, .gmark, .reqs')), 'лавка: после варки видно, что вышло');
+        if (first) ok(await page.isVisible('.sees') && /зелье/.test(await page.textContent('.res-top')) && !/\d/.test(await page.textContent('.sees')), 'лавка: после варки видно, что вышло, и без чисел');
         await page.click('[data-a="shopOfferGo"]'); await page.waitForTimeout(200);
-        while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); }
+        ok(await page.isVisible('.fin.ok, .fin.took'), 'лавка: подходящее зелье помогло или ушло до завтра');
+        if (first) await page.screenshot({ path: path.join(WORK, 'shop-fin.png') });
+        if (await page.isVisible('[data-a="shopAnsA"]')) await page.click('[data-a="shopAnsA"]');
+        await page.click('[data-a="shopFinGo"]'); await page.waitForTimeout(150);
       }
-      ok(await page.isVisible('[data-a="shopNext"]'), `лавка: вечер дня ${day + 1}`);
+      ok(await page.isVisible('[data-a="shopDayGo"]'), `лавка: вечер дня ${day + 1}`);
       if (day === 0) await page.screenshot({ path: path.join(WORK, 'shop-evening.png') });
-      await page.click('[data-a="shopNext"]'); await page.waitForTimeout(150); await choose(page);
+      await page.click('[data-a="shopDayGo"]'); await page.waitForTimeout(150); await choose(page);
     }
     ok(await page.evaluate(() => SHOP.day) === 3 && await page.evaluate(() => SHOP.served) > 0, 'лавка: два дня, есть проданные зелья');
     // утром: сварить впрок, на полку, потом отдать с полки
@@ -555,18 +572,30 @@ const midShop = () => {
     ok(await page.evaluate(() => { const d = document.createElement('div'); d.textContent = 'Сдано 3 шт. из 5 — к вам и с ним, зелье × 2'; typo(d); return d.textContent; }) === 'Сдано 3\u00a0шт. из\u00a05\u00a0— к\u00a0вам и\u00a0с\u00a0ним, зелье\u00a0×\u00a02', 'надписи: неразрывные пробелы');
     // отдать с полки: подходящее зелье уходит посетителю, неподходящее — нет
     await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
-    await page.evaluate(() => { const o = shopCur(SHOP); o.folk = null; o.who = 0; o.req = reqP('D9'); o.pat = 4; render(); });
+    // на полке — «сонное»: сначала просьба, которой оно не поможет, потом та, которой поможет
+    const setSit = (id) => page.evaluate((x) => { const o = shopCur(SHOP), s = SIT[x]; delete o.folk; delete o.due; o.who = CUSTOMERS.findIndex((c) => sitFits(s, c)); o.sit = x; o.core = o.txt = sayFor(s, s.t, CUSTOMERS[o.who].f); o.pat = 4; o.hint = ''; SHOP.fin = null; SHOP.shelf[0] = { v: { son: 4 }, k: 'mak+valeriana' }; render(); }, id);
+    await setSit('st_pyatno'); const fl = await page.evaluate(() => shopCur(SHOP).core);
     await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
-    ok(await page.evaluate(() => SHOP.shelf.length) === 1, 'полка: неподходящее зелье не уходит');
-    ok(await page.isVisible('.q.ans') && await page.evaluate(() => shopCur(SHOP).pat) === 3, 'полка: посетитель сказал, что не так, и ждать готов меньше');
+    ok(await page.evaluate(() => SHOP.shelf.length) === 0 && await page.isVisible('.q.ans') && await page.evaluate(() => shopCur(SHOP).pat) === 3, 'полка: не подошло — рассказал, что вышло, и ждать готов меньше');
+    ok(await page.isVisible('.named') && await page.evaluate(() => SHOP.eff.son === 2 && potionName(SHOP, { son: 4 }) === 'Сонное зелье'), 'зелье увидели в деле — теперь у него есть имя');
+    ok((await page.textContent('.cust .q')).length > 20 && fl.length > 20, 'рассказ на месте');
     await page.screenshot({ path: path.join(WORK, 'shop-no.png') });
     await page.click('[data-a="shopAskGo"]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => shopCur(SHOP).asked && shopCur(SHOP).pat === 2 && document.querySelector('[data-a="shopAskGo"]').disabled), 'расспросить можно один раз');
-    await page.evaluate(() => { shopCur(SHOP).req = reqP('L1'); render(); });
-    await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
-    ok(await page.evaluate(() => SHOP.shelf.length) === 0, 'полка: подходящее отдано');
-    for (let k = 0; k < 9 && await page.isVisible('[data-a="shopSkipGo"]'); k++) { await page.click('[data-a="shopSkipGo"]'); await page.waitForTimeout(100); }
-    await page.click('[data-a="shopNext"]'); await page.waitForTimeout(200); await choose(page);
+    await setSit('st_son'); await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
+    ok(await page.evaluate(() => SHOP.shelf.length === 0 && SHOP.fin.k === 'ok') && await page.isVisible('.fin.ok'), 'полка: подходящее помогло');
+    await page.reload(); await page.waitForTimeout(400); ok(await page.isVisible('.fin.ok'), 'карточка исхода переживает перезагрузку');
+    await page.click('[data-a="shopFinGo"]'); await page.waitForTimeout(150);
+    // серьёзная беда: забрал зелье, назавтра вернулся с рассказом
+    if (await page.isVisible('[data-a="shopAskGo"]')) {
+      await setSit(await page.evaluate(() => SITS.find((s) => s.big && !s.need.length && s.sol.some((x) => x.e.join() !== 'son') && !s.sol.some((x) => x.e.join() === 'son')).id));
+      await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
+      ok(await page.isVisible('.fin.took') && await page.evaluate(() => SHOP.back.length === 1), 'беда: зелье забрали до завтра'); await page.screenshot({ path: path.join(WORK, 'shop-took.png') });
+      await page.click('[data-a="shopFinGo"]'); await page.waitForTimeout(150);
+    }
+    for (let k = 0; k < 12 && await page.isVisible('[data-a="shopSkipGo"]'); k++) { await page.click('[data-a="shopSkipGo"]'); await page.waitForTimeout(100); }
+    await page.click('[data-a="shopDayGo"]'); await page.waitForTimeout(200); await choose(page);
+    ok(await page.evaluate(() => { const S = shopSanitize(JSON.parse(JSON.stringify(SHOP))); if (!S.back.length) return true; shopOpen(S); return !S.back.length && S.orders[0].due === S.day && /[а-я]/.test(S.orders[0].txt) && S.orders[0].fails === 1 && S.orders[0].pat === 3; }), 'беда: назавтра вернулся первым и рассказал, что вышло');
     ok(await page.evaluate(() => Object.keys(SHOP.inv).some((k) => k.includes('.g')) && SHOP.jobs.length === 0), 'мастерская: утром всё готово');
     const shopDay = await page.evaluate(() => SHOP.day);
     while (await page.isVisible('#over')) { const c = await page.$('[data-a="shopChA"]'); if (c) await c.click(); else await page.click('#over .ov-hint'); await page.waitForTimeout(150); }
@@ -638,10 +667,10 @@ const midShop = () => {
     // «Ещё не открыто»: все неоткрытые вещества, без рецептов
     await page.keyboard.press('Escape'); await page.waitForTimeout(200); await page.click('[data-tab="disc"]'); await page.waitForTimeout(100); await page.click('[data-a="discLeft"]'); await page.waitForTimeout(300);
     ok(await page.evaluate(() => document.querySelectorAll('#sheet .sil').length === SUBS.length - DISC.found.length && !document.querySelector('#sheet button.it') && !/[+=]/.test(document.querySelector('#sheet').textContent)), 'открытия: список неоткрытого полный и без рецептов');
-    // сохранение прежней лавки (до версии 5): начинается новая, остальное на месте
-    await page.evaluate(() => { localStorage.setItem('alc:shop', JSON.stringify({ day: 12, gold: 300, rep: 40, up: { slot3: 1 }, inv: { romashka: 3 }, phase: 'morning', slots: [] })); });
+    // сохранение прежней лавки (до версии 15): начинается новая, остальное на месте
+    await page.evaluate(() => { localStorage.setItem('alc:shop', JSON.stringify({ v: 2, seed: 5, day: 12, gold: 300, rep: 40, kn: 3, tech: { k1: 1 }, inv: { romashka: 3 }, phase: 'morning', orders: [], shelf: [{ v: [1, 2, 3], k: 'med+med' }] })); });
     await page.reload(); await page.waitForTimeout(300);
-    ok(await page.evaluate(() => SHOP.day === 1 && SHOP.v === 2 && SHOP.news.length === 1), 'прежняя лавка — открывается новая, с пояснением');
+    ok(await page.evaluate(() => SHOP.day === 1 && SHOP.v === 3 && SHOP.news.length === 1), 'прежняя лавка — открывается новая, с пояснением');
     await homePlay(page);
     ok(errs.length === 0, 'игра без ошибок JS ' + errs.join('; '));
     await ctx.close();
@@ -671,15 +700,15 @@ const midShop = () => {
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
     ok(await tip() === 's10', 'лавка днём — подсказка, как понять посетителя');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-guest.png') }); await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150);
-    ok(await tip() === 's7', 'потом — подсказка, как считать');
+    ok(await tip() === 's7', 'потом — подсказка, как складывать');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-shop.png') });
     await page.click('[data-a="tipOk"]');
-    for (const id of ['romashka', 'sol']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
+    for (const id of ['romashka', 'perec']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
     await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
     ok(await tip() === 's11', 'сварили — подсказка, что делать дальше');
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopShelveGo"]').catch(() => {}); await page.waitForTimeout(200);
     await page.click('#app [data-a="shopMarket"]'); await page.waitForTimeout(450);
-    ok(await page.$('#sheet .tip[data-tip="k1"]') && (await page.$$('#sheet .mk2 .ib')).length >= 10, 'рынок: подсказка про полоски и полоски у каждого ингредиента');
+    ok(await page.$('#sheet .tip[data-tip="k1"]') && (await page.$$('#sheet .mk2')).length >= 5 && !(await page.$('#sheet .ib')), 'рынок: подсказка, что видно только название');
     await page.screenshot({ path: path.join(WORK, 'tip-market.png') });
     await page.click('#sheet [data-a="tipOk"]'); await page.waitForTimeout(150);
     ok(!(await page.$('#sheet .tip')) && await page.$('#sheet .mk2'), 'рынок: «Понятно» убирает подсказку, окно остаётся');
