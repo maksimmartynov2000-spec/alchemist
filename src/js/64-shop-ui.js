@@ -96,16 +96,53 @@ function shopMorningHtml(S) {
     + (S.back.length ? '<p class="small muted" style="margin:12px 4px 0">Сегодня вернутся вчерашние: ' + S.back.map((o) => custName(o)).join(', ') + '.</p>' : '')
     + (nx ? '<p class="small muted" style="margin:12px 4px 0">С репутацией ' + nx.rep + ' на рынке появится новое.</p>' : '');
 }
+// запасы по разделам и с поиском: когда ингредиентов много (меньше STOCK_MIN — просто плитки).
+// Раздел и слово помнит SUI (sk, sq); плитки только прячутся, поэтому клавиатура при поиске не закрывается
+const STOCK_MIN = 13;
+const STOCK_KINDS = [['h', 'Травы'], ['m', 'Минералы'], ['a', 'Звери'], ['s', 'Диковины'], ['r', 'Редкости'], ['w', 'Походы']];
+const stockNorm = (t) => t.toLowerCase().replace(/ё/g, 'е').trim();
+const stockFits = (k) => (!SUI.sk || ING[keyId(k)].kind === SUI.sk) && (!SUI.sq || stockNorm(keyName(k) + ' ' + (keyM(k) ? keyTags(k) : '')).includes(stockNorm(SUI.sq)));
+function stockWrap(ids, tile) {
+  const many = ids.length >= STOCK_MIN;
+  if (!many || !ids.some((k) => ING[keyId(k)].kind === SUI.sk)) SUI.sk = '';
+  if (!many) SUI.sq = '';
+  const n = (id) => ids.filter((k) => ING[keyId(k)].kind === id).length, any = ids.some(stockFits);
+  return '<div class="stockw' + (many ? ' many' : '') + '">' + (many ? '<div class="find"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="stkQ" type="text" inputmode="search" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Найти по названию" aria-label="Найти в запасах" value="' + esc(SUI.sq || '') + '">'
+    + '<button type="button" class="find-x" data-a="stkClear" aria-label="Очистить"' + (SUI.sq ? '' : ' hidden') + '>✕</button></div>'
+    + '<div class="chips kinds"><button type="button" class="chip' + (SUI.sk ? '' : ' on') + '" data-a="stkKind" data-k="">Всё</button>' + STOCK_KINDS.filter(([k]) => n(k)).map(([k, t]) => '<button type="button" class="chip' + (SUI.sk === k ? ' on' : '') + '" data-a="stkKind" data-k="' + k + '">' + t + '<small>' + n(k) + '</small></button>').join('') + '</div>' : '')
+    + '<div class="stock">' + ids.map((k) => tile(k, stockFits(k) ? '' : ' hidden')).join('') + '</div><p class="muted stk-no"' + (any ? ' hidden' : '') + '>В запасах такого нет.</p></div>';
+}
+function stockFilter() {
+  for (const w of $$('.stockw')) {
+    let any = false;
+    for (const b of w.querySelectorAll('.itm')) { const on = stockFits(b.dataset.id); b.hidden = !on; any = any || on; }
+    w.querySelector('.stk-no').hidden = any;
+    for (const c of w.querySelectorAll('.kinds .chip')) c.classList.toggle('on', c.dataset.k === (SUI.sk || ''));
+    const x = w.querySelector('.find-x'); if (x) x.hidden = !SUI.sq;
+  }
+}
+ACT.stkKind = (el) => { SUI.sk = el.dataset.k; sfx('tap'); stockFilter(); };
+ACT.stkClear = () => { SUI.sq = ''; const q = $('#stkQ'); if (q) q.value = ''; sfx('tap'); stockFilter(); };
+// просьба над котлом видна целиком: полоска растёт под текст (самые длинные рассказы гостей — чуть мельче)
+function askFit() {
+  const b = $('#app .askbar'), root = document.documentElement;
+  if (!b) return;
+  b.classList.remove('dense');
+  root.style.setProperty('--ask-h', '66px');
+  const s = b.querySelector('span:last-child'), need = () => s.scrollHeight + 14;
+  if (need() > 66) b.classList.add('dense');
+  root.style.setProperty('--ask-h', Math.max(46, need()) + 'px');
+}
 // запасы ингредиентов плитками: в котёл (active) или посмотреть. Видно только название и рисунок; долгое касание — что вы о нём знаете
 function shopShelfHtml(S, active) {
   const ids = invKeys(S);
   if (!ids.length) return '<p class="muted">Запасов нет — загляните на рынок.</p>';
   const full = S.pot.length >= shopSlots(S);
-  return '<div class="stock">' + ids.map((k) => {
+  return stockWrap(ids, (k, hid) => {
     const inPot = active && S.pot.includes(k), left = S.inv[k] - (inPot ? S.por : 0), off = active && (full || potHas(S, k) || potLeft(S, k) <= 0);
-    return '<button type="button" class="itm' + (inPot ? ' in' : '') + '" data-a="' + (active ? 'shopPut' : 'shopIngInfo') + '" data-id="' + k + '"' + (active ? ' data-lp="shopIngInfo"' : '') + (off ? ' disabled' : '') + '>'
+    return '<button type="button" class="itm' + (inPot ? ' in' : '') + '" data-a="' + (active ? 'shopPut' : 'shopIngInfo') + '" data-id="' + k + '"' + (active ? ' data-lp="shopIngInfo"' : '') + (off ? ' disabled' : '') + hid + '>'
       + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + left + '</i></button>';
-  }).join('') + '</div>';
+  });
 }
 
 // ---------- котёл (и утром, и при посетителе) ----------

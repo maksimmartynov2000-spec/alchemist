@@ -17,6 +17,7 @@ function render() {
   bgUpdate();
   homeCheck();
   typo($('#app'));
+  askFit();
   // длинная реплика — чуть мельче, чтобы полоса дневника не меняла высоту
   const rm = $('#app .rid-m');
   if (rm && rm.offsetHeight > parseFloat(getComputedStyle(rm).minHeight) + 1) rm.classList.add('tight');
@@ -215,6 +216,8 @@ function bindUI() {
   });
   const cancel = (e) => { if (e.type !== 'pointermove' || Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) clearTimeout(LP.t); };
   ['pointerup', 'pointercancel', 'pointermove'].forEach((t) => document.addEventListener(t, cancel, { passive: true }));
+  document.addEventListener('input', (e) => { if (e.target.id === 'stkQ') { SUI.sq = e.target.value; stockFilter(); } });
+  window.addEventListener('resize', askFit);
   document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-lp]')) e.preventDefault(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (UI.over) { if (!UI.overLock) closeOver(); } else if (UI.sheet) closeSheet(); }
