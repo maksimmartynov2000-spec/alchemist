@@ -6,7 +6,7 @@ const quest = require('child_process').spawn(process.execPath, [require('path').
 let questOut = ''; quest.stdout.on('data', (d) => { questOut += d; });
 const { shopBot, SHOP_NAMES } = require('./shopbot');
 const { sitCheck, folkCheck, ROD } = require('../tools/sitcheck');
-const W = load(['SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', 'USES', 'GLYPH', 'CATS', 'pairKey', 'seedRnd',
+const W = load(['PSAY', 'OVEN', 'botNote', 'puzAsk', 'mgName', 'SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', 'USES', 'GLYPH', 'CATS', 'pairKey', 'seedRnd',
   'discNew', 'discMix', 'discSanitize', 'discHint', 'discOpen', 'discOpenAny', 'discHas',
   ...SHOP_NAMES, 'TECH_KN', 'ING_ART', 'sitOpen',
   'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_LEVELS', 'PUZ_CHAPTERS', 'puzCh', 'puzLevel', 'puzPack', 'puzUnpack', 'puzS0', 'puzRaw', 'puzNoRoom', 'puzDump', 'puzBlots', 'puzOut', 'puzOuts', 'puzPerm', 'puzLuck', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
@@ -349,6 +349,18 @@ part('Головоломки: свой мир, рецепты «Открытий
   });
   ok(!open.has('пустышка'), 'Пустышки в «Открытиях» нет');
 }
+part('Загадки: цели, приметы, просьбы печи');
+{
+  // ни названия, ни однокоренных слов: первые 4–5 букв каждого слова названия в тексте не встречаются
+  const root = (name) => name.toLowerCase().split(' ').filter((w) => w.length > 3).map((w) => w.slice(0, Math.min(5, w.length - 1)));
+  const clean = (t, name, who) => { const low = t.toLowerCase(); for (const r of root(name)) ok(!low.split(/[^а-яё]+/).some((w) => w.startsWith(r)), who + ': в загадке слышно ответ «' + r + '»: ' + t); };
+  const all = [];
+  for (const s of W.PSUBS) { const P = W.PSAY[s.id] || {}; ok((P['ц'] || []).length === 2 && (P['п'] || []).length === 2 && (P['н'] || []).length === 1, s.name + ': две цели, две приметы, намёк'); for (const k of ['ц', 'п', 'н']) for (const t of P[k] || []) { all.push(t); clean(t, s.name, s.name); } }
+  for (let c = 0; c < 4; c++) for (let t = 1; t <= 6; t++) { const O = W.OVEN[c + '-' + t] || []; ok(O.length >= (t === 2 || t === 3 ? 8 : 2), 'печь: просьбы ' + c + '-' + t); for (const x of O) { all.push(x); clean(x, W.mgName({ c, t }), 'печь'); } }
+  for (const k of ['ring', 'soot']) { ok(W.OVEN[k].length >= 4, 'печь: ' + k); all.push(...W.OVEN[k]); }
+  ok(new Set(all).size === all.length, 'загадки не повторяются');
+  ok(all.every((t) => t.length <= 100 && /[.!?…]$/.test(t) && !/[|"]/.test(t)), 'загадки: длина и точка: ' + all.filter((t) => t.length > 100 || !/[.!?…]$/.test(t)).join(' / '));
+}
 part('Головоломки: уровни всех глав');
 {
   ok(W.PUZ_LEVELS.length === 60 && W.PUZ_CHAPTERS.length === 6, 'уровней 60, глав 6');
@@ -366,12 +378,16 @@ part('Головоломки: уровни всех глав');
       const kinds = [...new Set(l.items.concat(l.help || []))];
       for (const x of kinds) for (const y of kinds) if (x !== y || l.items.filter((z) => z === x).length > 1) same(L, W.pairKey(x, y), W.botOut(l, x, y));
       if (!QUICK || L <= 27) ok(W.botPar(l, 6) === l.min, 'склянки ' + L + ': хватит ' + W.botPar(l, 6) + ' опытов, записано ' + l.min);
-      ok(l.min >= 2 && l.lim === l.min + 2 && (!l.dose || l.items.length * l.dose >= l.min), 'склянки ' + L + ': пределы');
+      ok(l.par >= 1 && l.par < l.min && l.par === W.botPar(l, 6, l.note) && l.lim === l.par + 2 && (!l.dose || l.items.length * l.dose >= l.par), 'склянки ' + L + ': пределы');
+      ok(l.note.length === (l.items.length < 5 ? 1 : 2) && l.note.every((x) => l.items.includes(x) && x !== 'pust'), 'склянки ' + L + ': у кого приметы');
+      const p0 = W.seedRnd(L).pick(W.botAll(l)), told = p0.map((x, i) => W.botNote(l, p0, i));
+      ok(p0.every((x, i) => !!told[i] === l.note.includes(x)) && new Set(told.filter(Boolean)).size === told.filter(Boolean).length && told.some((t) => !t), 'склянки ' + L + ': примета у своих, у одинаковых веществ разная, часть склянок закопчена');
       if (l.items.includes('pust')) ok(!l.rules.some((q) => q.a === 'pust' || q.b === 'pust'), 'Пустышка ни с чем не смешивается');
       continue;
     }
     uses[l.target] = (uses[l.target] || 0) + 1;
     const blots = W.puzBlots(l), d = W.puzSolve(l), k = W.puzLuck(l);
+    ok(W.puzAsk(l).length > 20, 'уровень ' + L + ': цель загадана');
     ok(d === l.min && d >= 2, 'уровень ' + L + ': решение ' + d + ', записано ' + l.min);
     ok(!Object.keys(l.life).some((id) => id in l.start) && !(l.target in l.life), 'уровень ' + L + ': портится только сваренное, цель — нет');
     ok(!l.rules.some((q) => q.out in l.start), 'уровень ' + L + ': запасы не варятся');
@@ -417,7 +433,7 @@ part('Головоломки: правила стола, порчи, склян�
   ok(W.puzSolve(V) === 3 && W.puzSolve(T) === -1, 'решатель знает про порчу и тесноту');
   // звёзды
   ok(W.puzStars({ min: 3 }, 3, 0) === 3 && W.puzStars({ min: 3 }, 3, 2) === 2 && W.puzStars({ min: 3 }, 4, 0) === 2 && W.puzStars({ min: 3 }, 6, 0) === 1 && W.puzStars({ min: 3 }, 3, 9) === 1, 'звёзды варки');
-  ok(W.botStars({ min: 3 }, 3, 1, 0) === 3 && W.botStars({ min: 3 }, 2, 4, 0) === 2 && W.botStars({ min: 3 }, 4, 1, 0) === 2 && W.botStars({ min: 3 }, 3, 1, 1) === 2 && W.botStars({ min: 3 }, 5, 1, 0) === 1, 'звёзды склянок');
+  ok(W.botStars({ par: 3 }, 3, 0) === 3 && W.botStars({ par: 3 }, 2, 0) === 3 && W.botStars({ par: 3 }, 4, 0) === 2 && W.botStars({ par: 3 }, 3, 1) === 2 && W.botStars({ par: 3 }, 5, 0) === 1 && W.botStars({ par: 3 }, 3, 2) === 1, 'звёзды склянок');
   // склянки: опыты сужают ответ до верного, верная раскладка не выпадает никогда
   for (const L of [21, 24, 26, 28]) {
     const l = W.puzLevel(L), r = W.seedRnd(L), all = W.botAll(l), p = r.pick(all), log = [];

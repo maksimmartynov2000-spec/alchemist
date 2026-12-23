@@ -226,11 +226,11 @@ const puzNext = () => { const C = PUZ.cur; if (!C) return -1; const lvl = puzLev
   for (let i = 0; i < lvl.rules.length; i++) { const q = lvl.rules[i]; if (puzCan(lvl, s, q) && puzOuts(lvl, q, know).every((o) => { const v = puzSolve(lvl, puzApply(lvl, s, q, o), q.blot ? { ...know, [q.k]: o } : know); return v >= 0 && v < d; })) return `[data-a="puzRule"][data-i="${i}"]`; }
   if (lvl.cap) for (const id in s.inv) if (!puzRaw(lvl, id) && puzSolve(lvl, puzDump(s, id), know) === d) return `[data-a="puzPour"][data-id="${id}"]`;
   return -2; };
-// решить уровень касаниями: варка — по решателю, склянки — опытами, пока ответ не станет единственным
+// решить уровень касаниями: варка — по решателю, склянки — приметы поняты верно, остальное опытами, пока ответ не станет единственным
 async function puzPlayOut(page) {
   if (await page.evaluate(() => puzLevel(PUZ.cur.L).kind === 'bot')) {
     for (let k = 0; k < 8; k++) {
-      const pr = await page.evaluate(() => { const C = PUZ.cur, l = puzLevel(C.L), N = l.items.length + (l.help ? 1 : 0), f = botFit(l, C.log); if (f.length === 1) return null; let best = null, bn = 1e9; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { if (C.log.some((e) => e.i === i && e.j === j) || botDose(l, C.log, i) < 1 || botDose(l, C.log, j) < 1) continue; const c = {}; for (const q of f) { const o = botOut(l, q[i], q[j]); c[o] = (c[o] || 0) + 1; } const m = Math.max(...Object.values(c)); if (m < bn) { bn = m; best = [i, j]; } } return best; });
+      const pr = await page.evaluate(() => { const C = PUZ.cur, l = puzLevel(C.L), N = l.items.length + (l.help ? 1 : 0), f = botFit(l, C.log).filter((q) => q.every((x, i) => !botNote(l, C.p, i) || x === C.p[i])); if (f.length === 1) return null; let best = null, bn = 1e9; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { if (C.log.some((e) => e.i === i && e.j === j) || botDose(l, C.log, i) < 1 || botDose(l, C.log, j) < 1) continue; const c = {}; for (const q of f) { const o = botOut(l, q[i], q[j]); c[o] = (c[o] || 0) + 1; } const m = Math.max(...Object.values(c)); if (m < bn) { bn = m; best = [i, j]; } } return best; });
       if (!pr) break;
       for (const i of pr) { await page.click(`[data-a="botPick"][data-i="${i}"]`); await page.waitForTimeout(40); }
     }
@@ -590,7 +590,7 @@ const midShop = () => {
     await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
     // на полке — «сонное»: сначала просьба, которой оно не поможет, потом та, которой поможет
     const setSit = (id) => page.evaluate((x) => { const o = shopCur(SHOP), s = SIT[x]; delete o.folk; delete o.due; o.who = CUSTOMERS.findIndex((c) => sitFits(s, c)); o.sit = x; o.core = o.txt = sayFor(s, s.t, CUSTOMERS[o.who].f); o.pat = 4; o.hint = ''; SHOP.fin = null; SHOP.shelf[0] = { v: { son: 4 }, k: 'mak+valeriana' }; render(); }, id);
-    await setSit('st_pyatno'); const fl = await page.evaluate(() => shopCur(SHOP).core);
+    await page.evaluate(() => { delete SHOP.eff.son; }); await setSit('st_pyatno'); const fl = await page.evaluate(() => shopCur(SHOP).core);
     await page.click('[data-a="shopFromShelf"]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.shelf.length) === 0 && await page.isVisible('.q.ans') && await page.evaluate(() => shopCur(SHOP).pat) === 3, 'полка: не подошло — рассказал, что вышло, и ждать готов меньше');
     ok(await page.isVisible('.named') && await page.evaluate(() => SHOP.eff.son === 2 && potionName(SHOP, { son: 4 }) === 'Сонное зелье'), 'зелье увидели в деле — теперь у него есть имя');
@@ -627,6 +627,10 @@ const midShop = () => {
     }
     ok(await page.evaluate(() => puzOpenL(6) && !puzOpenL(7) && !puzChOpen(2) && [1, 2, 3].every((L) => PUZ.stars[L] === 3)), 'головоломки: три уровня на три звезды, открыты ещё три');
     await page.click('.lv[data-l="4"]'); await page.waitForTimeout(150);
+    // цель загадана; «Назвать прямо» — со второго касания, имя видно, три звезды уже не дадут; решённый уровень называет цель сразу
+    const nm4 = await page.evaluate(() => PSUB[puzLevel(4).target].name), goal4 = () => page.evaluate(() => document.querySelector('#app .card').textContent.replace(/\u00a0/g, ' '));
+    ok(!(await goal4()).includes(nm4) && await page.isVisible('.ask .rid-t'), 'головоломки: цель — загадка, имени нет'); await page.click('[data-a="puzTell"]'); await page.waitForTimeout(60);
+    ok(!(await goal4()).includes(nm4), 'первое касание только спрашивает'); await page.click('[data-a="puzTell"]'); await page.waitForTimeout(60); ok((await goal4()).includes(nm4) && await page.evaluate(() => PUZ.cur.told === 1), 'второе касание называет цель');
     const i4 = await page.evaluate(puzNext); await page.click(i4);
     await page.click('[data-a="puzUndo"]'); await page.waitForTimeout(100);
     ok(await page.evaluate(() => PUZ.cur.moves === 0 && PUZ.cur.undos === 1), 'головоломки: отмена хода');
@@ -732,11 +736,11 @@ const midShop = () => {
     await page.click('[data-tab="puz"]'); await page.waitForTimeout(150);
     ok(await tip() === 'p1', 'головоломки — подсказка про звёзды');
     await page.click('.lv[data-l="1"]'); await page.waitForTimeout(150);
-    ok(await tip().then((t) => t.includes('p2')), 'уровень — подсказка про правила');
+    ok(await tip().then((t) => t.includes('p7')), 'уровень — подсказка про загадку');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-puz.png') });
     await page.click('[data-tab="merge"]'); await page.waitForTimeout(150);
     await page.click('[data-a="mqStart"]'); await page.waitForTimeout(300); await page.click('#over'); await page.waitForTimeout(300);
-    ok(await tip() === 'q1', 'поход — подсказка про цель и соседей'); await layoutOk(page, 'подсказка в походе', 393, 852); await page.waitForTimeout(300); await page.screenshot({ path: path.join(WORK, 'tip-quest.png') });
+    ok(await tip() === 'q4', 'поход — подсказка про просьбы печи'); await layoutOk(page, 'подсказка в походе', 393, 852); await page.waitForTimeout(300); await page.screenshot({ path: path.join(WORK, 'tip-quest.png') });
     await page.evaluate(() => mgHub()); await page.click('[data-a="mgEndGo"]'); await page.waitForTimeout(150);
     ok(['m1', 'm3', 'm4'].includes(await tip()), 'слияние — подсказка как ставить');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-merge.png') });

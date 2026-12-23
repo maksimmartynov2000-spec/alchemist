@@ -2,6 +2,7 @@
 // Семь этапов на том же поле 6×7. У каждого — цель и запас ходов; после этапа — одно из трёх усилений до конца похода.
 // В походе стихии влияют на соседей места слияния: следующую по кругу кормят (+1 ступень), ту, что напротив, гасят (−1, слабейшая пропадает).
 // Круг: Воздух раздувает Огонь, от Огня остаётся зола — Земля, из Земли бьют ключи — Вода, Вода паром уходит в Воздух.
+// Чего просит печь, она говорит загадкой (mqAsks, тексты OVEN в 37-riddles.js); goal.told — ответ назвали прямо за MQ_TELL хода.
 // Клетка: null | { c: 0…3, t } | { c: 's' } сажа (исчезает от слияния рядом) | { c: 'b' } завал (остаётся) | { c: 'f' } печь (последний этап)
 const MQ_RING = [3, 0, 2, 1]; // номера в MG_CHAINS: Воздух, Огонь, Земля, Вода
 const mqFeeds = (c) => MQ_RING[(MQ_RING.indexOf(c) + 1) % 4];
@@ -198,6 +199,25 @@ function mqResolve(G, from, ev) {
     q.unshift(p);
   }
   return steps;
+}
+const MQ_TELL = 2;
+// Что говорит печь на этом этапе: [{t: текст, c, tier, n, have, i: номер в списке печи, known: ответ уже виден, done}]
+function mqAsks(G) {
+  const pick = (k, i) => OVEN[k][(G.seed + G.st * 5 + i * 3) % OVEN[k].length], out = [];
+  G.goals.forEach((g, q) => {
+    if (g.k === 'make') out.push({ q, t: pick(g.c + '-' + g.t, q), c: g.c, tier: g.t, n: g.n, have: g.have, known: g.have > 0 || !!g.told, done: g.have >= g.n });
+    else if (g.k === 'feed') g.want.forEach((w, i) => out.push({ q, i, t: pick(w.c + '-' + w.t, i), c: w.c, tier: w.t, n: 1, have: i < g.have ? 1 : 0, known: i < g.have || !!(g.told && g.told[i]), done: i < g.have }));
+    else out.push({ q, t: pick(g.k, 0), n: g.n, have: g.have, known: true, done: g.have >= g.n });
+  });
+  return out;
+}
+// Спросить печь прямо: стоит двух ходов
+function mqTell(G, q, i) {
+  const a = mqAsks(G).find((x) => x.q === q && x.i === i), g = G.goals[q];
+  if (!a || a.known || G.over || G.done || G.left <= MQ_TELL) return false;
+  if (g.k === 'feed') (g.told = g.told || {})[i] = 1; else g.told = 1;
+  G.left -= MQ_TELL;
+  return true;
 }
 const mqDone = (G) => G.goals.every((g) => g.have >= g.n);
 // Конец этапа, похода или ходов — после каждого действия
