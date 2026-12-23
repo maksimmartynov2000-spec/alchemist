@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·47a72753">
-<meta name="app-version" content="21">
+<meta name="app-build" content="2026-12-24·39c6548c">
+<meta name="app-version" content="22">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -601,7 +601,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .bot text{fill:#241509;font:700 17px var(--f-title);text-anchor:middle}
 .ds{display:flex;gap:3px;height:7px}.ds i{width:7px;height:7px;border-radius:50%;background:var(--gold2)}.ds i.o{background:#3a2a1c;box-shadow:inset 0 0 0 1px #6b5236}
 .ask{display:flex;align-items:center;gap:12px;margin-top:9px;padding:11px 14px 12px 12px;border-radius:14px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 24px rgba(120,76,24,.4),0 3px 9px rgba(0,0,0,.5);color:#2c1c10}
-.ask .med{flex:none;--s:44px}.ask .med b{font:700 24px/1 var(--f-title);color:#ffd78a}.ask .rid-t{font-size:16.5px}.ask-b{margin-top:10px;gap:10px}.btn.warn{color:#ffb09a;border-color:#a0503a}
+.ask .med{flex:none;--s:44px}.ask .med b{font:700 24px/1 var(--f-title);color:#ffd78a}.ask .rid-t{font-size:16.5px}.ask-b{margin-top:10px;gap:10px}.two{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0 10px}.tw{display:flex;align-items:center;gap:10px}.tw .t{font-family:var(--f-title);font-size:19px}.tw .done{color:#8fe08a;font-size:20px}.pc{position:relative}.inf{position:absolute;top:-5px;left:calc(50% + 8px);min-width:22px;height:20px;border-radius:99px;background:var(--gold);color:#2a1a08;font:800 17px/19px var(--f-title);text-align:center}.twin{display:flex;gap:18px;justify-content:center}.btn.warn{color:#ffb09a;border-color:#a0503a}
 .notes{display:grid;gap:6px;margin:2px 0 12px}.nt{display:flex;gap:10px;align-items:center;padding:8px 12px 8px 9px;border-radius:12px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 18px rgba(120,76,24,.35);color:#2c1c10;font-family:var(--f-title);font-size:15.5px;line-height:1.3}
 .nt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#5a3a22;color:#ffe2ae;font-size:16px}
 .med b.qm::before{content:'?'}.med b.qm{font:700 calc(var(--s)*.52)/1 var(--f-title);color:#ffd78a}
@@ -17565,7 +17565,7 @@ for (const s of PSUBS) PDEPTH[s.id] = PMAKES[s.id].length ? 1 + Math.min(...PMAK
 const medP = (id, cls) => { const s = PSUB[id]; return s ? med(s.g, s.c, cls) : ''; };
 
 /* ===== js/39-puz-levels.js ===== */
-// Уровни «Головоломок» 1–60. Собирает tools/puzgen.js — руками не править. Запись строки — puzPack в 40-puz.js.
+// Уровни «Головоломок» 1–80. Собирает tools/puzgen.js — руками не править. Запись строки — puzPack в 40-puz.js.
 const PUZ_LEVELS = [
   'glaz|kalen.mgla.rosin|rosin+kalen>okal,kalen+pudra>glaz,mgla+rosin>pudra|c0|v|m2',
   'zakv|pesch2.chad.rosin|chad+ilok>pudra,pesch+rosin>ilok,chad+pesch>sazha,pesch+pudra>zakv|c0|v|m3',
@@ -17627,15 +17627,36 @@ const PUZ_LEVELS = [
   'zvonets|pesch2.rosin6|pesch+pesch>iney,lak+mgla>zvonets,rosin+kalen>okal,kalen+pesch>mgla*2,rosin+rosin>kalen,rosin+pesch>ilok,marevo+mgla>lak,kalen+mgla>marevo|c3|vmarevo.okal3.iney2.mgla3|m8',
   'zyb|rosin7.chad2|kalen+mgla>marevo,marevo+okal>penka*2,chad+rosin>?mgla,okal+penka>zyb,kalen+rosin>okal*2,rosin+rosin>kalen,mgla+okal>ohra,chad+okal>?kalen|c3|vpenka2.ohra2|m9',
   'magist|chasy4.chekan5|klyuch+klyuch>serdce,chasy+zarya>klyuch*2,chekan+serdce>?edin,chasy+klyuch>zarya*2,chasy+chekan>?zarya,klyuch+serdce>magist,chekan+chekan>?serdce|c4|vserdce2.klyuch3.zarya|m8',
+  'olifa|glaz.kalen3.ohra2|glaz+sirop>olifa,kalen+sirop>lak,kalen+ohra>sirop,kalen+glaz>iney|c0|v|m4|tlak',
+  'biser|rosin2.dymka3.ship2|penka+rosin>zvonets,rosin+dymka>mgla,dymka+ship>penka,rosin+sazha>biser,dymka+penka>sazha|c0|v|m5|tzvonets',
+  'blag|okal3.surik.braga2|surik+okal>iskr,okal+ugolek>blag,surik+ugolek>sirop,braga+okal>ugolek,okal+okal>vytyazh|c0|v|m4|tsirop',
+  'opara|marevo3.rosin.mgla4|marevo+zakv>opara,rosin+zakv>struna,mgla+mgla>ship,marevo+ship>zakv,ship+rosin>penka,rosin+marevo>zyb|c0|v|m6|tstruna',
+  'vytyazh|mgla4.dymka.sazha2|barhat+mgla>vytyazh,mgla+mgla>ship,mgla+sazha>ohra,mgla+ohra>pozol,dymka+ohra>barhat,dymka+mgla>iney|c0|v|m5|tpozol',
+  'morok|penka3.biser3.iney3|blag+penka>medv,biser+penka>shelk,biser+iney>blag,iney+penka>ohra,blag+medv>morok,medv+penka>pereliv|c0|v|m7|tpereliv',
+  'greza|balz3.sirop2.sazha.ugolek2|sirop+struna>eho,balz+ugolek>struna,eho+sazha>penka,sazha+sirop>shelk,sazha+balz>struna,sazha+struna>pozol*2,balz+eho>greza|c0|v|m6|tpenka',
+  'glaz|pesch4.chad2.dymka2|mgla+mgla>ship,pesch+pesch>iney,chad+dymka>kalen,mgla+pesch>hrupka,kalen+ship>iney,kalen+pesch>mgla*2,pesch+ship>glaz|c0|v|m7|thrupka',
+  'eho|ilok5.pesch.sirop3|pesch+zvonets>balz*2,ilok+zvonets>blag,blag+zvonets>eho,pesch+ilok>mgla,balz+ilok>iney,ilok+sirop>zvonets|c3|v|m7|tiney',
+  'balz|kalen3.pesch6.ilok2|iney+surik>balz,biser+kalen>surik,pesch+pesch>iney,ilok+iney>biser,pesch+ilok>mgla,kalen+pesch>mgla,kalen+ilok>glaz,kalen+surik>ohra|c0|v|m9|tohra',
+  'iney|kalen.dymka.pesch2|dymka+pesch>pudra,pudra+pudra>ship,kalen+ship>iney,kalen+pudra>glaz|c0|v|m4|kdymka',
+  'marevo|chad.ilok2.pesch|ilok+pesch>mgla,chad+ship>marevo,chad+mgla>pudra,mgla+mgla>ship,ilok+mgla>pudra|c0|v|m4|kpesch',
+  'ohra|kalen.chad.iskr3|chad+iskr>ship,kalen+ship>iney,chad+iney>marevo,iney+penka>ohra,ship+ship>penka,ship+iskr>pudra|c0|v|m6|kchad',
+  'pruzh|penka.glaz3.okal|okal+ugolek>blag,lazur+penka>ugolek,ugolek+zyb>pruzh,glaz+okal>zyb,glaz+penka>emal,glaz+zyb>lazur,lazur+glaz>vitrazh|c0|v|m5|kokal',
+  'medv|marevo2.opara.ship2|marevo+sirop>govor,govor+govor>medv,opara+ship>sirop,ship+ship>penka,ship+marevo>zakv,opara+govor>sirop|c0|v|m5|kopara',
+  'zyb|pesch.ship.dymka4|mgla+ship>sazha,dymka+pesch>pudra,ship+pesch>glaz,dymka+dymka>mgla,mgla+zakv>marevo,sazha+zakv>zyb,pesch+sazha>zakv|c0|v|m6|kship',
+  'drema|penka.kalen3.pesch|mgla+sirop>surik,pesch+mgla>hrupka,mgla+penka>sirop,penka+pesch>sazha,mgla+surik>drema,kalen+mgla>marevo,kalen+pesch>mgla|c0|v|m6|kpesch',
+  'pereliv|olifa2.tush.zvonets2|govor+tush>lazur*2,drema+zvonets>medv,lazur+olifa>drema,drema+tush>govor*2,govor+olifa>medv*2,zvonets+olifa>pozol,lazur+medv>pereliv,tush+zvonets>lazur|c3|v|m6|ktush',
+  'tink|pesch.rosin3.kalen|rosin+pesch>ilok,okal+pesch>ohra,okal+okal>vytyazh,kalen+okal>pozol,balz+opara>tink,kalen+rosin>okal*2,opara+pesch>balz,ohra+rosin>opara|c0|v|m7|kpesch',
+  'gul|marevo4.ilok2.pudra|marevo+pudra>lazur,ilok+lazur>vitrazh,pudra+vitrazh>lazur,ilok+pudra>okal,vitrazh+vitrazh>sirop,marevo+vitrazh>gul,lazur+vitrazh>barhat|c0|v|m7|tbarhat|kpudra',
 ];
 
 /* ===== js/40-puz.js ===== */
 // ===================== «Головоломки»: правила, решатель, генератор =====================
-// Вещества свои (38-puz-world.js), с «Открытиями» не пересекаются. Шесть глав, у каждой своё правило:
+// Вещества свои (38-puz-world.js), с «Открытиями» не пересекаются. Восемь глав, у каждой своё правило:
 //   1 Ученик — расчёт и ловушки; 2 Подмастерье — «Тесный стол» (cap: сколько склянок на столе); 3 Аптекарь — «Без этикеток»;
 //   4 Алхимик — «Скоропортящееся» (life: сколько смешиваний живёт сваренное); 5 Магистр — «Кляксы» (blot: чем кончится правило, неизвестно);
-//   6 Великое делание — всё вместе.
-// Уровни 1–60 подобраны заранее (tools/puzgen.js) и лежат строками в 39-puz-levels.js; свободная игра строится по номеру прямо здесь.
+//   6 Великое делание — всё вместе; 7 Придворный алхимик — «Двойной заказ» (also: вторая цель);
+//   8 Хранитель — «Неиссякаемое» (keep: одно из веществ не тратится).
+// Уровни 1–80 подобраны заранее (tools/puzgen.js) и лежат строками в 39-puz-levels.js; свободная игра строится по номеру прямо здесь.
 // Уровень варки: { kind: 'mix', target, goalN, start: {id: n}, rules: [{a, b, out, n, k, blot}], cap, life: {id: n}, min }
 //   Запасы (start) стоят на полке и не портятся; сваренное стоит на столе: занимает склянку (cap) и портится (life).
 // Уровень со склянками: { kind: 'bot', items: [id…] (бывают повторы), help: id | null (подписанная склянка), rules, dose, min,
@@ -17647,9 +17668,11 @@ const PUZ_CHAPTERS = [
   { name: 'Алхимик', rule: 'Скоропортящееся', d: 'Сваренное портится через несколько смешиваний. Успейте пустить его в дело.' },
   { name: 'Магистр', rule: 'Кляксы', d: 'Итог некоторых правил залит чернилами. Узнаете, только когда смешаете.' },
   { name: 'Великое делание', rule: 'Всё сразу', d: 'Тесный стол, скоропортящееся и кляксы вместе.' },
+  { name: 'Придворный алхимик', rule: 'Двойной заказ', d: 'Заказов сразу два, а запасы общие. Потратитесь на один — не хватит на другой.' },
+  { name: 'Хранитель', rule: 'Неиссякаемое', d: 'Одно вещество не тратится, сколько его ни бери. Остальные — как обычно.' },
 ];
-const PUZ_N = 10, PUZ_FINAL = 60, PUZ_OPEN = 6; // уровней в главе; всего; сколько решить, чтобы открылась следующая глава
-const puzCh = (L) => (L > 1000 ? Math.floor(L / 1000) : Math.floor((L - 1) / PUZ_N) + 1); // глава 1…6; свободная игра — номера глава·1000 + n
+const PUZ_N = 10, PUZ_FINAL = 60, PUZ_LAST = 80, PUZ_OPEN = 6; // уровней в главе; финал — Великий магистерий; всего; сколько решить, чтобы открылась следующая глава
+const puzCh = (L) => (L > 1000 ? Math.floor(L / 1000) : Math.floor((L - 1) / PUZ_N) + 1); // глава 1…8; свободная игра — номера глава·1000 + n
 const PUZ_BLANK = 'pust'; // «Пустышка»: ни с чем не смешивается
 
 // ---------- варка: состояние { inv: {id: сколько}, vol: {id: [сколько смешиваний ещё проживёт, по возрастанию]} } ----------
@@ -17658,6 +17681,7 @@ const puzRaw = (lvl, id) => id in lvl.start;
 const puzUsed = (lvl, s) => { let n = 0; for (const id in s.inv) if (!puzRaw(lvl, id)) n += s.inv[id]; return n; };
 function puzCan(lvl, s, q) {
   if (q.a === q.b ? (s.inv[q.a] || 0) < 2 : !s.inv[q.a] || !s.inv[q.b]) return false;
+  if (q.a === lvl.keep && q.b === lvl.keep) return false;
   return !lvl.cap || puzUsed(lvl, s) - (puzRaw(lvl, q.a) ? 0 : 1) - (puzRaw(lvl, q.b) ? 0 : 1) + q.n <= lvl.cap;
 }
 // Не хватает только места на столе?
@@ -17670,7 +17694,8 @@ function puzTake(s, id) {
 function puzApply(lvl, s, q, out) {
   const t = { inv: { ...s.inv }, vol: {} }, lost = [], o = out || q.out;
   for (const id in s.vol) t.vol[id] = s.vol[id].slice();
-  puzTake(t, q.a); puzTake(t, q.b);
+  if (q.a !== lvl.keep) puzTake(t, q.a);
+  if (q.b !== lvl.keep) puzTake(t, q.b);
   for (const id in t.vol) {
     t.vol[id] = t.vol[id].map((x) => x - 1);
     while (t.vol[id].length && t.vol[id][0] <= 0) { t.vol[id].shift(); lost.push(id); if (!--t.inv[id]) delete t.inv[id]; }
@@ -17683,7 +17708,7 @@ function puzApply(lvl, s, q, out) {
 }
 // Вылить одну склянку сваренного
 function puzDump(s, id) { const t = { inv: { ...s.inv }, vol: {} }; for (const k in s.vol) t.vol[k] = s.vol[k].slice(); puzTake(t, id); return t; }
-const puzWon = (lvl, s) => (s.inv[lvl.target] || 0) >= lvl.goalN;
+const puzWon = (lvl, s) => (s.inv[lvl.target] || 0) >= lvl.goalN && (!lvl.also || !!s.inv[lvl.also]);
 const puzBlots = (lvl) => lvl.rules.filter((q) => q.blot);
 // Чем кончается правило: у кляксы — из раскладки perm (ключ правила → вещество)
 const puzOut = (q, perm) => (q.blot ? perm[q.k] : q.out);
@@ -17693,6 +17718,7 @@ function puzItems(lvl) {
   const s = new Set(Object.keys(lvl.start || {}).concat(lvl.items || [], lvl.help || []));
   for (const q of lvl.rules) { s.add(q.a); s.add(q.b); s.add(q.out); }
   if (lvl.target) s.add(lvl.target);
+  if (lvl.also) s.add(lvl.also);
   return [...s];
 }
 const puzKey = (s) => { let k = ''; for (const id of Object.keys(s.inv).sort()) k += id + s.inv[id] + (s.vol[id] ? 'v' + s.vol[id].join('') : '') + ' '; return k; };
@@ -17755,20 +17781,21 @@ function puzSure(lvl, s0, know0, max) {
 function puzLuck(lvl) {
   const memo = new Map();
   let over = false;
-  const go = (s, know) => {
+  const go = (s, know, dep) => {
     if (puzWon(lvl, s)) return 1;
+    if (over || dep > 60) { over = true; return 0; } // неиссякаемое может множить вещества без конца — такой уровень не годится
     const key = puzKey(s) + '|' + Object.keys(know).sort().map((k) => k + know[k]).join(' ');
     if (memo.has(key)) return memo.get(key);
     if (memo.size > 9000) { over = true; return 0; }
     memo.set(key, 0);
     let p = 0, n = 0;
-    for (const q of lvl.rules) if (puzCan(lvl, s, q)) { n++; const outs = puzOuts(lvl, q, know); for (const o of outs) p += go(puzApply(lvl, s, q, o), q.blot ? { ...know, [q.k]: o } : know) / outs.length; }
-    if (!n && lvl.cap) for (const id in s.inv) if (!puzRaw(lvl, id)) { n++; p += go(puzDump(s, id), know); }
+    for (const q of lvl.rules) if (puzCan(lvl, s, q)) { n++; const outs = puzOuts(lvl, q, know); for (const o of outs) p += go(puzApply(lvl, s, q, o), q.blot ? { ...know, [q.k]: o } : know, dep + 1) / outs.length; }
+    if (!n && lvl.cap) for (const id in s.inv) if (!puzRaw(lvl, id)) { n++; p += go(puzDump(s, id), know, dep + 1); }
     const r = n ? p / n : 0;
     memo.set(key, r);
     return r;
   };
-  const p = go(puzS0(lvl), {});
+  const p = go(puzS0(lvl), {}, 0);
   return over ? null : { p, states: memo.size };
 }
 
@@ -17832,7 +17859,7 @@ function botNote(lvl, p, i) {
 }
 const puzSer = (L) => (L > 1000 ? 9 : (L - 1) % PUZ_N + 1); // который уровень в главе
 // Загадка цели вместо названия
-const puzAsk = (lvl) => PSAY[lvl.target]['ц'][Math.floor(lvl.L / 7) % 2];
+const puzAsk = (lvl, id) => PSAY[id || lvl.target]['ц'][Math.floor(lvl.L / 7) % 2];
 
 // ---------- звёзды: только за эту попытку («Заново» — новая попытка с чистого листа) ----------
 // Варка: 3 — кратчайший путь без отмен; 2 — на одно смешивание длиннее или до трёх отмен; иначе 1.
@@ -17847,7 +17874,7 @@ function botStars(lvl, n, bad) {
 }
 
 // ---------- уровни строками ----------
-// Варка: цель*N|запасы id2.id1|правила a+b>c*2,a+b>?c|c3|v id2.id1|m7; склянки: #|id.id.id|правила|h id|d2|m3
+// Варка: цель*N|запасы id2.id1|правила a+b>c*2,a+b>?c|c3|v id2.id1|m7, в конце бывает |t вторая цель и |k неиссякаемое; склянки: #|id.id.id|правила|h id|d2|m3
 const idN = (x) => { const m = /^([a-z]+)(\d*)$/.exec(x); return [m[1], +m[2] || 1]; };
 const packN = (o) => Object.keys(o).map((k) => k + (o[k] > 1 ? o[k] : '')).join('.');
 const unpackN = (t) => Object.fromEntries(t.split('.').filter(Boolean).map(idN));
@@ -17855,13 +17882,13 @@ const packR = (rules) => rules.map((q) => q.a + '+' + q.b + '>' + (q.blot ? '?' 
 const unpackR = (t) => t.split(',').filter(Boolean).map((x) => { const m = /^([a-z]+)\+([a-z]+)>(\??)([a-z]+)(?:\*(\d))?$/.exec(x); return { a: m[1], b: m[2], out: m[4], n: +m[5] || 1, blot: m[3] ? 1 : 0, k: pairKey(m[1], m[2]) }; });
 function puzPack(l) {
   if (l.kind === 'bot') return ['#', l.items.join('.'), packR(l.rules), 'h' + (l.help || ''), 'd' + (l.dose || 0), 'm' + l.min].join('|');
-  return [l.target + (l.goalN > 1 ? '*' + l.goalN : ''), packN(l.start), packR(l.rules), 'c' + (l.cap || 0), 'v' + packN(l.life), 'm' + l.min].join('|');
+  return [l.target + (l.goalN > 1 ? '*' + l.goalN : ''), packN(l.start), packR(l.rules), 'c' + (l.cap || 0), 'v' + packN(l.life), 'm' + l.min].concat(l.also ? 't' + l.also : [], l.keep ? 'k' + l.keep : []).join('|');
 }
 function puzUnpack(t, L) {
   const p = t.split('|');
   if (p[0] === '#') { const min = +p[5].slice(1); return { L, kind: 'bot', items: p[1].split('.'), rules: unpackR(p[2]), help: p[3].slice(1) || null, dose: +p[4].slice(1), min, lim: min + 2 }; }
-  const [target, n] = p[0].split('*');
-  return { L, kind: 'mix', target, goalN: +n || 1, start: unpackN(p[1]), rules: unpackR(p[2]), cap: +p[3].slice(1), life: unpackN(p[4].slice(1)), min: +p[5].slice(1) };
+  const [target, n] = p[0].split('*'), more = (c) => (p.slice(6).find((x) => x[0] === c) || '').slice(1) || null;
+  return { L, kind: 'mix', target, goalN: +n || 1, start: unpackN(p[1]), rules: unpackR(p[2]), cap: +p[3].slice(1), life: unpackN(p[4].slice(1)), min: +p[5].slice(1), also: more('t'), keep: more('k') };
 }
 
 // ---------- генератор ----------
@@ -17877,11 +17904,12 @@ function puzReg(l, reg) {
 function puzGenMix(r, P, reg, target) {
   const pool = PSUBS.filter((s) => PDEPTH[s.id] >= P.band[0] && PDEPTH[s.id] <= P.band[1]);
   target = target || r.pick(pool).id;
-  const goalN = r() < (P.goal2 || 0) ? 2 : 1, need = { [target]: goalN }, rules = {}, mine = {};
+  const also = P.two ? r.pick(pool.filter((s) => s.id !== target)).id : null, goals = [target, also];
+  const goalN = r() < (P.goal2 || 0) ? 2 : 1, need = also ? { [target]: goalN, [also]: 1 } : { [target]: goalN }, rules = {}, mine = {};
   // палитра уровня: немного веществ, чтобы правила спорили за одно и то же
-  const low = PSUBS.filter((s) => s.id !== target && PDEPTH[s.id] <= Math.max(1, PDEPTH[target] - 1) && PDEPTH[s.id] >= Math.max(0, PDEPTH[target] - (P.deep || 7))).map((s) => s.id);
+  const low = PSUBS.filter((s) => !goals.includes(s.id) && PDEPTH[s.id] <= Math.max(1, PDEPTH[target] - 1) && PDEPTH[s.id] >= Math.max(0, PDEPTH[target] - (P.deep || 7))).map((s) => s.id);
   const pal = r.shuffle(low.slice()).slice(0, P.pal || 8).sort((a, b) => PDEPTH[a] - PDEPTH[b] || a.localeCompare(b));
-  const rank = Object.fromEntries(pal.map((id, i) => [id, i])); rank[target] = 99;
+  const rank = Object.fromEntries(pal.map((id, i) => [id, i])); rank[target] = 99; if (also) rank[also] = 98;
   const free = (a, b, out) => { const k = pairKey(a, b); return !mine[k] && (!(k in reg) || reg[k] === out); };
   let steps = 0;
   while (steps < P.steps) {
@@ -17898,7 +17926,7 @@ function puzGenMix(r, P, reg, target) {
       let tot = 0; for (const p of pairs) tot += w(p[0]) * w(p[1]) * (p[0] === p[1] ? 0.35 : 1);
       let x = r() * tot, pick = pairs[0];
       for (const p of pairs) { x -= w(p[0]) * w(p[1]) * (p[0] === p[1] ? 0.35 : 1); if (x <= 0) { pick = p; break; } }
-      rule = rules[id] = { a: pick[0], b: pick[1], out: id, n: id !== target && r() < (P.dbl || 0) ? 2 : 1, blot: 0, k: pairKey(pick[0], pick[1]) };
+      rule = rules[id] = { a: pick[0], b: pick[1], out: id, n: !goals.includes(id) && r() < (P.dbl || 0) ? 2 : 1, blot: 0, k: pairKey(pick[0], pick[1]) };
       mine[rule.k] = 1;
     }
     const times = Math.ceil(need[id] / rule.n);
@@ -17907,22 +17935,27 @@ function puzGenMix(r, P, reg, target) {
     need[rule.a] = (need[rule.a] || 0) + times; need[rule.b] = (need[rule.b] || 0) + times;
     steps += times;
   }
-  if (Object.keys(need).some((id) => rules[id])) return null; // запас и сваренное не совпадают
+  if (Object.keys(need).some((id) => rules[id] || goals.includes(id))) return null; // запас и сваренное не совпадают
   const list = Object.values(rules), items = new Set(Object.keys(need).concat(Object.keys(rules)));
   // ловушки: те же вещества, другой итог — иногда то, что и так нужно
   for (let i = 0; i < P.traps * 6 && list.length < Object.keys(rules).length + P.traps; i++) {
-    const l = [...items].filter((x) => x !== target), a = r.pick(l), b = r.pick(l), k = pairKey(a, b);
+    const l = [...items].filter((x) => !goals.includes(x)), a = r.pick(l), b = r.pick(l), k = pairKey(a, b);
     if (mine[k]) continue;
     let out = k in reg ? reg[k] : r() < 0.7 ? r.pick(l) : r.pick(pal);
-    if (!out || out === a || out === b || out === target || out in need || !free(a, b, out)) continue;
+    if (!out || out === a || out === b || goals.includes(out) || out in need || !free(a, b, out)) continue;
     mine[k] = 1; list.push({ a, b, out, n: k in reg ? 1 : r() < (P.dbl || 0) / 2 ? 2 : 1, blot: 0, k });
   }
   if (list.length > (P.rules || 9)) return null;
   // правила, до которых не добраться, не показываем
   const can = new Set(Object.keys(need));
   for (let was = -1; was !== can.size;) { was = can.size; for (const q of list) if (can.has(q.a) && can.has(q.b)) can.add(q.out); }
-  const lvl = { kind: 'mix', target, goalN, start: need, rules: r.shuffle(list.filter((q) => can.has(q.a) && can.has(q.b))), cap: P.cap || 0, life: {}, min: 0 };
-  if (P.life) { const made = r.shuffle([...new Set(list.map((q) => q.out))].filter((x) => x !== target)); for (const id of made.slice(0, P.life)) lvl.life[id] = r.int(1, P.lifeN || 2); }
+  const lvl = { kind: 'mix', target, goalN, start: need, rules: r.shuffle(list.filter((q) => can.has(q.a) && can.has(q.b))), cap: P.cap || 0, life: {}, min: 0, also, keep: null };
+  if (P.keep) { // не тратится то, чего иначе нужно несколько: одной порции хватает на всё
+    const c = Object.keys(need).filter((id) => need[id] > 1 && !list.some((q) => q.a === id && q.b === id));
+    if (!c.length) return null;
+    lvl.keep = r.pick(c); lvl.start[lvl.keep] = 1;
+  }
+  if (P.life) { const made = r.shuffle([...new Set(list.map((q) => q.out))].filter((x) => !goals.includes(x))); for (const id of made.slice(0, P.life)) lvl.life[id] = r.int(1, P.lifeN || 2); }
   return lvl;
 }
 // Кляксы и запас на пробы: несколько вариантов на один уровень, берём первый подходящий
@@ -17952,6 +17985,7 @@ function puzCheckMix(l, P) {
   const base = (x) => { const y = puzLuck({ ...l, ...x }); return y ? y.p : 1; };
   if (P.cap && base({ cap: 0 }) < luck.p * (P.bite || 2)) return false;
   if (P.life && base({ life: {} }) < luck.p * (P.bite || 2)) return false;
+  if (P.keep && !l.rules.some((q) => q.out !== l.target && (q.a === l.keep || q.b === l.keep))) return false;
   if (P.blot) { // кляксы заставляют пробовать: при известном раскладе хватает меньшего, и наугад так не выйдет
     const open = { ...l, rules: l.rules.map((q) => ({ ...q, blot: 0 })) };
     l.open = puzSolve(open, null, null, P.min[1]);
@@ -17989,11 +18023,13 @@ const PUZ_FREE = [
   { steps: 5, traps: 2, life: 3, dbl: 0.2, pal: 7, band: [4, 14], min: [4, 7], luck: 0.15, bite: 1.5 },
   { steps: 4, traps: 2, blot: 2, dbl: 0.1, pal: 7, band: [4, 14], min: [4, 7], luck: 0.35 },
   { steps: 5, traps: 2, cap: 3, life: 2, dbl: 0.1, pal: 7, band: [4, 14], min: [4, 7], luck: 0.15, bite: 1.2 },
+  { steps: 5, traps: 2, two: 1, dbl: 0.2, pal: 7, band: [3, 12], min: [4, 7], luck: 0.15 },
+  { steps: 5, traps: 3, keep: 1, dbl: 0.1, pal: 7, band: [3, 14], min: [4, 7], luck: 0.15 },
 ];
 function puzFree(L) {
   const ch = puzCh(L), n = L % 1000, P = { ...PUZ_FREE[ch - 1] };
   if (ch === 3) { if (n % 3 === 1) P.dup = 1; if (n % 3 === 2) P.blank = 1; if (n > 6) { P.n = 5; P.rules = 7; } if (n % 4 === 0) P.help = 1; } else if (n > 8) { P.steps += 1; P.min = [P.min[0] + 1, P.min[1] + 1]; P.luck *= 0.7; }
-  const reg = puzRegAll();
+  const reg = puzRegAll(ch > 6 ? PUZ_LAST : PUZ_FINAL); // у первых шести глав уровни свободной игры те же, что были до версии 22
   let best = null;
   for (let t = 0; t < 400; t++) {
     const r = seedRnd(L * 7919 + t * 104729 + 13), l = puzGen(r, P, reg);
@@ -18004,11 +18040,11 @@ function puzFree(L) {
   }
   return best;
 }
-let PUZ_REGA = null;
-function puzRegAll() { if (!PUZ_REGA) { PUZ_REGA = { ...PUZ_REG }; for (const t of PUZ_LEVELS) puzReg(puzUnpack(t, 0), PUZ_REGA); } return PUZ_REGA; }
+const PUZ_REGA = {};
+function puzRegAll(n) { if (!PUZ_REGA[n]) { PUZ_REGA[n] = { ...PUZ_REG }; for (const t of PUZ_LEVELS.slice(0, n)) puzReg(puzUnpack(t, 0), PUZ_REGA[n]); } return PUZ_REGA[n]; }
 const PUZ_CACHE = {};
 function puzLevel(L) {
-  if (!PUZ_CACHE[L]) { PUZ_CACHE[L] = L <= PUZ_FINAL ? puzUnpack(PUZ_LEVELS[L - 1], L) : puzFree(L); PUZ_CACHE[L].L = L; if (PUZ_CACHE[L].kind === 'bot') botNotes(PUZ_CACHE[L]); }
+  if (!PUZ_CACHE[L]) { PUZ_CACHE[L] = L <= PUZ_LAST ? puzUnpack(PUZ_LEVELS[L - 1], L) : puzFree(L); PUZ_CACHE[L].L = L; if (PUZ_CACHE[L].kind === 'bot') botNotes(PUZ_CACHE[L]); }
   return PUZ_CACHE[L];
 }
 
@@ -19723,8 +19759,8 @@ function bedSvg(st) {
 const bedSkin = (st) => skin('bed' + st, () => bedSvg(st));
 
 // ---------- полка главы «Головоломок»: от простых банок ученика до сокровищ магистра ----------
-const CHAP_ITEMS = [['jar', 'pile', 'candle', 'mortar', 'jar', 'books', 'jar'], ['cone', 'jar', 'candle', 'books', 'round', 'mortar', 'tall'], ['tall', 'jar', 'jar', 'candle', 'round', 'jar', 'tall'], ['round', 'gems', 'cone', 'candle', 'books', 'round', 'hour'], ['gems', 'hour', 'round', 'candle', 'books', 'gems', 'cone'], ['gems', 'round', 'candle', 'gems', 'candle', 'round', 'gems']];
-const CHAP_C = ['#e0a05a', '#7ad0a0', '#7ab8ff', '#c08aff', '#ff8ab0', '#ffd27a'];
+const CHAP_ITEMS = [['jar', 'pile', 'candle', 'mortar', 'jar', 'books', 'jar'], ['cone', 'jar', 'candle', 'books', 'round', 'mortar', 'tall'], ['tall', 'jar', 'jar', 'candle', 'round', 'jar', 'tall'], ['round', 'gems', 'cone', 'candle', 'books', 'round', 'hour'], ['gems', 'hour', 'round', 'candle', 'books', 'gems', 'cone'], ['gems', 'round', 'candle', 'gems', 'candle', 'round', 'gems'], ['round', 'tall', 'gems', 'candle', 'gems', 'tall', 'round'], ['hour', 'jar', 'candle', 'hour', 'books', 'candle', 'hour']];
+const CHAP_C = ['#e0a05a', '#7ad0a0', '#7ab8ff', '#c08aff', '#ff8ab0', '#ffd27a', '#8ad8d0', '#ff9a6a'];
 const chapSkin = (c) => skin('chap' + c, () => {
   let s = spShelf(-10, 370, 58);
   CHAP_ITEMS[c].forEach((k, i) => { const x = 28 + i * 51; s += (k === 'candle' ? '<circle cx="' + x + '" cy="24" r="42" fill="url(#g)"/>' : '') + spPut(k, x, 58, i % 2 ? CHAP_C[c] : CHAP_C[(c + i) % 6], 0.86) + (k === 'candle' ? '<ellipse cx="' + x + '" cy="26" rx="3" ry="6.500" fill="#ffd98a"/>' : ''); });
@@ -20669,8 +20705,8 @@ function puzNewState() { return { v: 2, stars: {}, free: {}, cur: null, view: 'l
 function puzSanitize(p) {
   const out = puzNewState();
   if (!p || typeof p !== 'object' || p.v !== 2) return out;
-  if (p.stars) for (const k in p.stars) if (+k >= 1 && +k <= PUZ_FINAL && [1, 2, 3].includes(p.stars[k])) out.stars[k] = p.stars[k];
-  if (p.free) for (let c = 1; c <= 6; c++) if (p.free[c] > 0) out.free[c] = Math.min(990, Math.round(p.free[c]) || 0);
+  if (p.stars) for (const k in p.stars) if (+k >= 1 && +k <= PUZ_LAST && [1, 2, 3].includes(p.stars[k])) out.stars[k] = p.stars[k];
+  if (p.free) for (let c = 1; c <= PUZ_CHAPTERS.length; c++) if (p.free[c] > 0) out.free[c] = Math.min(990, Math.round(p.free[c]) || 0);
   out.fin = p.fin ? 1 : 0;
   out.aid = clamp(Math.round(+p.aid) || 0, 0, 99);
   try { out.cur = puzCurOk(p.cur); } catch (e) { out.cur = null; }
@@ -20679,7 +20715,7 @@ function puzSanitize(p) {
 }
 // Начатый уровень из хранилища: всё на месте и подходит к уровню — иначе начать его заново
 function puzCurOk(c) {
-  if (!c || !Number.isInteger(c.L) || c.L < 1 || (c.L > PUZ_FINAL && (c.L < 1001 || c.L > 6990))) return null;
+  if (!c || !Number.isInteger(c.L) || c.L < 1 || (c.L > PUZ_LAST && (c.L < 1001 || c.L > PUZ_CHAPTERS.length * 1000 + 990))) return null;
   const lvl = puzLevel(c.L), ids = new Set(puzItems(lvl)), num = (x) => Math.max(0, Math.round(+x) || 0);
   if (lvl.kind === 'bot') {
     if (!Array.isArray(c.p) || c.p.length !== lvl.items.length || JSON.stringify(c.p.slice().sort()) !== JSON.stringify(lvl.items.slice().sort())) return null;
@@ -20710,7 +20746,7 @@ function puzOpenL(L) {
 }
 // куда ведёт «Дальше»: следующий нерешённый, потом пропущенные, потом свободная игра той же главы
 function puzNextL(after) {
-  const un = []; for (let L = 1; L <= PUZ_FINAL; L++) if (!PUZ.stars[L] && puzOpenL(L)) un.push(L);
+  const un = []; for (let L = 1; L <= PUZ_LAST; L++) if (!PUZ.stars[L] && puzOpenL(L)) un.push(L);
   if (after > 1000) return after % 1000 < 990 ? after + 1 : null;
   return un.find((L) => L > (after || 0)) || un[0] || (puzDone(puzCh(after || 1)) === PUZ_N ? puzCh(after || 1) * 1000 + (PUZ.free[puzCh(after || 1)] || 0) + 1 : null);
 }
@@ -20726,7 +20762,7 @@ TABS.puz = {
     if (PUZ.view === 'level' && PUZ.cur) return puzLevel(PUZ.cur.L).kind === 'bot' ? botView() : puzLevelView();
     setTitle('Головоломки');
     const total = sum(Object.values(PUZ.stars)), go = PUZ.cur ? PUZ.cur.L : puzNextL(0);
-    let html = tipHtml('p1', 'В каждой главе своё правило. Решили шесть уровней — открылась следующая глава. Три звезды — за самое короткое решение без отмен.') + '<div class="card row"><div class="grow"><div class="small muted">Звёзд</div><div style="font-family:var(--f-title);font-size:26px;color:var(--gold2)">' + total + ' <span class="small muted">из ' + PUZ_FINAL * 3 + '</span></div></div>'
+    let html = tipHtml('p1', 'В каждой главе своё правило. Решили шесть уровней — открылась следующая глава. Три звезды — за самое короткое решение без отмен.') + '<div class="card row"><div class="grow"><div class="small muted">Звёзд</div><div style="font-family:var(--f-title);font-size:26px;color:var(--gold2)">' + total + ' <span class="small muted">из ' + PUZ_LAST * 3 + '</span></div></div>'
       + (go ? '<button type="button" class="btn pri" data-a="puzPlay" data-l="' + go + '">' + (PUZ.cur ? 'Продолжить' + (go < 1000 ? ' ' + go : '') : puzName(go)) + '</button>' : '') + '</div>';
     for (let c = 1; c <= PUZ_CHAPTERS.length; c++) {
       const from = puzFrom(c), open = puzChOpen(c), ch = PUZ_CHAPTERS[c - 1], done = puzDone(c);
@@ -20758,6 +20794,8 @@ const puzTip = (lvl) => tipHtml('p7', 'Что сварить — загадан�
   || (lvl.L > 1 ? tipHtml('p2', 'Оба вещества слева тратятся, а часть правил — ловушки. Ошиблись — «Отменить».') : '')
   || (lvl.cap ? tipHtml('p3', 'Сваренное занимает склянку, а их всего ' + lvl.cap + '. Нет свободной — не смешать. Вылить лишнее — два касания склянки.') : '')
   || (Object.keys(lvl.life).length ? tipHtml('p5', 'Число у песочных часов — сколько смешиваний вещество проживёт, прежде чем испортится. Запасы не портятся.') : '')
+  || (lvl.also ? tipHtml('p9', 'Загадок две — нужно сварить и то, и другое. Готовое не тратьте: победа, когда обе цели стоят рядом.') : '')
+  || (lvl.keep ? tipHtml('p10', 'Вещество со знаком ∞ не тратится: берите его в любое смешивание. Второе вещество тратится как обычно.') : '')
   || (puzBlots(lvl).length ? tipHtml('p6', 'Итог под кляксой узнаете, когда смешаете. Что там бывает — в списке над правилами. Везение не нужно.') : '');
 // Цель: загадка на пергаменте; решённый уровень и «Назвать прямо» показывают название
 function puzGoalHtml(C, lvl) {
@@ -20768,17 +20806,26 @@ function puzGoalHtml(C, lvl) {
     + '<div class="row ask-b">' + st.replace('class="small"', 'class="small grow"') + '<button type="button" class="btn sm' + (PZ.tell ? ' warn' : '') + '" data-a="puzTell">' + (PZ.tell ? 'Минус звезда?' : 'Назвать прямо') + '</button></div>';
 }
 ACT.puzTell = () => { const C = PUZ.cur; if (!C || C.told) return; if (!PZ.tell) { PZ.tell = 1; sfx('tap'); render(); return; } PZ.tell = 0; C.told = 1; savePuz(); sfx('known'); render(); };
+// Двойной заказ: обе цели рядом, готовая отмечена
+function puzGoalTwo(C, lvl) {
+  const known = PUZ.stars[C.L] || C.told, n = lvl.min, has = (id) => C.s.inv[id] > 0;
+  const st = '<div class="small grow"><span style="color:var(--gold2)">' + (C.told ? '★★' : '★★★') + '</span> <span class="muted">за ' + n + ' ' + plural(n, 'смешивание', 'смешивания', 'смешиваний') + ' без отмен</span></div>';
+  const ids = [lvl.target, lvl.also], ok = '<b class="done">✓</b>';
+  if (known) return '<div class="small muted" style="margin-top:8px">Получите оба</div><div class="two">' + ids.map((id) => '<span class="tw' + (has(id) ? ' ok' : '') + '">' + medP(id, 'md') + '<span class="t">' + esc(PSUB[id].name) + (id === lvl.target && lvl.goalN > 1 ? ' ×' + lvl.goalN : '') + '</span>' + (has(id) ? ok : '') + '</span>').join('') + '</div>' + st;
+  return ids.map((id, i) => '<div class="ask"><span class="med md" style="--c:#e8b85a"><b>' + (has(id) ? '✓' : i + 1) + '</b></span><div class="grow"><span class="rid-k">' + (has(id) ? 'Готово' : i ? 'И второе' : 'Сварите то, о чём загадка') + '</span><span class="rid-t">' + esc(puzAsk(lvl, id)) + '</span></div></div>').join('')
+    + '<div class="row ask-b">' + st + '<button type="button" class="btn sm' + (PZ.tell ? ' warn' : '') + '" data-a="puzTell">' + (PZ.tell ? 'Минус звезда?' : 'Назвать прямо') + '</button></div>';
+}
 function puzLevelView() {
   const C = PUZ.cur, lvl = puzLevel(C.L), S = C.s;
   setTitle(puzName(C.L), puzBack);
   const ch = PUZ_CHAPTERS[puzCh(C.L) - 1], items = puzItems(lvl), won = puzWon(lvl, S), blots = puzBlots(lvl), split = !!lvl.cap || Object.keys(lvl.life).length > 0;
   const life = (id) => (lvl.life[id] ? '<span class="lf">' + CLOCK + lvl.life[id] + '</span>' : '');
   const side = lvl.rules.some((q) => q.n > 1 || lvl.life[q.out]); // справа от итога — «×2» и сколько проживёт; место одно у всех правил
-  const cellHtml = (id, n, lf) => '<span class="pc">' + medP(id, 'sm') + '<span class="nm">' + esc(PSUB[id].name) + '</span></span>' + (lf && side ? '<span class="qx">' + (n > 1 ? '<span class="x2">×' + n + '</span>' : '') + (lf ? life(id) : '') + '</span>' : '');
+  const cellHtml = (id, n, lf) => '<span class="pc">' + medP(id, 'sm') + (id === lvl.keep ? '<span class="inf">∞</span>' : '') + '<span class="nm">' + esc(PSUB[id].name) + '</span></span>' + (lf && side ? '<span class="qx">' + (n > 1 ? '<span class="x2">×' + n + '</span>' : '') + (lf ? life(id) : '') + '</span>' : '');
   const can = lvl.rules.map((q) => puzCan(lvl, S, q)), room = lvl.rules.map((q) => puzNoRoom(lvl, S, q));
   const rules = lvl.rules.map((q, i) => '<button type="button" class="rule' + (room[i] ? ' full' : '') + '" data-a="puzRule" data-i="' + i + '"' + ((can[i] || room[i]) && !won ? '' : ' disabled') + '>'
     + cellHtml(q.a, 1) + '<span class="p">+</span>' + cellHtml(q.b, 1) + '<span class="arr">→</span>' + (q.blot && !C.know[q.k] ? '<span class="pc">' + BLOT + '<span class="nm">клякса</span></span>' + (side ? '<span class="qx"></span>' : '') : cellHtml(puzOut(q, C.perm), q.n, 1)) + '</button>').join('');
-  const iv = (id) => '<div class="iv" data-id="' + id + '">' + medP(id, 'md') + '<span class="n">' + S.inv[id] + '</span><span class="nm">' + esc(PSUB[id].name) + '</span></div>';
+  const iv = (id) => '<div class="iv" data-id="' + id + '">' + medP(id, 'md') + '<span class="n">' + (id === lvl.keep ? '∞' : S.inv[id]) + '</span><span class="nm">' + esc(PSUB[id].name) + '</span></div>';
   const raw = items.filter((id) => S.inv[id] > 0 && (!split || puzRaw(lvl, id)));
   // стол: каждая склянка отдельно, рядом — сколько ещё проживёт
   const table = split ? items.filter((id) => S.inv[id] > 0 && !puzRaw(lvl, id)).flatMap((id) => Array.from({ length: S.inv[id] }, (_, k) => [id, S.vol[id] ? S.vol[id][k] : 0])) : [];
@@ -20788,7 +20835,7 @@ function puzLevelView() {
   const left = blots.filter((q) => !C.know[q.k]).map((q) => q.out).sort();
   $('#app').innerHTML = puzTip(lvl)
     + '<div class="puz2"><div>'
-    + '<div class="card"><div class="small muted">' + ch.name + ' · ' + ch.rule.toLowerCase() + (C.L === PUZ_FINAL ? ' · финал' : '') + '</div>' + puzGoalHtml(C, lvl) + '</div>'
+    + '<div class="card"><div class="small muted">' + ch.name + ' · ' + ch.rule.toLowerCase() + (C.L === PUZ_FINAL ? ' · финал' : '') + '</div>' + (lvl.also ? puzGoalTwo : puzGoalHtml)(C, lvl) + '</div>'
     + '<div class="card"><div class="row" style="margin-bottom:12px"><div class="grow"><div class="small muted">Смешиваний</div><div class="nowrap"><b>' + C.moves + '</b>' + (PUZ.stars[C.L] ? ' <span class="small" style="color:var(--gold2)">' + '★'.repeat(PUZ.stars[C.L]) + '</span>' : '') + '</div></div>'
     + '<button type="button" class="btn sm" data-a="puzUndo"' + (C.hist.length ? '' : ' disabled') + '>Отменить</button><button type="button" class="btn sm" data-a="puzRestart"' + (C.moves || C.undos || C.hist.length ? '' : ' disabled') + '>Заново</button></div>'
     + (PUZ.aid && C.undos ? '<button type="button" class="btn wide aid" style="margin:0 0 12px" data-a="puzAid"><span>Запасная склянка · ' + PUZ.aid + '<small>одна отмена не в счёт</small></span></button>' : '')
@@ -20796,7 +20843,7 @@ function puzLevelView() {
     + (split ? '<div class="small muted" style="margin:12px 0 8px">' + (lvl.cap ? 'На столе · склянок ' + lvl.cap : 'На столе') + '</div><div class="inv table" id="pInv">' + table.map(slot).join('') + Array(free).fill('<div class="iv fl none"><i class="ring"></i><span class="nm">пусто</span></div>').join('') + (!table.length && !lvl.cap ? '<span class="muted small">Пока пусто</span>' : '') + '</div>' : '')
     + (stuck ? '<div class="card dead" style="margin-top:12px;box-shadow:none">' + stuck + '</div>' : '')
     + '</div></div>'
-    + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать. Оба вещества слева тратятся</div>'
+    + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать. ' + (lvl.keep ? 'Тратится всё, кроме вещества со знаком ∞' : 'Оба вещества слева тратятся') + '</div>'
     + (blots.length ? '<div class="under">' + (left.length ? '<span class="small muted">Под кляксами' + (blots.length > left.length ? ' осталось' : '') + '</span>' + left.map((id) => '<span class="pill">' + medP(id, 'xs') + esc(PSUB[id].name) + life(id) + '</span>').join('') : '<span class="small muted">Все кляксы разгаданы</span>') + '</div>' : '')
     + '<div class="rules">' + rules + '</div></div></div>';
 }
@@ -20836,7 +20883,7 @@ ACT.puzRestart = () => { sfx('tap'); puzStart(PUZ.cur.L, true); render(); };
 function puzWinShow(L, st, art, c, text, name) {
   PZ.arm = null;
   if (L > 1000) PUZ.free[puzCh(L)] = L % 1000; else PUZ.stars[L] = Math.max(PUZ.stars[L] || 0, st);
-  const c0 = puzCh(L), opened = L < 1000 && c0 < 6 && puzDone(c0) === PUZ_OPEN && !puzDone(c0 + 1) && PUZ.said !== c0 + 1;
+  const c0 = puzCh(L), opened = L < 1000 && c0 < PUZ_CHAPTERS.length && puzDone(c0) === PUZ_OPEN && !puzDone(c0 + 1) && PUZ.said !== c0 + 1;
   if (opened) PUZ.said = c0 + 1;
   PUZ.cur = null;
   const fin = L === PUZ_FINAL && !PUZ.fin;
@@ -20847,14 +20894,14 @@ function puzWinShow(L, st, art, c, text, name) {
     + '<div class="ov-glow ov-pop" style="--c:' + c + '">' + art + '</div>'
     + (name ? '<div class="ov-name">' + esc(name) + '</div>' : '') + '<div class="stars">' + puzStarStr(st) + '</div>'
     + '<div class="ov-rec">' + text + '</div>'
-    + (fin ? '<div class="ov-d">Великий магистерий получен. В пройденных до конца главах ждёт свободная игра — уровни без конца.</div>' : opened ? '<div class="ov-d">Открылась глава «' + PUZ_CHAPTERS[c0].name + '»: ' + PUZ_CHAPTERS[c0].rule.toLowerCase() + '.</div>' : '')
+    + (fin ? '<div class="ov-d">Великий магистерий получен. Но заказы не кончились: впереди ещё две главы, а в пройденных до конца ждёт свободная игра.</div>' : opened ? '<div class="ov-d">Открылась глава «' + PUZ_CHAPTERS[c0].name + '»: ' + PUZ_CHAPTERS[c0].rule.toLowerCase() + '.</div>' : '')
     + '<div class="btns" style="width:100%;margin-top:10px"><button type="button" class="btn" data-a="puzToList">К уровням</button>' + (L < 1000 ? '<button type="button" class="btn" data-a="puzAgain" data-l="' + L + '">Ещё раз</button>' : '') + (nx ? '<button type="button" class="btn pri" data-a="puzNextGo" data-l="' + nx + '">Дальше</button>' : '') + '</div>',
   () => { if (PUZ.view === 'level' && !PUZ.cur) puzBack(); }, fin ? 'final' : 'win');
 }
 function puzWin() {
   const C = PUZ.cur; if (!C || !C.s) return;
   const lvl = puzLevel(C.L), st = Math.min(C.told ? 2 : 3, puzStars(lvl, C.moves, C.undos)), sure = puzBlots(lvl).length;
-  puzWinShow(C.L, st, medP(lvl.target, 'xl'), PSUB[lvl.target].c, C.moves + ' ' + plural(C.moves, 'смешивание', 'смешивания', 'смешиваний') + (C.moves > lvl.min ? ' — ' + (sure ? 'хватает ' : 'можно за ') + lvl.min : C.undos ? ' — короче нельзя, но были отмены' : C.told ? ' — короче нельзя, но цель назвали прямо' : sure ? ' — точный расчёт' : ' — кратчайший путь'), PSUB[lvl.target].name);
+  puzWinShow(C.L, st, lvl.also ? '<span class="twin">' + medP(lvl.target, 'lg') + medP(lvl.also, 'lg') + '</span>' : medP(lvl.target, 'xl'), PSUB[lvl.target].c, C.moves + ' ' + plural(C.moves, 'смешивание', 'смешивания', 'смешиваний') + (C.moves > lvl.min ? ' — ' + (sure ? 'хватает ' : 'можно за ') + lvl.min : C.undos ? ' — короче нельзя, но были отмены' : C.told ? ' — короче нельзя, но цель назвали прямо' : sure ? ' — точный расчёт' : ' — кратчайший путь'), PSUB[lvl.target].name + (lvl.also ? ' и ' + PSUB[lvl.also].name : ''));
 }
 ACT.puzToList = () => { PUZ.view = 'list'; savePuz(); closeOver(); render(); };
 ACT.puzAgain = (el) => { closeOverSilently(); puzStart(+el.dataset.l, true); render(); };

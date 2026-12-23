@@ -1,4 +1,4 @@
-// Уровни «Головоломок» 1–60. Собирает tools/puzgen.js — руками не править. Запись строки — puzPack в 40-puz.js.
+// Уровни «Головоломок» 1–80. Собирает tools/puzgen.js — руками не править. Запись строки — puzPack в 40-puz.js.
 const PUZ_LEVELS = [
   'glaz|kalen.mgla.rosin|rosin+kalen>okal,kalen+pudra>glaz,mgla+rosin>pudra|c0|v|m2',
   'zakv|pesch2.chad.rosin|chad+ilok>pudra,pesch+rosin>ilok,chad+pesch>sazha,pesch+pudra>zakv|c0|v|m3',
@@ -60,4 +60,24 @@ const PUZ_LEVELS = [
   'zvonets|pesch2.rosin6|pesch+pesch>iney,lak+mgla>zvonets,rosin+kalen>okal,kalen+pesch>mgla*2,rosin+rosin>kalen,rosin+pesch>ilok,marevo+mgla>lak,kalen+mgla>marevo|c3|vmarevo.okal3.iney2.mgla3|m8',
   'zyb|rosin7.chad2|kalen+mgla>marevo,marevo+okal>penka*2,chad+rosin>?mgla,okal+penka>zyb,kalen+rosin>okal*2,rosin+rosin>kalen,mgla+okal>ohra,chad+okal>?kalen|c3|vpenka2.ohra2|m9',
   'magist|chasy4.chekan5|klyuch+klyuch>serdce,chasy+zarya>klyuch*2,chekan+serdce>?edin,chasy+klyuch>zarya*2,chasy+chekan>?zarya,klyuch+serdce>magist,chekan+chekan>?serdce|c4|vserdce2.klyuch3.zarya|m8',
+  'olifa|glaz.kalen3.ohra2|glaz+sirop>olifa,kalen+sirop>lak,kalen+ohra>sirop,kalen+glaz>iney|c0|v|m4|tlak',
+  'biser|rosin2.dymka3.ship2|penka+rosin>zvonets,rosin+dymka>mgla,dymka+ship>penka,rosin+sazha>biser,dymka+penka>sazha|c0|v|m5|tzvonets',
+  'blag|okal3.surik.braga2|surik+okal>iskr,okal+ugolek>blag,surik+ugolek>sirop,braga+okal>ugolek,okal+okal>vytyazh|c0|v|m4|tsirop',
+  'opara|marevo3.rosin.mgla4|marevo+zakv>opara,rosin+zakv>struna,mgla+mgla>ship,marevo+ship>zakv,ship+rosin>penka,rosin+marevo>zyb|c0|v|m6|tstruna',
+  'vytyazh|mgla4.dymka.sazha2|barhat+mgla>vytyazh,mgla+mgla>ship,mgla+sazha>ohra,mgla+ohra>pozol,dymka+ohra>barhat,dymka+mgla>iney|c0|v|m5|tpozol',
+  'morok|penka3.biser3.iney3|blag+penka>medv,biser+penka>shelk,biser+iney>blag,iney+penka>ohra,blag+medv>morok,medv+penka>pereliv|c0|v|m7|tpereliv',
+  'greza|balz3.sirop2.sazha.ugolek2|sirop+struna>eho,balz+ugolek>struna,eho+sazha>penka,sazha+sirop>shelk,sazha+balz>struna,sazha+struna>pozol*2,balz+eho>greza|c0|v|m6|tpenka',
+  'glaz|pesch4.chad2.dymka2|mgla+mgla>ship,pesch+pesch>iney,chad+dymka>kalen,mgla+pesch>hrupka,kalen+ship>iney,kalen+pesch>mgla*2,pesch+ship>glaz|c0|v|m7|thrupka',
+  'eho|ilok5.pesch.sirop3|pesch+zvonets>balz*2,ilok+zvonets>blag,blag+zvonets>eho,pesch+ilok>mgla,balz+ilok>iney,ilok+sirop>zvonets|c3|v|m7|tiney',
+  'balz|kalen3.pesch6.ilok2|iney+surik>balz,biser+kalen>surik,pesch+pesch>iney,ilok+iney>biser,pesch+ilok>mgla,kalen+pesch>mgla,kalen+ilok>glaz,kalen+surik>ohra|c0|v|m9|tohra',
+  'iney|kalen.dymka.pesch2|dymka+pesch>pudra,pudra+pudra>ship,kalen+ship>iney,kalen+pudra>glaz|c0|v|m4|kdymka',
+  'marevo|chad.ilok2.pesch|ilok+pesch>mgla,chad+ship>marevo,chad+mgla>pudra,mgla+mgla>ship,ilok+mgla>pudra|c0|v|m4|kpesch',
+  'ohra|kalen.chad.iskr3|chad+iskr>ship,kalen+ship>iney,chad+iney>marevo,iney+penka>ohra,ship+ship>penka,ship+iskr>pudra|c0|v|m6|kchad',
+  'pruzh|penka.glaz3.okal|okal+ugolek>blag,lazur+penka>ugolek,ugolek+zyb>pruzh,glaz+okal>zyb,glaz+penka>emal,glaz+zyb>lazur,lazur+glaz>vitrazh|c0|v|m5|kokal',
+  'medv|marevo2.opara.ship2|marevo+sirop>govor,govor+govor>medv,opara+ship>sirop,ship+ship>penka,ship+marevo>zakv,opara+govor>sirop|c0|v|m5|kopara',
+  'zyb|pesch.ship.dymka4|mgla+ship>sazha,dymka+pesch>pudra,ship+pesch>glaz,dymka+dymka>mgla,mgla+zakv>marevo,sazha+zakv>zyb,pesch+sazha>zakv|c0|v|m6|kship',
+  'drema|penka.kalen3.pesch|mgla+sirop>surik,pesch+mgla>hrupka,mgla+penka>sirop,penka+pesch>sazha,mgla+surik>drema,kalen+mgla>marevo,kalen+pesch>mgla|c0|v|m6|kpesch',
+  'pereliv|olifa2.tush.zvonets2|govor+tush>lazur*2,drema+zvonets>medv,lazur+olifa>drema,drema+tush>govor*2,govor+olifa>medv*2,zvonets+olifa>pozol,lazur+medv>pereliv,tush+zvonets>lazur|c3|v|m6|ktush',
+  'tink|pesch.rosin3.kalen|rosin+pesch>ilok,okal+pesch>ohra,okal+okal>vytyazh,kalen+okal>pozol,balz+opara>tink,kalen+rosin>okal*2,opara+pesch>balz,ohra+rosin>opara|c0|v|m7|kpesch',
+  'gul|marevo4.ilok2.pudra|marevo+pudra>lazur,ilok+lazur>vitrazh,pudra+vitrazh>lazur,ilok+pudra>okal,vitrazh+vitrazh>sirop,marevo+vitrazh>gul,lazur+vitrazh>barhat|c0|v|m7|tbarhat|kpudra',
 ];

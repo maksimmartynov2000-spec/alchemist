@@ -10,8 +10,8 @@ function puzNewState() { return { v: 2, stars: {}, free: {}, cur: null, view: 'l
 function puzSanitize(p) {
   const out = puzNewState();
   if (!p || typeof p !== 'object' || p.v !== 2) return out;
-  if (p.stars) for (const k in p.stars) if (+k >= 1 && +k <= PUZ_FINAL && [1, 2, 3].includes(p.stars[k])) out.stars[k] = p.stars[k];
-  if (p.free) for (let c = 1; c <= 6; c++) if (p.free[c] > 0) out.free[c] = Math.min(990, Math.round(p.free[c]) || 0);
+  if (p.stars) for (const k in p.stars) if (+k >= 1 && +k <= PUZ_LAST && [1, 2, 3].includes(p.stars[k])) out.stars[k] = p.stars[k];
+  if (p.free) for (let c = 1; c <= PUZ_CHAPTERS.length; c++) if (p.free[c] > 0) out.free[c] = Math.min(990, Math.round(p.free[c]) || 0);
   out.fin = p.fin ? 1 : 0;
   out.aid = clamp(Math.round(+p.aid) || 0, 0, 99);
   try { out.cur = puzCurOk(p.cur); } catch (e) { out.cur = null; }
@@ -20,7 +20,7 @@ function puzSanitize(p) {
 }
 // Начатый уровень из хранилища: всё на месте и подходит к уровню — иначе начать его заново
 function puzCurOk(c) {
-  if (!c || !Number.isInteger(c.L) || c.L < 1 || (c.L > PUZ_FINAL && (c.L < 1001 || c.L > 6990))) return null;
+  if (!c || !Number.isInteger(c.L) || c.L < 1 || (c.L > PUZ_LAST && (c.L < 1001 || c.L > PUZ_CHAPTERS.length * 1000 + 990))) return null;
   const lvl = puzLevel(c.L), ids = new Set(puzItems(lvl)), num = (x) => Math.max(0, Math.round(+x) || 0);
   if (lvl.kind === 'bot') {
     if (!Array.isArray(c.p) || c.p.length !== lvl.items.length || JSON.stringify(c.p.slice().sort()) !== JSON.stringify(lvl.items.slice().sort())) return null;
@@ -51,7 +51,7 @@ function puzOpenL(L) {
 }
 // куда ведёт «Дальше»: следующий нерешённый, потом пропущенные, потом свободная игра той же главы
 function puzNextL(after) {
-  const un = []; for (let L = 1; L <= PUZ_FINAL; L++) if (!PUZ.stars[L] && puzOpenL(L)) un.push(L);
+  const un = []; for (let L = 1; L <= PUZ_LAST; L++) if (!PUZ.stars[L] && puzOpenL(L)) un.push(L);
   if (after > 1000) return after % 1000 < 990 ? after + 1 : null;
   return un.find((L) => L > (after || 0)) || un[0] || (puzDone(puzCh(after || 1)) === PUZ_N ? puzCh(after || 1) * 1000 + (PUZ.free[puzCh(after || 1)] || 0) + 1 : null);
 }
@@ -67,7 +67,7 @@ TABS.puz = {
     if (PUZ.view === 'level' && PUZ.cur) return puzLevel(PUZ.cur.L).kind === 'bot' ? botView() : puzLevelView();
     setTitle('Головоломки');
     const total = sum(Object.values(PUZ.stars)), go = PUZ.cur ? PUZ.cur.L : puzNextL(0);
-    let html = tipHtml('p1', 'В каждой главе своё правило. Решили шесть уровней — открылась следующая глава. Три звезды — за самое короткое решение без отмен.') + '<div class="card row"><div class="grow"><div class="small muted">Звёзд</div><div style="font-family:var(--f-title);font-size:26px;color:var(--gold2)">' + total + ' <span class="small muted">из ' + PUZ_FINAL * 3 + '</span></div></div>'
+    let html = tipHtml('p1', 'В каждой главе своё правило. Решили шесть уровней — открылась следующая глава. Три звезды — за самое короткое решение без отмен.') + '<div class="card row"><div class="grow"><div class="small muted">Звёзд</div><div style="font-family:var(--f-title);font-size:26px;color:var(--gold2)">' + total + ' <span class="small muted">из ' + PUZ_LAST * 3 + '</span></div></div>'
       + (go ? '<button type="button" class="btn pri" data-a="puzPlay" data-l="' + go + '">' + (PUZ.cur ? 'Продолжить' + (go < 1000 ? ' ' + go : '') : puzName(go)) + '</button>' : '') + '</div>';
     for (let c = 1; c <= PUZ_CHAPTERS.length; c++) {
       const from = puzFrom(c), open = puzChOpen(c), ch = PUZ_CHAPTERS[c - 1], done = puzDone(c);
@@ -99,6 +99,8 @@ const puzTip = (lvl) => tipHtml('p7', 'Что сварить — загадан�
   || (lvl.L > 1 ? tipHtml('p2', 'Оба вещества слева тратятся, а часть правил — ловушки. Ошиблись — «Отменить».') : '')
   || (lvl.cap ? tipHtml('p3', 'Сваренное занимает склянку, а их всего ' + lvl.cap + '. Нет свободной — не смешать. Вылить лишнее — два касания склянки.') : '')
   || (Object.keys(lvl.life).length ? tipHtml('p5', 'Число у песочных часов — сколько смешиваний вещество проживёт, прежде чем испортится. Запасы не портятся.') : '')
+  || (lvl.also ? tipHtml('p9', 'Загадок две — нужно сварить и то, и другое. Готовое не тратьте: победа, когда обе цели стоят рядом.') : '')
+  || (lvl.keep ? tipHtml('p10', 'Вещество со знаком ∞ не тратится: берите его в любое смешивание. Второе вещество тратится как обычно.') : '')
   || (puzBlots(lvl).length ? tipHtml('p6', 'Итог под кляксой узнаете, когда смешаете. Что там бывает — в списке над правилами. Везение не нужно.') : '');
 // Цель: загадка на пергаменте; решённый уровень и «Назвать прямо» показывают название
 function puzGoalHtml(C, lvl) {
@@ -109,17 +111,26 @@ function puzGoalHtml(C, lvl) {
     + '<div class="row ask-b">' + st.replace('class="small"', 'class="small grow"') + '<button type="button" class="btn sm' + (PZ.tell ? ' warn' : '') + '" data-a="puzTell">' + (PZ.tell ? 'Минус звезда?' : 'Назвать прямо') + '</button></div>';
 }
 ACT.puzTell = () => { const C = PUZ.cur; if (!C || C.told) return; if (!PZ.tell) { PZ.tell = 1; sfx('tap'); render(); return; } PZ.tell = 0; C.told = 1; savePuz(); sfx('known'); render(); };
+// Двойной заказ: обе цели рядом, готовая отмечена
+function puzGoalTwo(C, lvl) {
+  const known = PUZ.stars[C.L] || C.told, n = lvl.min, has = (id) => C.s.inv[id] > 0;
+  const st = '<div class="small grow"><span style="color:var(--gold2)">' + (C.told ? '★★' : '★★★') + '</span> <span class="muted">за ' + n + ' ' + plural(n, 'смешивание', 'смешивания', 'смешиваний') + ' без отмен</span></div>';
+  const ids = [lvl.target, lvl.also], ok = '<b class="done">✓</b>';
+  if (known) return '<div class="small muted" style="margin-top:8px">Получите оба</div><div class="two">' + ids.map((id) => '<span class="tw' + (has(id) ? ' ok' : '') + '">' + medP(id, 'md') + '<span class="t">' + esc(PSUB[id].name) + (id === lvl.target && lvl.goalN > 1 ? ' ×' + lvl.goalN : '') + '</span>' + (has(id) ? ok : '') + '</span>').join('') + '</div>' + st;
+  return ids.map((id, i) => '<div class="ask"><span class="med md" style="--c:#e8b85a"><b>' + (has(id) ? '✓' : i + 1) + '</b></span><div class="grow"><span class="rid-k">' + (has(id) ? 'Готово' : i ? 'И второе' : 'Сварите то, о чём загадка') + '</span><span class="rid-t">' + esc(puzAsk(lvl, id)) + '</span></div></div>').join('')
+    + '<div class="row ask-b">' + st + '<button type="button" class="btn sm' + (PZ.tell ? ' warn' : '') + '" data-a="puzTell">' + (PZ.tell ? 'Минус звезда?' : 'Назвать прямо') + '</button></div>';
+}
 function puzLevelView() {
   const C = PUZ.cur, lvl = puzLevel(C.L), S = C.s;
   setTitle(puzName(C.L), puzBack);
   const ch = PUZ_CHAPTERS[puzCh(C.L) - 1], items = puzItems(lvl), won = puzWon(lvl, S), blots = puzBlots(lvl), split = !!lvl.cap || Object.keys(lvl.life).length > 0;
   const life = (id) => (lvl.life[id] ? '<span class="lf">' + CLOCK + lvl.life[id] + '</span>' : '');
   const side = lvl.rules.some((q) => q.n > 1 || lvl.life[q.out]); // справа от итога — «×2» и сколько проживёт; место одно у всех правил
-  const cellHtml = (id, n, lf) => '<span class="pc">' + medP(id, 'sm') + '<span class="nm">' + esc(PSUB[id].name) + '</span></span>' + (lf && side ? '<span class="qx">' + (n > 1 ? '<span class="x2">×' + n + '</span>' : '') + (lf ? life(id) : '') + '</span>' : '');
+  const cellHtml = (id, n, lf) => '<span class="pc">' + medP(id, 'sm') + (id === lvl.keep ? '<span class="inf">∞</span>' : '') + '<span class="nm">' + esc(PSUB[id].name) + '</span></span>' + (lf && side ? '<span class="qx">' + (n > 1 ? '<span class="x2">×' + n + '</span>' : '') + (lf ? life(id) : '') + '</span>' : '');
   const can = lvl.rules.map((q) => puzCan(lvl, S, q)), room = lvl.rules.map((q) => puzNoRoom(lvl, S, q));
   const rules = lvl.rules.map((q, i) => '<button type="button" class="rule' + (room[i] ? ' full' : '') + '" data-a="puzRule" data-i="' + i + '"' + ((can[i] || room[i]) && !won ? '' : ' disabled') + '>'
     + cellHtml(q.a, 1) + '<span class="p">+</span>' + cellHtml(q.b, 1) + '<span class="arr">→</span>' + (q.blot && !C.know[q.k] ? '<span class="pc">' + BLOT + '<span class="nm">клякса</span></span>' + (side ? '<span class="qx"></span>' : '') : cellHtml(puzOut(q, C.perm), q.n, 1)) + '</button>').join('');
-  const iv = (id) => '<div class="iv" data-id="' + id + '">' + medP(id, 'md') + '<span class="n">' + S.inv[id] + '</span><span class="nm">' + esc(PSUB[id].name) + '</span></div>';
+  const iv = (id) => '<div class="iv" data-id="' + id + '">' + medP(id, 'md') + '<span class="n">' + (id === lvl.keep ? '∞' : S.inv[id]) + '</span><span class="nm">' + esc(PSUB[id].name) + '</span></div>';
   const raw = items.filter((id) => S.inv[id] > 0 && (!split || puzRaw(lvl, id)));
   // стол: каждая склянка отдельно, рядом — сколько ещё проживёт
   const table = split ? items.filter((id) => S.inv[id] > 0 && !puzRaw(lvl, id)).flatMap((id) => Array.from({ length: S.inv[id] }, (_, k) => [id, S.vol[id] ? S.vol[id][k] : 0])) : [];
@@ -129,7 +140,7 @@ function puzLevelView() {
   const left = blots.filter((q) => !C.know[q.k]).map((q) => q.out).sort();
   $('#app').innerHTML = puzTip(lvl)
     + '<div class="puz2"><div>'
-    + '<div class="card"><div class="small muted">' + ch.name + ' · ' + ch.rule.toLowerCase() + (C.L === PUZ_FINAL ? ' · финал' : '') + '</div>' + puzGoalHtml(C, lvl) + '</div>'
+    + '<div class="card"><div class="small muted">' + ch.name + ' · ' + ch.rule.toLowerCase() + (C.L === PUZ_FINAL ? ' · финал' : '') + '</div>' + (lvl.also ? puzGoalTwo : puzGoalHtml)(C, lvl) + '</div>'
     + '<div class="card"><div class="row" style="margin-bottom:12px"><div class="grow"><div class="small muted">Смешиваний</div><div class="nowrap"><b>' + C.moves + '</b>' + (PUZ.stars[C.L] ? ' <span class="small" style="color:var(--gold2)">' + '★'.repeat(PUZ.stars[C.L]) + '</span>' : '') + '</div></div>'
     + '<button type="button" class="btn sm" data-a="puzUndo"' + (C.hist.length ? '' : ' disabled') + '>Отменить</button><button type="button" class="btn sm" data-a="puzRestart"' + (C.moves || C.undos || C.hist.length ? '' : ' disabled') + '>Заново</button></div>'
     + (PUZ.aid && C.undos ? '<button type="button" class="btn wide aid" style="margin:0 0 12px" data-a="puzAid"><span>Запасная склянка · ' + PUZ.aid + '<small>одна отмена не в счёт</small></span></button>' : '')
@@ -137,7 +148,7 @@ function puzLevelView() {
     + (split ? '<div class="small muted" style="margin:12px 0 8px">' + (lvl.cap ? 'На столе · склянок ' + lvl.cap : 'На столе') + '</div><div class="inv table" id="pInv">' + table.map(slot).join('') + Array(free).fill('<div class="iv fl none"><i class="ring"></i><span class="nm">пусто</span></div>').join('') + (!table.length && !lvl.cap ? '<span class="muted small">Пока пусто</span>' : '') + '</div>' : '')
     + (stuck ? '<div class="card dead" style="margin-top:12px;box-shadow:none">' + stuck + '</div>' : '')
     + '</div></div>'
-    + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать. Оба вещества слева тратятся</div>'
+    + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать. ' + (lvl.keep ? 'Тратится всё, кроме вещества со знаком ∞' : 'Оба вещества слева тратятся') + '</div>'
     + (blots.length ? '<div class="under">' + (left.length ? '<span class="small muted">Под кляксами' + (blots.length > left.length ? ' осталось' : '') + '</span>' + left.map((id) => '<span class="pill">' + medP(id, 'xs') + esc(PSUB[id].name) + life(id) + '</span>').join('') : '<span class="small muted">Все кляксы разгаданы</span>') + '</div>' : '')
     + '<div class="rules">' + rules + '</div></div></div>';
 }
@@ -177,7 +188,7 @@ ACT.puzRestart = () => { sfx('tap'); puzStart(PUZ.cur.L, true); render(); };
 function puzWinShow(L, st, art, c, text, name) {
   PZ.arm = null;
   if (L > 1000) PUZ.free[puzCh(L)] = L % 1000; else PUZ.stars[L] = Math.max(PUZ.stars[L] || 0, st);
-  const c0 = puzCh(L), opened = L < 1000 && c0 < 6 && puzDone(c0) === PUZ_OPEN && !puzDone(c0 + 1) && PUZ.said !== c0 + 1;
+  const c0 = puzCh(L), opened = L < 1000 && c0 < PUZ_CHAPTERS.length && puzDone(c0) === PUZ_OPEN && !puzDone(c0 + 1) && PUZ.said !== c0 + 1;
   if (opened) PUZ.said = c0 + 1;
   PUZ.cur = null;
   const fin = L === PUZ_FINAL && !PUZ.fin;
@@ -188,14 +199,14 @@ function puzWinShow(L, st, art, c, text, name) {
     + '<div class="ov-glow ov-pop" style="--c:' + c + '">' + art + '</div>'
     + (name ? '<div class="ov-name">' + esc(name) + '</div>' : '') + '<div class="stars">' + puzStarStr(st) + '</div>'
     + '<div class="ov-rec">' + text + '</div>'
-    + (fin ? '<div class="ov-d">Великий магистерий получен. В пройденных до конца главах ждёт свободная игра — уровни без конца.</div>' : opened ? '<div class="ov-d">Открылась глава «' + PUZ_CHAPTERS[c0].name + '»: ' + PUZ_CHAPTERS[c0].rule.toLowerCase() + '.</div>' : '')
+    + (fin ? '<div class="ov-d">Великий магистерий получен. Но заказы не кончились: впереди ещё две главы, а в пройденных до конца ждёт свободная игра.</div>' : opened ? '<div class="ov-d">Открылась глава «' + PUZ_CHAPTERS[c0].name + '»: ' + PUZ_CHAPTERS[c0].rule.toLowerCase() + '.</div>' : '')
     + '<div class="btns" style="width:100%;margin-top:10px"><button type="button" class="btn" data-a="puzToList">К уровням</button>' + (L < 1000 ? '<button type="button" class="btn" data-a="puzAgain" data-l="' + L + '">Ещё раз</button>' : '') + (nx ? '<button type="button" class="btn pri" data-a="puzNextGo" data-l="' + nx + '">Дальше</button>' : '') + '</div>',
   () => { if (PUZ.view === 'level' && !PUZ.cur) puzBack(); }, fin ? 'final' : 'win');
 }
 function puzWin() {
   const C = PUZ.cur; if (!C || !C.s) return;
   const lvl = puzLevel(C.L), st = Math.min(C.told ? 2 : 3, puzStars(lvl, C.moves, C.undos)), sure = puzBlots(lvl).length;
-  puzWinShow(C.L, st, medP(lvl.target, 'xl'), PSUB[lvl.target].c, C.moves + ' ' + plural(C.moves, 'смешивание', 'смешивания', 'смешиваний') + (C.moves > lvl.min ? ' — ' + (sure ? 'хватает ' : 'можно за ') + lvl.min : C.undos ? ' — короче нельзя, но были отмены' : C.told ? ' — короче нельзя, но цель назвали прямо' : sure ? ' — точный расчёт' : ' — кратчайший путь'), PSUB[lvl.target].name);
+  puzWinShow(C.L, st, lvl.also ? '<span class="twin">' + medP(lvl.target, 'lg') + medP(lvl.also, 'lg') + '</span>' : medP(lvl.target, 'xl'), PSUB[lvl.target].c, C.moves + ' ' + plural(C.moves, 'смешивание', 'смешивания', 'смешиваний') + (C.moves > lvl.min ? ' — ' + (sure ? 'хватает ' : 'можно за ') + lvl.min : C.undos ? ' — короче нельзя, но были отмены' : C.told ? ' — короче нельзя, но цель назвали прямо' : sure ? ' — точный расчёт' : ' — кратчайший путь'), PSUB[lvl.target].name + (lvl.also ? ' и ' + PSUB[lvl.also].name : ''));
 }
 ACT.puzToList = () => { PUZ.view = 'list'; savePuz(); closeOver(); render(); };
 ACT.puzAgain = (el) => { closeOverSilently(); puzStart(+el.dataset.l, true); render(); };
