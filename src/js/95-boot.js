@@ -85,8 +85,8 @@ function loadAll() {
   SHOP = s ? shopSanitize(s) : null;
   if (!SHOP) {
     SHOP = shopNew(); shopMorning(SHOP);
-    // до версии 5 лавка была другой — её сохранение не переносится (решение владельца от 22.12.2026)
-    if (s) SHOP.news.push({ g: 'cauldron', c: '#ff8a3a', t: 'Лавка стала другой и открывается заново: теперь здесь наука, огород, походы и постоянные гости.' });
+    // до версии 15 лавка была другой — её сохранение не переносится (решение владельца от 23.12.2026)
+    if (s) SHOP.news.push({ g: 'cauldron', c: '#ff8a3a', t: 'Лавка стала другой и открывается заново: больше нет Жара, Холода и чисел — есть люди, их истории и ваш здравый смысл. Дом мастера и остальные комнаты остались как были.' });
   }
   SHOP_BEST = Object.assign({ days: 0, earned: 0, runs: 0, fin: 0 }, store.get('shopBest2', {}));
   PUZ = puzSanitize(store.get('puz', null));
@@ -97,6 +97,7 @@ function loadAll() {
   Sound.on = store.get('sound', true) !== false;
   const t = store.get('tips', {});
   TIPS_SEEN = t && typeof t === 'object' ? t : {};
+  if (s && s.v !== 3) for (const k of ['s7', 's10', 's11', 'k1', 'l1', 'w1', 'b2', 'u2']) delete TIPS_SEEN[k]; // подсказки прежней лавки говорили о другом
   UI.tab = TABS[store.get('tab', 'disc')] ? store.get('tab', 'disc') : 'disc';
 }
 

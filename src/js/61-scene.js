@@ -82,11 +82,10 @@ function bgUpdate() {
 let bgT = 0;
 window.addEventListener('resize', () => { clearTimeout(bgT); bgT = setTimeout(() => { bgUpdate(); cabFill(); }, 120); });
 
-// ---------- зелье: настоящая склянка с варевом; форма — по главному свойству, ленточка — по второму ----------
+// ---------- зелье: настоящая склянка с варевом; форма и цвет — по главному действию, ленточка — по второму ----------
 const BOTTLE = ['cone', 'round', 'tall'];
 function bottleSvg(v, c) {
-  const o = [0, 1, 2].filter((a) => v[a]).sort((a, b) => Math.abs(v[b]) - Math.abs(v[a]));
-  const kind = o.length ? BOTTLE[o[0]] : 'jar', c2 = o.length > 1 ? axColor(o[1], Math.sign(v[o[1]])) : '';
+  const o = actOf(v), kind = o.length ? BOTTLE[EFF[o[0]].i % 3] : 'jar', c2 = o.length > 1 ? EFF[o[1]].c : '';
   const ny = { cone: -42, round: -46, tall: -50 }[kind];
   return '<svg class="btl" viewBox="-32 -66 64 68" aria-hidden="true">' + SP_ITEM[kind](c)
     + (c2 ? '<path d="M-7 ' + ny + 'h14" stroke="' + c2 + '" stroke-width="4.4" stroke-linecap="round"/><path d="M6 ' + ny + 'q5 3 3 10" stroke="' + c2 + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>' : '')

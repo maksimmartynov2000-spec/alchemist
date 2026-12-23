@@ -17,12 +17,13 @@ SHOP_VIEWS.lab = {
     + (S.brew ? '' : '<div class="btns" style="margin-top:12px">' + btn('shopMarket', 'Рынок') + btn('shopLog', 'Журнал') + '</div>')
     + '<div class="card"><div class="row" style="margin-bottom:6px"><b class="grow">Полка</b><span class="small muted">' + S.shelf.length + ' из ' + shelfCap(S) + '</span></div>' + potionsHtml(S, 'shopPotInfo') + '</div></div>'
     + '<div>' + (S.brew ? '' : '<div class="h-sec" style="margin-top:14px">Запасы</div>' + shopShelfHtml(S, true)) + '</div></div>'
-    + tipHtml('l1', 'Утром можно варить без спешки: пробовать новые пары и готовить зелья впрок. Готовые ждут на полке — их можно отдать любому посетителю.'),
+    + tipHtml('l1', 'Утром можно пробовать без спешки: сложите то, что похоже по смыслу, и посмотрите, что выйдет. Готовое ждёт на полке — его можно отдать любому посетителю.'),
 };
 ACT.shopPotInfo = (el) => {
   const p = SHOP.shelf[+el.dataset.i];
   if (!p) return;
-  openSheet(potionName(p.v), '<div class="row" style="margin-bottom:12px">' + potionMed(p.v, 'lg') + '<div class="grow">' + vecText(p.v) + '</div></div>' + gaugesHtml(p.v)
+  const e = SHOP.log.find((x) => x.k === p.k);
+  openSheet(potionName(SHOP, p.v), '<div class="row" style="margin-bottom:12px">' + potionMed(p.v, 'lg') + '<div class="grow"><div class="sees">' + (e ? e.s.map((t) => '<p>' + esc(t) + '</p>').join('') : '') + '</div></div></div><p class="small muted">Сварено из: ' + p.k.split('+').map(keyFull).join(', ') + '.</p>'
     + '<div class="btns" style="margin-top:16px">' + btn('shopPotDrop', 'Вылить одно', { cls: 'sm danger', d: { i: el.dataset.i } }) + '</div>');
 };
 ACT.shopPotDrop = (el) => { SHOP.shelf.splice(+el.dataset.i, 1); saveShop(); closeSheet(); sfx('drop'); render(); };
@@ -30,7 +31,7 @@ ACT.shopPotDrop = (el) => { SHOP.shelf.splice(+el.dataset.i, 1); saveShop(); clo
 // ---------- кладовая ----------
 SHOP_VIEWS.stock = {
   title: 'Кладовая',
-  html: (S) => '<p class="muted" style="margin:0 4px 12px">Коснитесь ингредиента — где его взять и какие реакции с ним вы знаете.</p>' + shopShelfHtml(S, false) + btn('shopMarket', 'Рынок', { cls: 'big wide mt' }),
+  html: (S) => '<p class="muted" style="margin:0 4px 12px">Коснитесь ингредиента — где его взять и что вы с ним уже варили.</p>' + shopShelfHtml(S, false) + btn('shopMarket', 'Рынок', { cls: 'big wide mt' }),
 };
 
 // ---------- наука: дерево исследований ----------
@@ -56,7 +57,7 @@ SHOP_VIEWS.sci = {
         return '<button type="button" class="tn ' + st + (can ? ' can' : '') + (t.work ? ' wk' : '') + '" data-a="shopTech" data-id="' + t.id + '" style="left:' + (t.col * 100 / 6).toFixed(3) + '%;top:' + (t.row - 1) * SCI_H + 'px;--b:' + BRANCHES[t.col].c + '">'
           + med(t.g, BRANCHES[t.col].c) + (t.fork ? '<i class="fk" aria-label="Развилка">' + (st === 'done' ? '✓' : '<svg viewBox="0 0 12 12"><path d="M6 11V7L2.5 2M6 7l3.5-5"/></svg>') + '</i>' : st === 'done' ? '<i class="fk">✓</i>' : '') + '<span>' + t.s + '</span></button>';
       }).join('') + '</div></div>'
-      + tipHtml('n1', 'Знания дают довольные посетители, новые зелья и реакции. Линии показывают, что нужно изучить сначала: ветви переплетаются. Коснитесь круга — что это даст и сколько стоит.');
+      + tipHtml('n1', 'Знания дают довольные посетители и новые зелья. Линии показывают, что нужно изучить сначала: ветви переплетаются. Коснитесь круга — что это даст и сколько стоит.');
   },
 };
 function techSheet(id, opt) {
@@ -97,9 +98,9 @@ SHOP_VIEWS.work = {
     return '<div class="card"><div class="row"><b class="grow">' + (free ? 'Свободных столов: ' + free : 'Все столы заняты до утра') + '</b><span class="small muted">до ' + jobSize(S) + ' шт. на стол</span></div>' + jobs + '</div>'
       + '<div class="chips" style="margin-top:14px">' + M.map((x) => '<button type="button" class="chip' + (x.id === m.id ? ' on' : '') + '" data-a="shopMeth" data-m="' + x.id + '">' + x.name + '</button>').join('') + '</div>'
       + '<p class="muted" style="margin:2px 4px 10px">' + m.d + '</p>'
-      + (list.length ? '<div class="shelf">' + list.map((k) => '<button type="button" class="ing" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + '>' + ingMed(k, 'sm') + '<span class="ingn"><span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<span class="cnt">запас: ' + S.inv[k] + '</span></span>' + ingBars(jobVec(S, k, m.id)) + '</button>').join('') + '</div>'
+      + (list.length ? '<div class="stock">' + list.map((k) => '<button type="button" class="itm" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + '>' + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + S.inv[k] + '</i></button>').join('') + '</div>'
         : '<p class="muted">В запасах нет ничего, что это изменит.</p>')
-      + tipHtml('w1', 'Выберите способ и ингредиент. Полоски показывают, каким он станет. Работа идёт ночью — готово будет утром.');
+      + tipHtml('w1', 'Выберите способ и ингредиент. Здесь только то, что этим способом правда меняется. Работа идёт ночью — готово будет утром.');
   },
 };
 ACT.shopMeth = (el) => { SUI.m = el.dataset.m; sfx('tap'); render(); };
@@ -108,7 +109,7 @@ ACT.shopJobAsk = (el) => {
   let mx = Math.min(invN(S, k), jobSize(S)); mx -= mx % per;
   const n = clamp(+(el.dataset.n || mx), per, mx);
   const st = (d, off) => btn('shopJobAsk', d < 0 ? '−' : '+', { cls: 'sm sq', d: { id: k, n: n + d }, off });
-  openSheet(m.name + ': ' + keyName(k), '<div class="small muted">Сейчас</div><div class="bigbars">' + ingBars(ingVec(k)) + '</div><div class="small muted" style="margin-top:12px">Станет</div><div class="bigbars">' + ingBars(jobVec(S, k, m.id)) + '</div>'
+  openSheet(m.name + ': ' + keyName(k), '<div class="row">' + ingMed(k, 'lg') + '<p class="grow muted" style="margin:0">' + m.d + '</p></div>'
     + '<div class="stepper" style="margin:18px 0">' + '<span class="muted">Штук</span>' + st(-per, n <= per) + '<b>' + n + '</b>' + st(per, n >= mx) + (per > 1 ? '<span class="small muted">выйдет ' + n / per + '</span>' : '') + '</div>'
     + btn('shopJobGo', 'Оставить до утра', { cls: 'pri big wide', d: { id: k, n } }));
 };
@@ -124,7 +125,7 @@ SHOP_VIEWS.garden = {
       + '<div class="beds">' + S.beds.map((b, i) => {
         if (!b) return '<button type="button" class="bed" data-a="shopPlantAsk" data-i="' + i + '"><span class="plot ' + bedSkin(0) + '"><span class="plus">+</span></span><b>Посадить</b></button>';
         const x = ING[b.id];
-        return '<button type="button" class="bed' + (b.left ? ' grow1' : ' ripe') + '" data-a="shopPickGo" data-i="' + i + '"><span class="plot ' + bedSkin(b.left ? (b.left > 1 ? 1 : 2) : 3) + '">' + (b.left ? '' : med(x.g, x.c, 'sm')) + '</span><b>' + x.name + '</b><small>' + (b.left ? 'ещё ' + daysN(b.left) : 'собрать × ' + growN(S)) + '</small></button>';
+        return '<button type="button" class="bed' + (b.left ? ' grow1' : ' ripe') + '" data-a="shopPickGo" data-i="' + i + '"><span class="plot ' + bedSkin(b.left ? (b.left > 1 ? 1 : 2) : 3) + '">' + (b.left ? '' : ingMed(b.id, 'sm')) + '</span><b>' + x.name + '</b><small>' + (b.left ? 'ещё ' + daysN(b.left) : 'собрать × ' + growN(S)) + '</small></button>';
       }).join('') + '</div>'
       + (ripe > 1 ? btn('shopPickAll', 'Собрать всё', { cls: 'pri big wide mt' }) : '')
       + tipHtml('g1', 'Сажайте то, что дорого на рынке или что нужно часто. Засуха и заморозки останавливают рост на день, тёплый дождь ускоряет.');
@@ -155,7 +156,7 @@ SHOP_VIEWS.trips = {
         const c = tripCost(S, p);
         return '<div class="card place">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ' · +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
           + '<div class="loot">' + p.loot.map(([id]) => '<button type="button" data-a="shopIngInfo" data-id="' + id + '">' + ingMed(id, 'sm') + '<small>' + ING[id].name + '</small></button>').join('') + '</div>'
-          + '<div class="small say2">«' + p.ask + '»' + (S.trk[p.id] ? '<div class="muted" style="margin-top:4px">В прошлый раз помогло: ' + vecText(S.trk[p.id]) + '</div>' : '') + '</div>'
+          + '<div class="small say2">«' + p.ask + '»' + (S.trk[p.id] ? '<div class="muted" style="margin-top:4px">В прошлый раз помогло: ' + actName(S, S.trk[p.id]).toLowerCase() + '</div>' : '') + '</div>'
           + '<div class="btns">' + btn('shopTripGo', 'Отправить', { cls: 'pri', d: { p: p.id }, off: !free || S.gold < c }) + btn('shopTripAsk', 'Дать зелье…', { d: { p: p.id }, off: !free || S.gold < c || !S.shelf.length }) + '</div></div>';
       }).join('') + '</div>'
       + tipHtml('t2', 'Подмастерье уходит на несколько дней и приносит то, чего нет на рынке. Дайте с собой верное зелье с полки — находок будет в полтора раза больше. Угадали ли, узнаете, когда вернутся.');
@@ -169,27 +170,30 @@ ACT.shopTripAsk = (el) => { const p = PLACE[el.dataset.p]; sfx('tap'); openSheet
 SHOP_VIEWS.deals = {
   title: 'Доска заказов',
   html: (S) => {
-    const head = (o) => '<div class="row">' + med(o.noble ? 'ring' : 'paper', o.noble ? '#ff8ac8' : '#ffd78a', 'md') + '<div class="grow"><b>' + esc(o.from) + '</b><div class="small muted">' + (o.noble ? 'Одно зелье, но сильное' : o.n + ' одинаковых ' + plural(o.n, 'зелье', 'зелья', 'зелий')) + '</div></div><span class="pay">' + goldN(o.pay) + '</span></div><div class="letter">«' + esc(o.txt) + '»</div>' + (o.hint ? '<div class="letter re">Ответ на пробу: «' + esc(o.hint) + '»</div>' : '');
+    const head = (o, L = LET[o.let]) => '<div class="row">' + med(o.noble ? 'ring' : 'paper', o.noble ? '#ff8ac8' : '#ffd78a', 'md') + '<div class="grow"><b>' + esc(L.from) + '</b><div class="small muted">' + (o.noble ? 'Одно зелье, зато какое' : o.n + ' одинаковых ' + plural(o.n, 'зелье', 'зелья', 'зелий')) + '</div></div><span class="pay">' + goldN(o.pay) + '</span></div><div class="letter">«' + esc(sayFor(L, L.t, 0)) + '»</div>' + (o.hint ? '<div class="letter re">Ответ на пробу: «' + esc(o.hint) + '»</div>' : '');
     return purse(S) + (S.deals.length ? '<div class="h-sec" style="margin-top:4px">Вы взялись</div>' + S.deals.map((o) => {
       const left = o.due - S.day;
       return '<div class="card parch">' + head(o) + '<div class="row"><span class="grow small" style="color:' + (left <= 1 ? 'var(--bad)' : 'var(--muted)') + '">' + (left === 0 ? 'Последний день' : 'Ещё ' + daysN(left)) + '. Сдано ' + o.got + ' из ' + o.n + '</span>' + btn('shopDeliverAsk', S.shelf.length ? 'Отправить…' : 'Полка пуста', { cls: S.shelf.length ? 'sm pri' : 'sm', d: { id: o.id }, off: !S.shelf.length }) + '</div></div>';
     }).join('') : '')
       + '<div class="h-sec">Новые заказы</div>'
       + (S.offers.length ? S.offers.map((o) => '<div class="card parch">' + head(o) + '<div class="row"><span class="grow small muted">Срок — ' + daysN(o.days) + '. Сверху +' + knN(o.kn) + '</span>' + btn('shopAcceptGo', 'Взяться', { d: { id: o.id }, off: S.deals.length >= DEAL_MAX }) + '</div></div>').join('') : '<p class="muted">Доска пуста. Загляните завтра.</p>')
-      + tipHtml('b2', 'Что нужно, поймите из письма. Взялись — варите впрок и отправляйте с полки. Не то — одно зелье уйдёт на пробу, а в ответ напишут, что не так. Не успели в срок — пострадает репутация.');
+      + tipHtml('b2', 'Что поможет, поймите из письма. Взялись — варите впрок и отправляйте с полки. Не то — одно зелье уйдёт на пробу, а в ответ напишут, что вышло. Не успели в срок — пострадает репутация.');
   },
 };
 ACT.shopAcceptGo = (el) => shopDo(shopAccept(SHOP, +el.dataset.id), 'Договорились');
-ACT.shopDeliverAsk = (el) => { const o = SHOP.deals.find((x) => x.id === +el.dataset.id); if (!o) return; sfx('tap'); openSheet('Что отправить?', '<p class="say2">«' + esc(o.txt) + '»</p>' + potionsHtml(SHOP, 'shopDeliverGo', ' data-id="' + o.id + '"')); };
+ACT.shopDeliverAsk = (el) => { const o = SHOP.deals.find((x) => x.id === +el.dataset.id); if (!o) return; sfx('tap'); openSheet('Что отправить?', '<p class="say2">«' + esc(sayFor(LET[o.let], LET[o.let].t, 0)) + '»</p>' + potionsHtml(SHOP, 'shopDeliverGo', ' data-id="' + o.id + '"')); };
 ACT.shopDeliverGo = (el) => {
   const r = shopDeliver(SHOP, +el.dataset.id, +el.dataset.i);
   if (!r) return;
   closeSheet();
   if (!r.ok) { shopSave(); sfx('fail'); toast('Не подошло. Ответ — в письме.'); render(); return; }
-  shopDo({ ok: true }, r.done ? 'Заказ сдан: +' + goldN(r.pay) + ', +' + knN(r.kn) : 'Приняли: ' + r.n, r.done ? 'coin' : 'clink');
+  if (!r.done) { shopDo({ ok: true }, 'Приняли: ' + r.n, 'clink'); return; }
+  shopSave();
+  showOver('<div class="ov-kick">Заказ сдан</div><div class="ov-glow ov-pop" style="--c:#ffd78a">' + med('paper', '#ffd78a', 'xl') + '</div><div class="ov-d q">«' + esc(r.t) + '»</div>' + gotHtml(['+' + goldN(r.pay), '+' + knN(r.kn)].concat(r.dRep ? ['репутация +' + r.dRep] : [])) + '<div class="ov-hint">Коснитесь, чтобы продолжить</div>', render, 'coin');
 };
 
 // ---------- гости ----------
+const lastHeard = (S, id) => { const x = S.told.find((z) => z.w === id); return x ? 'В последний раз: «' + esc(x.r) + '»' : 'Ещё зайдёт.'; };
 SHOP_VIEWS.folk = {
   title: 'Гости',
   html: (S) => {
@@ -197,7 +201,7 @@ SHOP_VIEWS.folk = {
     return '<p class="muted" style="margin:0 4px 12px">Постоянные гости приходят снова и снова. У каждого — история из пяти встреч, а в конце — помощь лавке.</p>'
       + met.map((f) => { const s = S.folk[f.id].s, fin = folkDone(S, f.id);
         return '<div class="card"><div class="row" style="align-items:flex-start">' + faceMed(f.id, f.c, 'f56') + '<div class="grow"><b>' + f.name + '</b><span class="muted small">, ' + f.who + '</span><div class="dots" aria-label="Встреч: ' + s + ' из 5">' + f.steps.map((_, i) => '<i class="' + (i < s ? 'on' : '') + '"></i>').join('') + '</div>'
-          + '<div class="small" style="margin-top:6px">' + (fin ? '<span style="color:var(--ok)">' + f.perk + '</span>' : '<span class="muted">Последнее, что вы слышали: «' + esc(f.steps[s - 1].ans) + '»</span>') + '</div></div></div></div>'; }).join('')
+          + '<div class="small" style="margin-top:6px">' + (fin ? '<span style="color:var(--ok)">' + f.perk + '</span>' : '<span class="muted">' + lastHeard(S, f.id) + '</span>') + '</div></div></div></div>'; }).join('')
       + (rest ? '<p class="muted" style="margin:14px 4px">' + (met.length ? 'Ещё не знакомы: ' + rest + '. ' : 'Пока вы никого не знаете. ') + (has(S, 'l7') ? 'Скоро заглянут.' : 'Новых людей приводит наука, ветвь «Люди».') + '</p>' : '');
   },
 };
@@ -217,7 +221,7 @@ SHOP_VIEWS.works = {
             return '<div class="wneed"><div class="grow"><b>' + n.t + '</b> <span class="small muted">' + st.got[i] + ' из ' + n.n + '</span><div class="small" style="margin-top:3px">' + n.say + '</div>' + (st.hint && st.hint[i] && !full ? '<div class="small" style="margin-top:4px;color:#ffb0a0">Последняя проба. ' + st.hint[i] + '</div>' : '') + '</div>' + (full ? '<span class="gok">✓</span>' : btn('shopWorkAsk', wait ? 'Завтра' : 'Сдать…', { cls: off ? 'sm' : 'sm pri', d: { id: w.id, i }, off })) + '</div>';
           }).join('') + (why ? '<p class="small" style="color:var(--bad);margin:10px 0 0">' + why + '.</p>' : '')) + '</div>';
     }).join('')
-    + tipHtml('u2', 'Великая работа — финал ветви. Нужны очень сильные зелья: обрабатывайте ингредиенты, ищите реакции, варите на полку и сдавайте отсюда. Не подошло — проба пропадёт, зато мастера скажут, чего мало и что лишнее.'),
+    + tipHtml('u2', 'Великая работа — финал ветви. Сварите нужное на полку и сдайте отсюда. Не подошло — проба пропадёт, зато мастера расскажут, что они увидели.'),
 };
 ACT.shopWorkAsk = (el) => { const n = WORK[el.dataset.id].needs[+el.dataset.i]; sfx('tap'); openSheet(n.t, '<p class="say2">' + n.say + '</p>' + potionsHtml(SHOP, 'shopWorkGo', ' data-id="' + el.dataset.id + '" data-n="' + el.dataset.i + '"')); };
 ACT.shopWorkGo = (el) => {
