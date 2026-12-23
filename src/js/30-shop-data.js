@@ -343,9 +343,16 @@ const EVENTS = [
   { id: 'mine', name: 'Караван из рудников', d: 'Минералы сегодня вдвое дешевле.', g: 'ore', from: 10 },
   { id: 'inspect', name: 'Проверка гильдии', d: 'Сегодня репутация меняется вдвое сильнее — в обе стороны.', g: 'eye', from: 12 },
   { id: 'hunt', name: 'Большая охота', d: 'Охотники принесли на рынок много лишнего: всё от животных — вдвое дешевле.', g: 'lizard', from: 10 },
+  { id: 'night', name: 'Ночной рынок', d: 'Торговали до рассвета, и не всё разобрали: диковины сегодня вдвое дешевле.', g: 'moon', from: 9 },
+  { id: 'books', name: 'Неделя книги', d: 'Библиотека раздаёт лишнее: рукопись сегодня вдвое дешевле.', g: 'book', from: 7 },
+  { id: 'calm', name: 'Тихий день', d: 'Никто никуда не спешит: у посетителей на одну попытку больше.', g: 'cloud', from: 4 },
+  { id: 'wind', name: 'Попутный ветер', d: 'Походы, отправленные сегодня, вдвое дешевле.', g: 'feather', from: 12 },
+  { id: 'premiere', name: 'Премьера в «Фонаре»', d: 'Весь город волнуется, как на сцене. Кто поможет блеснуть, тому заплатят больше.', g: 'star', from: 5 },
+  { id: 'gnats', name: 'Комариный вечер', d: 'Окна закрыты, никто не выспался. Кто спасёт ночь, тому заплатят больше.', g: 'bee', from: 6 },
 ];
 // в эти дни чаще просят об этом и платят больше
-const EV_WANT = { plague: ['zdorov', 'chist', 'pokoy', 'bodr'], frost: ['teplo', 'bodr'], moon: ['sny', 'nevid', 'svet', 'prevr', 'zveri', 'son'] };
+const EV_WANT = { plague: ['zdorov', 'chist', 'pokoy', 'bodr'], frost: ['teplo', 'bodr'], moon: ['sny', 'nevid', 'svet', 'prevr', 'zveri', 'son'],
+  premiere: ['rech', 'smel', 'smeh', 'pamyat', 'lyubov'], gnats: ['son', 'otpug', 'tish', 'pokoy'] };
 const EVT = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 
 // посетители и то, что они говорят, — в 31b-shop-say и 31c-shop-people

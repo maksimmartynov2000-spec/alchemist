@@ -51,7 +51,7 @@ function shopLearn(S, id, opt) {
 }
 // рукопись: раз в день знания можно купить
 const scrollKn = (S) => 6 + 2 * shopRank(S);
-const scrollCost = (S) => Math.round((40 + 40 * shopRank(S)) * (folkDone(S, 'tihon') ? 0.5 : 1));
+const scrollCost = (S) => Math.round((40 + 40 * shopRank(S)) * (folkDone(S, 'tihon') ? 0.5 : 1) * (S.ev === 'books' ? 0.5 : 1));
 function shopScroll(S) {
   if (S.today.scroll) return { ok: false, why: 'Сегодня рукописей больше нет — приходите завтра' };
   const c = scrollCost(S);
@@ -134,7 +134,7 @@ function ingOpen(S, x) {
 }
 const shopAvail = (S) => INGS.filter((x) => ingOpen(S, x));
 // скидки, которые у вас навсегда
-const ingCut = (S, x) => (has(S, 't4') ? 0.88 : 1) * (x.kind === 'h' && folkDone(S, 'aglaya') ? 0.85 : 1) * (folkDone(S, 'stepan') ? 0.92 : 1);
+const ingCut = (S, x) => (has(S, 't4') ? 0.88 : 1) * (x.kind === 'h' && folkDone(S, 'aglaya') ? 0.85 : 1) * (x.kind === 's' && folkDone(S, 'bruno') ? 0.85 : 1) * (x.kind === 'a' && folkDone(S, 'ustinya') ? 0.85 : 1) * (folkDone(S, 'stepan') ? 0.92 : 1);
 // Цена сегодня: своя «погода» у каждого ингредиента (−20…+25 %), события и скидки
 function ingPrice(S, x) {
   const r = seedRnd(S.seed * 31 + S.day * 997 + x.i * 13);
@@ -143,6 +143,7 @@ function ingPrice(S, x) {
   if (S.ev === 'drought' && x.kind === 'h') p *= 1.5;
   if (S.ev === 'mine' && x.kind === 'm') p *= 0.5;
   if (S.ev === 'hunt' && x.kind === 'a') p *= 0.5;
+  if (S.ev === 'night' && x.kind === 's') p *= 0.5;
   p *= ingCut(S, x);
   if (S.trader === x.id) p *= 0.8;
   return Math.max(1, Math.round(p));
@@ -321,7 +322,7 @@ function pickGoods(S, rnd, worth) {
   const x = rnd.pick(l);
   return { [x.id]: clamp(Math.round(worth / x.price), 1, 5) };
 }
-const patOf = (S, d) => Math.max(2, 4 + (d || 0) + (has(S, 'l1') ? 1 : 0) + (folkDone(S, 'korney') ? 1 : 0));
+const patOf = (S, d) => Math.max(2, 4 + (d || 0) + (has(S, 'l1') ? 1 : 0) + (folkDone(S, 'korney') ? 1 : 0) + (S.ev === 'calm' ? 1 : 0));
 const BIG_TRY = 3; // столько раз приходят с одной и той же бедой
 function genOrder(S, rnd, busySit, busyWho) {
   const g = pickSit(S, rnd, busySit || new Set());
@@ -539,7 +540,7 @@ function shopPick(S, i) {
 
 // ---------- походы ----------
 const tripDays = (S, p) => Math.max(1, p.days - (forkIs(S, 'p5', 'mule') ? 1 : 0));
-const tripCost = (S, p) => Math.round(p.cost * (folkDone(S, 'marta') ? 0.5 : 1));
+const tripCost = (S, p) => Math.round(p.cost * (folkDone(S, 'marta') ? 0.5 : 1) * (S.ev === 'wind' ? 0.5 : 1));
 const tripN = (S, p, pot) => Math.round((p.n + (has(S, 'p2') ? 2 : 0) + (forkIs(S, 'p5', 'scout') ? 3 : 0) + (folkDone(S, 'marta') ? 2 : 0)) * (pot ? 1.5 : 1));
 const tripFit = (p, v) => { const a = actOf(v); return p.sol.find((x) => a.includes(x.e[0])) || null; };
 // какое зелье подошло бы: только для проверок и бота, игрок выбирает сам
@@ -665,6 +666,7 @@ function shopMorning(S) {
   if (has(S, 'l5') && nob < 2 && r() < 0.45 + post) put(genOffer(S, r, 1));
   // люди и доходы
   if (has(S, 'l3') && S.day % 3 === 0) { const x = rxReveal(S, r); if (x) news('eye', '#ff8ac8', 'По секрету: есть особая пара ' + rxText(x) + '.'); }
+  if (folkDone(S, 'darina') && S.day % 5 === 0) { const x = rxReveal(S, r); if (x) news('wave', '#7fc7e8', 'Дарина слышала у реки: есть особая пара ' + rxText(x) + '.'); }
   const kn = (forkIs(S, 'l6', 'reader') ? 4 : 0) + (has(S, 'l8') ? 6 : 0) + (folkDone(S, 'tishka') ? 2 : 0);
   if (kn && S.day > 1) { shopKn(S, kn); news('book', '#a8c8ff', 'Ученики принесли знания: +' + kn + '.'); }
   if (has(S, 't8') && S.day > 1) { const g = 20 + Math.round(S.rep * 0.7); S.gold += g; S.today.inc += g; S.earned += g; news('tower', '#ffcc33', 'Вторая лавка: +' + goldN(g) + '.'); }
