@@ -310,10 +310,10 @@ const midShop = () => {
     await layoutOk(page, `${name} описание вещества`, w, h); await shot('3e-info'); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     await page.evaluate((k) => { DISC = JSON.parse(k); render(); window.scrollTo(0, 0); }, disc0);
     // знаки котла и дневник: середина игры, выбрано вещество с парой, самая длинная загадка, все записи и полсотни разгаданных
-    await page.evaluate(() => { const r = seedRnd(5); for (let i = 0; i < 1500 && DISC.found.length < 60; i++) discMix(DISC, r.pick(DISC.found), r.pick(DISC.found)); DISC.seenN = notesOpen(DISC.found.length); DISC.rid = Object.keys(RIDDLE).filter((x) => !discHas(DISC, x)).sort((a, b) => RIDDLE[b].length - RIDDLE[a].length).slice(0, 3); DUI.sel = [DISC.found.find((x) => discMark(DISC, x) && discMark(DISC, x).cats.length)]; render(); });
-    await page.waitForTimeout(150); await layoutOk(page, `${name} знаки и загадка`, w, h); await shot('3f-signs');
-    const sgn = await page.evaluate(() => ({ hum: document.querySelectorAll('.chip.hum').length, was: document.querySelectorAll('.it.was').length, sg: document.querySelectorAll('.it .sg').length, rid: !!document.querySelector('.rid') }));
-    ok(sgn.hum && sgn.was && sgn.sg && sgn.rid, `${name}: видно, что пробовали, где котёл гудел, и загадку — ` + JSON.stringify(sgn));
+    await page.evaluate(() => { const r = seedRnd(5); for (let i = 0; i < 1500 && DISC.found.length < 60; i++) discMix(DISC, r.pick(DISC.found), r.pick(DISC.found)); DISC.seenN = notesOpen(DISC.found.length); DISC.rid = Object.keys(RIDDLE).filter((x) => !discHas(DISC, x)).sort((a, b) => RIDDLE[b].length - RIDDLE[a].length).slice(0, 3); DUI.sel = [DISC.found.slice().sort((x, y) => discHeard(DISC, y).length - discHeard(DISC, x).length)[0]]; render(); });
+    await page.waitForTimeout(150); await layoutOk(page, `${name} мечта и загадка`, w, h); await shot('3f-signs');
+    const sgn = await page.evaluate(() => ({ was: document.querySelectorAll('.it.was').length, say: document.querySelectorAll('.it .say').length, tell: !!document.querySelector('.rid.tells .med') }));
+    ok(sgn.was && sgn.say && sgn.tell, `${name}: видно, что пробовали, у кого есть мечта и какая — ` + JSON.stringify(sgn));
     await page.evaluate(() => { DUI.sel = []; DISC.seenN = 0; render(); }); await page.waitForTimeout(100); await layoutOk(page, `${name} новая запись`, w, h);
     await page.click('[data-a="discDiary"]'); await page.waitForTimeout(350); await layoutOk(page, `${name} дневник`, w, h); await shot('3g-diary');
     ok(await page.evaluate(() => document.querySelectorAll('#sheet .page-p').length >= 3 + notesOpen(DISC.found.length) && DISC.seenN === notesOpen(DISC.found.length)), `${name}: в дневнике загадки и записи`);
@@ -462,17 +462,33 @@ const midShop = () => {
     ok(await page.evaluate((n) => DUI.busy && document.querySelectorAll('#dGrid .it').length === n && !UI.over, nw[2]), 'открытия: новое видно только после того, как вещества упали в котёл');
     await page.click('[data-id="fire"]'); ok(await page.evaluate(() => !DUI.sel.length), 'открытия: касание во время показа ничего не портит');
     await page.waitForSelector('#over:not([hidden])', { timeout: 3000 }); await page.waitForTimeout(250); await page.click('#over'); await page.waitForTimeout(100);
-    // не вышло — котёл отвечает: искры, гул или дым; пробу запомнил, после перезагрузки она на месте
+    // не вышло — вещество проговорилось (или оба молчат): слова на пергаменте, облачко на веществе; после перезагрузки всё на месте
     const kinds = {};
-    for (let k = 0; k < 40 && Object.keys(kinds).length < 3; k++) {
-      const p = await page.evaluate((kk) => { for (const a of DISC.found) for (const b of DISC.found) if (!PAIR[pairKey(a, b)] && !discTried(DISC, a, b)) { const g = discSigns(DISC, a, b), t = !g.length ? 'Только дым' : g.some((x) => x.cat) ? 'Гул!' : 'Искры!'; if (!kk.includes(t)) return [a, b, t]; } return null; }, Object.keys(kinds));
+    for (let k = 0; k < 12 && Object.keys(kinds).length < 2; k++) {
+      const p = await page.evaluate((kk) => { const w = (x) => discWants(DISC, x).length; for (const a of DISC.found) for (const b of DISC.found) if (!PAIR[pairKey(a, b)] && !discTried(DISC, a, b)) { const t = w(a) || w(b) ? 'say' : 'mute'; if (!kk.includes(t)) return [a, b, t]; } return null; }, Object.keys(kinds));
       if (!p) break;
       await page.click(`[data-a="discPick"][data-id="${p[0]}"]`); await page.waitForTimeout(p[0] === p[1] ? 420 : 60); await page.click(`[data-a="discPick"][data-id="${p[1]}"]`);
-      await page.waitForFunction((t) => document.querySelector('.toast') && document.querySelector('.toast').textContent.includes(t), p[2], { timeout: 3000 }).then(() => { kinds[p[2]] = 1; }, () => ok(false, 'знак котла: ждали «' + p[2] + '»'));
-      await page.waitForTimeout(450);
+      await page.waitForSelector(p[2] === 'say' ? '.rid.tells .med' : '.rid.tells.mute', { timeout: 3000 }).then(() => { kinds[p[2]] = 1; }, () => ok(false, 'мечта: ждали ' + p[2]));
+      if (p[2] === 'say') ok(await page.evaluate(() => { const q = DUI.say, t = document.querySelector('.rid.tells').textContent.replace(/\u00a0/g, ' '); return t.includes(DREAM[q.k][q.id]) && !!document.querySelector('[data-a="discPick"][data-id="' + q.id + '"] .say') && !!(discSanitize(store.get('disc')).say[q.id] || []).includes(q.k); }), 'открытия: мечта видна, запомнена, на веществе облачко');
+      await page.waitForTimeout(300);
       ok(await page.evaluate((q) => discTried(DISC, q[0], q[1]) && discTried(discSanitize(store.get('disc')), q[0], q[1]), p), 'открытия: проба запомнена и сохранена');
     }
-    ok(kinds['Искры!'] && kinds['Гул!'], 'открытия: встретились искры и гул — ' + Object.keys(kinds).join(', '));
+    ok(kinds.say, 'открытия: вещество проговорилось — ' + Object.keys(kinds).join(', '));
+    // вещества не прыгают под пальцем: полоса с мечтой, загадкой и подсказкой одной высоты
+    {
+      const back0 = await page.evaluate(() => JSON.stringify(DISC)), top = () => page.evaluate(() => Math.round(document.querySelector('#dGrid').getBoundingClientRect().top + scrollY));
+      const said = await page.evaluate(() => { DISC.seenN = notesOpen(DISC.found.length); DISC.hints = 2; DISC.hint = null; DUI.say = null; DUI.sel = []; render(); return DISC.found.find((x) => discHeard(DISC, x).length); });
+      const h0 = await top(); await page.click(`[data-a="discPick"][data-id="${said}"]`); await page.waitForTimeout(100);
+      const h1 = await top(); await page.click('[data-a="discHint"]'); await page.waitForTimeout(120);
+      const h2 = await top(), one = await page.evaluate(() => [DISC.hints, document.querySelectorAll('.it.hint').length, document.querySelector('.rid.tells').textContent.replace(/\u00a0/g, ' ').includes(DREAM[DISC.hint.k][DISC.hint.id]), DUI.sel.length]);
+      await page.click('[data-a="discHint"]'); await page.waitForTimeout(120);
+      const h3 = await top(), two = await page.evaluate(() => { const r = PAIR[DISC.hint.k], id = DISC.hint.id === r.a ? r.b : r.a, t = document.querySelector('.rid.tells').textContent.replace(/\u00a0/g, ' '); return [DISC.hints, DISC.hint.lv, r.a === r.b || (t.includes(discEcho(DISC.hint)) && !t.includes(SUB[id].name)), !!document.querySelector('.rid-n')]; });
+      const free = await page.evaluate(() => { DUI.say = { t: SILENCE[0] }; DISC.hints = 1; render(); document.querySelector('[data-a="discHint"]').click(); const a = [DISC.hints, DISC.hint.lv, !!document.querySelector('.rid.tells') && !DUI.say]; DISC.hints = 0; DISC.hint = null; DUI.hint = 0; render(); return a; });
+      ok(JSON.stringify(free) === '[1,2,true]', 'открытия: заслонённая подсказка показывается ещё раз бесплатно — ' + JSON.stringify(free));
+      ok(Math.max(h0, h1, h2, h3) - Math.min(h0, h1, h2, h3) <= 2, 'открытия: полоса одной высоты — ' + [h0, h1, h2, h3]);
+      ok(JSON.stringify(one) === '[1,1,true,0]' && JSON.stringify(two) === '[0,2,true,true]', 'открытия: подсказка — мечта, потом безымянный отклик: ' + JSON.stringify([one, two]));
+      await page.evaluate((k) => { DISC = JSON.parse(k); DUI.say = null; DUI.hint = 0; render(); window.scrollTo(0, 0); }, back0);
+    }
     // загадка: разгадали — это видно, страница сменилась
     const rd = await page.evaluate(() => { const id = DISC.rid[0], q = discOpen(DISC).find((r) => r.out === id); return [q.a, q.b, id]; });
     const back = await page.evaluate(() => JSON.stringify(DISC));

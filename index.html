@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-23·d2421391">
-<meta name="app-version" content="15">
+<meta name="app-build" content="2026-12-23·0926c32b">
+<meta name="app-version" content="16">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -242,18 +242,19 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .it .new{position:absolute;top:2px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px var(--gold2)}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-/* знаки котла: огонёк у вещества, у которого есть пара; кольцо — котёл гудел */
-.sg{display:block;width:13px;height:13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 68%,#fff3c0 0 22%,#ffb040 48%,#ff6a1a 78%);box-shadow:0 0 8px #ff8a2a}
-.sg.h{box-shadow:0 0 0 2px #1a110b,0 0 0 4px var(--gold2),0 0 12px var(--gold2)}
-.it .sg,.cab .it .sg{position:absolute;top:5px;right:12px}
+/* облачко: вещество проговорилось, и его желание ещё не сбылось */
+.say{display:block;width:17px;height:13px;border-radius:7px;background:radial-gradient(circle,#5a3818 0 1.3px,transparent 1.7px) 50% 50%/4.6px 100%,#ffe7b0;box-shadow:0 0 0 1.5px #1a110b,0 0 9px rgba(255,214,140,.7)}
+.it .say,.cab .it .say{position:absolute;top:3px;right:9px}
 .it.was .med{opacity:.34;filter:saturate(.35)}.it.was .nm{color:var(--dim)}
-.chip.hum{border-color:var(--gold2);color:var(--gold2);box-shadow:0 0 0 1px var(--gold2),0 0 14px rgba(255,200,110,.45)}
 .humm{animation:humm .5s linear}
 @keyframes humm{0%,100%{transform:none}15%{transform:translate(-2px,1px)}30%{transform:translate(2px,-1px)}45%{transform:translate(-2px,-1px)}60%{transform:translate(2px,1px)}80%{transform:translate(-1px,0)}}
 /* дневник мастера */
 .rid{display:flex;align-items:stretch;margin:0 0 10px;border-radius:14px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 24px rgba(120,76,24,.4),0 3px 9px rgba(0,0,0,.5);color:#2c1c10;overflow:hidden}
 .rid button{border:0;background:none;color:inherit;cursor:pointer}
-.rid-m{flex:1;min-width:0;text-align:left;padding:9px 4px 10px 14px;min-height:62px}
+.rid-m{flex:1;min-width:0;text-align:left;padding:7px 4px 8px 14px;min-height:92px;display:flex;align-items:center;gap:11px}.rid-b{min-width:0}.rid-m .med{--s:46px;flex:none}
+.rid.mute .rid-t{color:#6a4c30}
+@media (max-width:374px){.disc .rid-m{min-height:112px}}
+.rid-m.tight .rid-t{font-size:14.5px;line-height:1.24;letter-spacing:-.1px}
 .rid-m:last-child{padding-right:14px}
 .rid-n{flex:none;width:46px;display:grid;place-items:center;color:#8a5a1a!important}
 .rid-k{display:block;font-size:12.5px;font-weight:600;color:#7a5430;margin-bottom:2px}
@@ -262,10 +263,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .page-p{position:relative;font-family:var(--f-title);font-size:17px;line-height:1.4;padding:12px 15px;margin:0 0 9px;border-radius:12px;color:#2c1c10;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 24px rgba(120,76,24,.4),0 3px 7px rgba(0,0,0,.45)}
 .page-p small{float:left;font-size:15px;color:#a0702c;margin-right:9px}
 .page-p.fresh{box-shadow:inset 0 0 24px rgba(120,76,24,.4),0 0 0 2px var(--gold2)}
-.page-s{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line2);font-size:15.5px}
-.page-s .sg{flex:none}
 .ph{margin:0 2px 10px}
-@media (max-width:479px){.mkh .chips.tight{gap:4px}.mkh .chips.tight .chip{padding:0 2px;font-size:13px;letter-spacing:-.2px}.disc .chips{gap:6px 5px}.disc .chip{padding-left:8px;padding-right:8px;font-size:14px}.disc .chip:not(.on) small{display:none}.rid-t{font-size:15.5px;line-height:1.28}.rid-m{padding:7px 2px 8px 13px}}
+@media (max-width:479px){.mkh .chips.tight{gap:4px}.mkh .chips.tight .chip{padding:0 2px;font-size:13px;letter-spacing:-.2px}.disc .chips{gap:6px 5px}.disc .chip{padding-left:8px;padding-right:8px;font-size:14px}.disc .chip:not(.on) small{display:none}.rid-t{font-size:15.5px;line-height:1.28}.rid-m{min-height:104px;padding:6px 2px 7px 12px;gap:10px}}
 .h-sec.first{margin-top:4px}
 .ov-rid{max-width:420px;font-family:var(--f-title);font-size:16px;line-height:1.35;color:#2c1c10;padding:10px 15px;border-radius:12px;margin-top:6px;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 24px rgba(120,76,24,.4),0 3px 9px rgba(0,0,0,.5)}
 .ov-rid b{display:block;font-family:var(--f-body);font-size:13px;color:#8a4a10;margin-bottom:2px}.ov-rid i{display:block;font-style:normal;font-family:var(--f-body);font-weight:700;font-size:14px;color:#8a4a10;margin-top:4px}
@@ -1581,7 +1580,7 @@ const Sound = {
       case 'known': T(660, 0.18, 'triangle', 0.07); T(880, 0.22, 'triangle', 0.05, 0.08); break;
       case 'fail': T([180, 110], 0.22, 'triangle', 0.1); break;
       case 'spark': for (let i = 0; i < 5; i++) T([1500 + i * 260, 2300 + i * 300], 0.05, 'triangle', 0.045, i * 0.045); break;
-      case 'hum': T([98, 131], 0.7, 'triangle', 0.13); T([147, 196], 0.7, 'sine', 0.08, 0.05); T([294, 330], 0.5, 'sine', 0.03, 0.12); break;
+      case 'say': for (let i = 0, f = 230 + Math.random() * 190; i < 6; i++) T([f * (0.86 + Math.random() * 0.34), f * (0.9 + Math.random() * 0.3)], 0.075, 'triangle', 0.085, i * 0.085); break; // бормочет: вещество проговорилось
       case 'clink': T(2093, 0.25, 'sine', 0.05); T(2637, 0.3, 'sine', 0.035, 0.02); break;
       case 'coin': T(1319, 0.09, 'square', 0.035); T(1760, 0.22, 'square', 0.03, 0.08); break;
       case 'merge': T([392, 784], 0.16, 'triangle', 0.08); T(1175, 0.2, 'sine', 0.04, 0.1); break;
@@ -1599,13 +1598,13 @@ const sfx = (n) => Sound.play(n);
 /* ===== js/20-disc.js ===== */
 // ===================== «Открытия»: движок =====================
 // Смешиваете два известных вещества — если есть рецепт, открываете новое. Проиграть нельзя.
-// Состояние (alc:disc): { found: [id по порядку открытия], rec: {ключ рецепта: 1}, hints: N, hint: {k, lv} | null,
+// Состояние (alc:disc): { found: [id по порядку открытия], rec: {ключ рецепта: 1}, hints: N, hint: {k, id, lv} | null,
 //   mixes: N, sinceHint: открытий после последней подсказки, fin: 1 — Философский камень получен (финал показан),
 //   no: {код пары: 1} — что уже пробовали и не вышло (в хранилище — строкой, по 4 знака на пару: номера в SUBS, поэтому новые вещества дописывать в конец),
-//   sg: {id: {раздел: 1}} — знаки котла: вещество искрило; раздел — с ним котёл гудел,
+//   say: {id: [ключи рецептов]} — о чём вещество уже проговорилось (мечты — 22-disc-dreams.js),
 //   rid: [id] — загадки на открытой странице дневника, solved: [id] — разгаданные, seenN: сколько записей мастера прочитано }
 const DISC_HINTS0 = 3;   // подсказок в начале
-const DISC_HINT_EVERY = 4; // +1 подсказка за каждые 4 открытия
+const DISC_HINT_EVERY = 3; // +1 подсказка за каждые 3 открытия
 const DISC_RID = 3;        // загадок на открытой странице
 const DISC_RID_HINT = 3;   // +1 подсказка за каждые 3 разгаданные
 const SUB_I = Object.fromEntries(SUBS.map((s, i) => [s.id, i]));
@@ -1613,7 +1612,7 @@ const i36 = (n) => n.toString(36).padStart(2, '0');
 const noKey = (a, b) => { const i = SUB_I[a], j = SUB_I[b]; return i < j ? i36(i) + i36(j) : i36(j) + i36(i); };
 
 function discNew() {
-  return { found: BASE.slice(), rec: {}, hints: DISC_HINTS0, hint: null, mixes: 0, sinceHint: 0, fin: 0, no: {}, sg: {}, rid: [], solved: [], seenN: 0 };
+  return { found: BASE.slice(), rec: {}, hints: DISC_HINTS0, hint: null, mixes: 0, sinceHint: 0, fin: 0, no: {}, say: {}, rid: [], solved: [], seenN: 0 };
 }
 function discSanitize(d) {
   const out = discNew();
@@ -1625,10 +1624,10 @@ function discSanitize(d) {
   }
   if (d.rec && typeof d.rec === 'object') for (const k in d.rec) if (PAIR[k]) out.rec[k] = 1;
   for (const k of ['hints', 'mixes', 'sinceHint']) if (Number.isFinite(+d[k]) && +d[k] >= 0) out[k] = Math.floor(+d[k]);
-  if (d.hint && PAIR[d.hint.k]) out.hint = { k: d.hint.k, lv: d.hint.lv === 2 ? 2 : 1 };
+  if (d.hint && PAIR[d.hint.k] && !out.rec[d.hint.k]) { const r = PAIR[d.hint.k]; out.hint = { k: r.k, id: d.hint.id === r.b ? r.b : r.a, lv: d.hint.lv === 2 ? 2 : 1 }; }
   out.fin = d.fin ? 1 : 0;
   if (typeof d.no === 'string') for (const p of d.no.match(/[0-9a-z]{4}/g) || []) { const i = parseInt(p.slice(0, 2), 36), j = parseInt(p.slice(2), 36); if (i <= j && j < SUBS.length && !PAIR[pairKey(SUBS[i].id, SUBS[j].id)]) out.no[p] = 1; }
-  if (d.sg && typeof d.sg === 'object') for (const k in d.sg) if (SUB[k]) { out.sg[k] = {}; for (const c in d.sg[k] || {}) if (CATS.some((x) => x.id === c)) out.sg[k][c] = 1; }
+  if (d.say && typeof d.say === 'object') for (const k in d.say) if (SUB[k] && Array.isArray(d.say[k])) { const l = [...new Set(d.say[k])].filter((x) => PAIR[x] && DREAM[x] && DREAM[x][k]); if (l.length) out.say[k] = l; }
   if (Array.isArray(d.solved)) out.solved = [...new Set(d.solved)].filter((id) => RIDDLE[id] && discHas(out, id));
   if (Array.isArray(d.rid)) out.rid = [...new Set(d.rid)].filter((id) => RIDDLE[id] && !discHas(out, id)).slice(0, DISC_RID);
   out.seenN = clamp(Math.round(+d.seenN) || 0, 0, NOTES.length);
@@ -1649,38 +1648,35 @@ function discRiddles(d, rnd) {
   d.rid.push(...outs.slice(0, DISC_RID - d.rid.length));
 }
 
-// ---------- знаки котла ----------
-// Не вышло — котёл всё равно отвечает. Искры: у вещества есть пара среди тех, что уже открыты, но не эта.
-// Гул: пара вот-вот — она из того же раздела, что и второе вещество. Дымок: ни у того, ни у другого пары сейчас нет.
-// Возвращает [{id, cat}] — cat есть, если гул.
-function discSigns(d, a, b) {
-  const open = discOpenAny(d), out = [];
-  for (const [x, y] of a === b ? [[a, a]] : [[a, b], [b, a]]) {
-    const mates = open.filter((r) => r.a === x || r.b === x).map((r) => (r.a === x ? r.b : r.a));
-    if (mates.length) out.push({ id: x, cat: mates.some((m) => SUB[m].cat === SUB[y].cat) ? SUB[y].cat : null });
-  }
-  return out;
+// ---------- мечты: вещество само проговаривается, чего ему не хватает ----------
+// Не смешалось — одно из двух говорит о себе. Повод есть, только если его пара уже открыта (и рецепт не найден); иначе оба молчат.
+// Чего вещество может хотеть прямо сейчас: сперва то, что даёт новое, и то, что ближе
+function discWants(d, id) {
+  return discOpenAny(d).filter((r) => r.a === id || r.b === id).sort((x, y) => (discHas(d, x.out) ? 1 : 0) - (discHas(d, y.out) ? 1 : 0) || DEPTH[x.out] - DEPTH[y.out]);
 }
-// Что из увиденных знаков ещё в силе: { on: искрит, cats: [разделы, с которыми гудел] } или null
-function discMark(d, id) {
-  const g = d.sg[id];
-  if (!g) return null;
-  const mates = discOpenAny(d).filter((r) => r.a === id || r.b === id).map((r) => SUB[r.a === id ? r.b : r.a].cat);
-  return mates.length ? { on: 1, cats: Object.keys(g).filter((c) => mates.includes(c)) } : null;
+// Желания, о которых вещество уже говорило и которые ещё не сбылись (последнее — первым)
+const discHeard = (d, id) => (d.say[id] || []).filter((k) => !d.rec[k]).reverse();
+function discTell(d, id, k) { const l = (d.say[id] || []).filter((x) => x !== k); l.push(k); d.say[id] = l; }
+// Кто из двоих проговорится и о чём: сперва то, чего мы ещё не слышали; всё слышали — повторит давнее. null — оба молчат
+function discSpeak(d, a, b, rnd) {
+  const R = rnd || RND, l = (a === b ? [a] : [a, b]).map((id) => ({ id, w: discWants(d, id).map((r) => r.k) })).filter((x) => x.w.length);
+  if (!l.length) return null;
+  const fresh = l.map((x) => ({ id: x.id, k: x.w.find((k) => !(d.say[x.id] || []).includes(k)) })).filter((x) => x.k);
+  const s = fresh.length ? R.pick(fresh) : ((x) => ({ id: x.id, k: x.w.slice().sort((p, q) => d.say[x.id].indexOf(p) - d.say[x.id].indexOf(q))[0] }))(R.pick(l));
+  discTell(d, s.id, s.k);
+  return s;
 }
 // Эту пару уже пробовали (или рецепт найден)
 const discTried = (d, a, b) => !!d.no[noKey(a, b)] || !!d.rec[pairKey(a, b)];
 
-// Смешать a и b. Возвращает { res: 'new' | 'recipe' | 'known' | 'none', r, out }:
+// Смешать a и b. Возвращает { res: 'new' | 'recipe' | 'known' | 'none', r, out } (у 'none' — say: {id, k}, кто проговорился, или null):
 //   new — новое вещество; recipe — вещество известно, но этот рецепт новый; known — всё уже известно; none — не смешивается.
-function discMix(d, a, b) {
+function discMix(d, a, b, rnd) {
   d.mixes++;
   const r = PAIR[pairKey(a, b)];
   if (!r) {
     d.no[noKey(a, b)] = 1;
-    const signs = discSigns(d, a, b);
-    for (const s of signs) { d.sg[s.id] = d.sg[s.id] || {}; if (s.cat) d.sg[s.id][s.cat] = 1; }
-    return { res: 'none', signs };
+    return { res: 'none', say: discSpeak(d, a, b, rnd), mute: (rnd || RND).pick(SILENCE) };
   }
   const fresh = !d.rec[r.k];
   d.rec[r.k] = 1;
@@ -1703,24 +1699,25 @@ function discDone(d, id) { return USES[id].every((r) => d.rec[r.k]); }
 // Рецепты, которые можно сделать прямо сейчас и которые дают новое вещество
 function discOpen(d) { return RECIPES.filter((r) => !d.rec[r.k] && discHas(d, r.a) && discHas(d, r.b) && !discHas(d, r.out)); }
 function discOpenAny(d) { return RECIPES.filter((r) => !d.rec[r.k] && discHas(d, r.a) && discHas(d, r.b)); }
-// Подсказка: первый раз — одно вещество рецепта, второй раз по той же подсказке — оба.
-// Чаще подсказывает ближнее (неглубокое) новое вещество и то, что ведёт к Философскому камню.
+// Подсказка — тоже не ответ. Первая: вещество говорит, о чём мечтает. Вторая: кто-то, не называя себя, отзывается с другой стороны.
+// Третья — уже про другой рецепт. Чаще выбирает ближнее (неглубокое) новое вещество.
 function discHint(d, rnd) {
-  if (d.hint) {
-    if (d.hint.lv === 1) { if (d.hints <= 0) return null; d.hints--; d.hint.lv = 2; }
-    return d.hint;
-  }
   if (d.hints <= 0) return null;
+  if (d.hint && d.hint.lv === 1) { d.hints--; d.hint.lv = 2; return d.hint; }
   let pool = discOpen(d);
   if (!pool.length) pool = discOpenAny(d);
-  if (!pool.length) return null;
+  if (d.hint && pool.length > 1) pool = pool.filter((r) => r.k !== d.hint.k);
+  if (!pool.length || (d.hint && pool[0].k === d.hint.k)) return null;
   const min = Math.min(...pool.map((r) => DEPTH[r.out]));
-  const near = pool.filter((r) => DEPTH[r.out] <= min + 1);
-  const r = (rnd || RND).pick(near);
+  const near = pool.filter((r) => DEPTH[r.out] <= min + 1), quiet = near.filter((r) => ![r.a, r.b].some((id) => (d.say[id] || []).includes(r.k)));
+  const r = (rnd || RND).pick(quiet.length ? quiet : near), id = (rnd || RND).pick([r.a, r.b]);
   d.hints--;
-  d.hint = { k: r.k, lv: 1 };
+  d.hint = { k: r.k, id, lv: 1 };
+  discTell(d, id, r.k);
   return d.hint;
 }
+// Что ответит вторая сторона, не называя себя; вещество просит само себя — отзыва нет
+const discEcho = (h) => { const r = PAIR[h.k]; return r.a === r.b ? '' : DREAM[h.k][h.id === r.a ? r.b : r.a]; };
 const discTotal = () => SUBS.length;
 
 /* ===== js/21-disc-diary.js ===== */
@@ -1889,6 +1886,329 @@ const NOTES = [
   [90, 'Без четверти три. Камня на столе нет. Дверца печи открыта. Иду за ней. Если вы это читаете, значит, к утру я не вернулся.'],
 ];
 const notesOpen = (n) => NOTES.filter((x) => n >= x[0]).length;
+
+/* ===== js/22-disc-dreams.js ===== */
+// ===================== «Открытия»: мечты веществ =====================
+// Пара не подошла — одно из веществ проговаривается, чего ему не хватает (решение владельца от 23.12.2026: «Песок мечтает стать прозрачным»).
+// Строка: ключ рецепта|кто говорит|что. У каждого рецепта — две стороны (A + A — одна). Второе вещество и итог не называть,
+// однокоренных слов не брать; верная догадка должна быть среди двух-трёх первых. Новому рецепту — строки сюда (проверяет tests/engine.js).
+const DREAMS_SRC = `
+fire+water|fire|Есть одна мокрая: кружки хватит, чтобы меня не стало. А тянет, хоть ты тресни!
+fire+water|water|Вечно я теку вниз. Заплясал бы подо мной кто горячий — взлетела бы к потолку.
+earth+fire|fire|Лежит под ногами, чёрная, молчит. Греть её, греть, пока не потечёт!
+earth+fire|earth|Лежу пластом. Растопите меня до самого донышка — рекой пойду!
+air+fire|fire|В закрытой печи я чахну. Распахните дверцу, дайте разгуляться!
+air+fire|air|Порхаю без дела, силы девать некуда. Раздуть бы кого голодного, с искрами!
+earth+water|water|Прольюсь на грядку и развезу её так, что галоши утонут!
+earth+water|earth|Потрескалась я вся, пить хочу. Поросята потом спасибо скажут!
+air+water|water|Устала капать. Взял бы кто невесомый на руки и подержал над полем до утра.
+air+water|air|Меня никто не замечает. А отсырею — в трёх шагах ничего не разглядишь!
+air+earth|earth|Тяжела я на подъём. Подхватил бы кто невидимый хоть горсть, покружил!
+air+earth|air|Подниму с дороги сухую щепотку, разложу людям по шкафам. Пусть чихают!
+fire+fire|fire|Мне бы брата-близнеца! Вдвоём мы весь дом до рубашек разденем.
+water+water|water|Кружка, ведро, бочка — всё тесно. Было бы меня вдвое больше, хоть парус ставь!
+earth+earth|earth|Второй бы такой же, как я! Прижмёмся крепко-крепко — лопата звякнет.
+air+air|air|В одиночку я тихоня. А найдётся ещё один такой — держите бельё на верёвках!
+air+steam|steam|Вырвался из-под крышки, а дальше куда? Подхватил бы кто лёгкий, понёс над городом!
+air+steam|air|Кто это вьётся над кастрюлей? Унесу повыше, взобью, как перину!
+cloud+water|cloud|В горле пересохло, а до речки не достать. Напоите — расплачусь от счастья!
+cloud+water|water|Заберусь в ту белую вату над крышами, а потом — людям за шиворот!
+air+energy|energy|Распирает меня, вся искрю! Пустите туда, где птицы летают, — пройдусь зигзагом.
+air+energy|air|Скучно, пусто. Пробежал бы сквозь меня кто неугомонный, чтобы волосы дыбом!
+cloud+lightning|cloud|Думают, я пухлое и безобидное. А пустите в меня зигзаг поярче — как рявкну!
+cloud+lightning|lightning|Сверкнула — и нет меня. Поселиться бы в чём-то пухлом, погрохотать вволю!
+sea+wind|sea|Лежу гладкое, как блин. Налетел бы кто, растормошил — до мачт бы доплеснуло!
+sea+wind|wind|На суше одни шляпы да бельё. А мне бы паруса трепать и маяки пугать!
+lava+water|lava|Ползу, пышу, устала. Нырнуть бы разом — и застыть гладкой, чёрной, острой.
+lava+water|water|Ползёт навстречу тоже река, только раскалённая. Ну, сейчас остужу!
+air+lava|lava|Сама от себя вспотела. Подуйте на меня — остыну и с места не сдвинусь!
+air+lava|air|Ползёт такая горячая, важная! Подую на неё, как на кашу, — глядишь, и застынет.
+stone+water|stone|Кап да кап по темечку. Потерплю. Век, другой. А там и рассыплюсь.
+stone+water|water|Попался мне один твёрдый лоб. Ничего, буду гладить, пока не раскрошится.
+fire+sand|fire|Схожу-ка на пляж: сколько там мелочи лежит! Сплавлю — хоть в окна вставляй.
+fire+sand|sand|Мечтаю стать прозрачным, а сам мутный и сыпучий. Расплавил бы меня кто!
+lightning+sand|lightning|Всё в шпили да в макушки. А ткнусь в берег, в сыпучее, — прозрачное выйдет!
+lightning+sand|sand|Лежу, никого не трогаю. Вот шарахнуло бы сверху — остался бы прозрачный след!
+mud+sand|mud|Расползаюсь, ничего из меня не слепишь. Подсыпьте с бережка чего-нибудь для густоты!
+mud+sand|sand|Куличики из меня рассыпаются, дети плачут. Склеил бы кто вязкий да чумазый!
+clay+heat|clay|Мягкая я, всякий пальцем тычет. Посидеть бы в натопленной печи, набраться твёрдости!
+clay+heat|heat|Дайте мне что-нибудь мягкое, лепное. Верну твёрдым и с ровными углами!
+lightning+sea|sea|Густое я, как суп, а внутри никого. Полыхнуло бы сверху — вдруг кто заведётся?
+lightning+sea|lightning|Пугаю только кошек. Нырну с разбега в волны — вдруг там кто-нибудь проснётся?
+energy+mud|mud|Лежу в канаве, ленюсь. Пробежал бы по мне разряд — глядишь, и поползу!
+energy+mud|energy|Кого бы растормошить? Вон в луже киснет одна чумазая — а вдруг побежит?
+earth+life|life|Всё бегаю, а корни пустить негде. Залезу под чёрное одеяло до весны!
+earth+life|earth|Тёплая я, мягкая, а пустая. Завозился бы во мне кто-нибудь, попросился наверх!
+rain+sprout|sprout|Стою один, макушка сухая. Покапало бы сверху — к утру нас тут целый ковёр!
+rain+sprout|rain|Стучу по крышам, а толку? Напою кого-нибудь зелёного, крохотного — косить придётся!
+earth+sprout|sprout|Тесно мне, как в чужом ботинке. Развернуться бы корням — вымахал бы выше дома!
+earth+sprout|earth|Приютила бы я кого маленького, в два листочка. Потом на него гамак повесим!
+tree+tree|tree|Стою в поле одно, аукнуться не с кем. Пошептаться бы с таким же, лохматым!
+stone+tree|tree|Настоялось я, полежать охота. Обтесали бы кого твёрдого да тюкнули мне под корень!
+stone+tree|stone|Заточите меня поострее! Пойду к тому высокому, что листвой шумит.
+heat+logs|logs|Нам бы без пламени, без спешки: посидеть в натопленной печи, пока не почернеем.
+heat+logs|heat|Сложите напиленных в печь и прикройте дверцу. Не спалю, только зачерню!
+fire+logs|fire|Щепка, спичка — что за ужин? Мне бы штабель потолще, и гитару рядом!
+fire+logs|logs|Лежим под навесом, отсыреваем. А могли бы греть чайник и слушать байки!
+air+campfire|campfire|Сижу на поляне как привязанный. Подуйте — распущу серый хвост до облаков!
+air+campfire|air|Люблю места, где поют и пекут картошку. Правда, при мне там все кашляют.
+fire+grass|fire|Побегать бы по летнему лугу! Правда, после меня там серо и пусто.
+fire+grass|grass|Высохла я за лето. Обронит кто искру — и разлечусь серым пухом.
+heat+sea|sea|Выпарили бы меня до самого донышка — щепотку оттуда подали бы к столу!
+heat+sea|heat|Высушить бы что-нибудь огромное, с чайками! На дне всегда остаётся вкусное.
+earth+lava|lava|Засыпьте меня с головой, хоть лопатами! Посижу, подумаю — и ка-ак плюну!
+earth+lava|earth|Внутри у меня булькает. Ещё глоток густого, раскалённого — и макушку снесёт!
+air+volcano|volcano|Душно внутри, копоть, жёлтый налёт. Проветрите меня — только носы зажмите!
+air+volcano|air|Загляну к тому, кто дымит макушкой и плюётся. Неделю потом не отмоюсь!
+heat+stone|stone|В баню бы. Погорячее. Глядишь, и выступит на мне блестящая жилка.
+heat+stone|heat|Люблю холодных молчунов: прогреешь такого до нутра — а там жилки блестят!
+fire+ore|ore|Расплавьте меня, выпустите! Внутри сидят целые гвозди и сковородки.
+fire+ore|fire|Жилки у неё внутри блестят, а наружу не идут. Выплавлю — хватит на сто подков!
+iron+water|iron|Велели держаться в сухости. А я всё тянусь к лужам — порыжею, и пусть!
+iron+water|water|Подковы, засовы — такие строгие! Поглажу их недельку — все в веснушках будут.
+charcoal+iron|iron|Гнусь я, стыдно сказать. Кочегар, поделись горсточкой — стану крепче некуда!
+charcoal+iron|charcoal|Все от меня отряхиваются. А в кузнице я свой: кого обниму, тот гнуться перестанет!
+ore+sulfur|ore|Невзрачная я, мимо ходят. Подсыпьте жёлтого, вонючего — покраснею на зависть!
+ore+sulfur|sulfur|Одна я со своим запахом. Впустил бы кто с жилкой внутри — мы бы зарделись!
+cinnabar+fire|cinnabar|Красная, твёрдая, а внутри что-то юркое катается. Подпалите — выпущу!
+cinnabar+fire|fire|Попался бы мне красный камушек с секретом — я бы из него блестящие шарики выкатил!
+earth+ore|ore|Кружится голова наверху. Вернуться бы к червякам да кротам, залечь и отяжелеть!
+earth+ore|earth|Вынули из меня ту, с блестящими жилками. Верните! Отлежится — вдвое тяжелее станет.
+energy+ore|energy|Найти бы камень с блестящими жилками! Проскочу насквозь — хоть таз из него куй.
+energy+ore|ore|Сплю и сплю. Встряхнул бы меня кто бешеный — хоть на самовар сгодилась бы!
+ore+sand|ore|Жёсткая я, неуютная. Поваляться бы на пляже — помягчею, хоть ложки отливай!
+ore+sand|sand|Набиваюсь всем в ботинки. А набиться бы в чьи-то жилки — вышла бы белая кружка!
+copper+tin|copper|Звеню я тонко, несерьёзно. Подлейте чего-нибудь мягкого, белого — загужу набатом!
+copper+tin|tin|Мягкое я, от взгляда мнусь. Мне бы подругу с самоварным характером — зазвеним!
+air+cloud|cloud|Плыву, а вокруг тесно, бока мнутся. Побольше бы пустоты — и голубой!
+air+cloud|air|Пустой я, глазу зацепиться не за что. Пусть поплывёт по мне что-то белое, пухлое!
+fire+sky|fire|Хватит с меня печек да свечек. Забраться бы повыше — и греть всех сразу!
+fire+sky|sky|Голубое, просторное, а согреть никого не могу. Разожгли бы во мне что-нибудь!
+sky+stone|sky|Подкиньте мне что-нибудь круглое, серое, холодное. Повешу на видном месте!
+sky+stone|stone|Лежу внизу. Висел бы наверху — на меня бы волки выли. И поэты.
+energy+sky|energy|Ношусь, ношусь… Забраться бы на самый верх и подмигивать оттуда морякам!
+energy+sky|sky|Вечерами во мне пусто, хоть глаз коли. Пронёсся бы кто бойкий, весь в разрядах!
+moon+sky|sky|Целый день на виду, устало. Повисла бы во мне холодная, тихая — все бы зевнули!
+moon+sky|moon|Днём меня в упор не видят. Отдайте весь купол мне одной — и город притихнет.
+moon+sun|moon|Вечно хожу в чужом блеске. Встать бы разок перед тем, кто светит днём. Заслонить.
+moon+sun|sun|Весь день на меня щурятся. Прикрыла бы на минутку та, холодная и круглая!
+lead+moon|lead|Тусклый я, неотёсанный. Постоять бы в холодном сиянии, отмыться добела!
+lead+moon|moon|Блеска у меня в избытке. Отдам самому тяжёлому и хмурому. Пусть принарядится.
+silver+sun|silver|Красивое я, да холодное. Позагорать бы денёк — цены бы мне не было!
+silver+sun|sun|Кто это в сундуке такой холодный и белый? Подрумяню — короли за ним побегут!
+rain+wind|wind|Дую, а им хоть бы что. Намочить бы прохожих сначала — вот тогда застучат зубами!
+rain+wind|rain|Капаю, а все гуляют без шапок. Задул бы кто под воротник — вмиг бы озябли!
+cold+water|cold|Кого бы тут остановить на бегу? Вон ту, текучую! И коньки захватите.
+cold+water|water|Всё бегу да бегу. Прихватило бы меня покрепче — постояла бы гладкая, звонкая.
+cold+rain|cold|Вырежу кружева каждой капле! Лишь бы кто-нибудь закапал сверху.
+cold+rain|rain|Барабаню, шумлю, всем надоел. Продрогнуть бы и спуститься тихо, на цыпочках!
+ice+stone|ice|Красив, да только до весны. Научил бы меня кто твёрдый и вечный, как не таять!
+ice+stone|stone|Я весь непрозрачный. А тот, скользкий, — насквозь. Завидую.
+charcoal+stone|charcoal|Пачкаюсь, крошусь, стою копейку. Навалился бы кто тяжёлый — попал бы я в корону!
+charcoal+stone|stone|Дайте мне черныша помягче. Посижу на нём. Долго. Потом ахнете.
+crystal+fire|crystal|Бледный я, ни кровинки. Посидеть бы у открытой печки — навек зарумянюсь!
+crystal+fire|fire|Холодный, надменный, насквозь видать. Заставлю его покраснеть, спорим?
+crystal+water|crystal|Пылюсь в витрине. Окунуться бы с головой — и посинеть от удовольствия!
+crystal+water|water|Синева моя утекает. Отдам её на хранение кому-нибудь твёрдому и прозрачному!
+crystal+grass|crystal|Завидую кузнечикам: зелёные и прыгают. Прыгать не надо, а вот зазеленеть бы…
+crystal+grass|grass|Осенью я желтею, обидно. Отдам свой цвет тому, кто сверкает и не вянет!
+crystal+moon|crystal|Внутри у меня пусто. Поймать бы то холодное сияние, от которого кошкам не спится!
+crystal+moon|moon|Хожу по крышам, а прилечь негде. Поселилась бы в чём-нибудь твёрдом и прозрачном.
+stone+stone|stone|Низковат я. Сесть бы на такого же. Потом ещё на одного. Облака потрогать.
+ice+mountain|ice|Каждую весну плачу. Забраться бы так высоко, чтобы никакое лето не достало!
+ice+mountain|mountain|Макушка у меня голая, продувает. Надеть бы что-нибудь скользкое, синеватое, на века.
+sand+sand|sand|Меня тут детское ведёрко. Было бы вдвое больше — караваном не обойдёшь!
+desert+water|desert|От жажды мне уже мерещится всякое. Плесните сюда хоть ведёрко!
+desert+water|water|Здесь меня никто не ценит. Уйду туда, где за кружку верблюда отдают!
+grass+mud|grass|Все по мне бегают, мнут. Врасту во что-нибудь вязкое — пусть попробуют!
+grass+mud|mud|Лежу неприбранная, лысая. Порасти бы чем-нибудь зелёным, завести кочки!
+sea+volcano|volcano|Лезут ко мне всякие с корзинками. Плескалось бы кругом — сидел бы отшельником!
+sea+volcano|sea|Чайкам присесть негде. Высунулся бы со дна кто-нибудь дымящий, я бы остудило!
+sand+sea|sand|Лечь бы на дно, где солоно и глубоко. Через год вышел бы круглым и важным.
+sand+sea|sea|Скучают мои ракушки. Подкиньте им по крупинке — они такое накрутят!
+life+water|life|Куда бы юркнуть? Туда, где прохладно, пузыри и никто не шумит!
+life+water|water|Гладкая я, пустая. Плеснул бы внутри кто-нибудь хвостом!
+air+life|life|Ползать умею, плавать умею. А вот разбежаться бы — и не упасть!
+air+life|air|Тихо у меня. Завёлся бы кто-нибудь, почирикал с утра пораньше!
+lava+life|life|Всё мне прохладно! Поплескаться бы там, где камни плавятся.
+lava+life|lava|Никто ко мне не суётся, все пятки берегут. Завёлся бы хоть один, с хвостом!
+life+swamp|swamp|Тина, кочки, тишина. Заселился бы кто-нибудь, пел по вечерам, пусть и фальшиво!
+life+swamp|life|Хочу туда, где чавкает под ногами, а комары на обед сами прилетают!
+bird+fire|bird|Перья линяют, голос не тот. Вспыхнуть бы разок — и начать сначала!
+bird+fire|fire|После меня одни угольки. Но найдись кто крылатый и смелый — верну как новенького!
+bird+night|bird|Надоело вставать с петухами. Порхать бы, когда вокруг ни зги!
+bird+night|night|Тихо у меня, скучно. Повис бы кто крылатый под балкой, за компанию!
+bird+salamander|salamander|Горячая я, а ползаю на брюхе. Расправить бы что-нибудь за спиной — и к принцессам!
+bird+salamander|bird|Щебечу, никто не боится. Мечтаю о чешуе и горячем нраве — рыцари бы разбежались!
+sprout+sun|sprout|Весь зелёный, скучно. Пригрело бы как следует — я бы вырядился, все бы нюхали!
+sprout+sun|sun|Гляжу сверху: стоит зелёная кроха, щурится. Улыбнусь — вдруг лепестки наденет?
+air+flower|flower|Стою на одной ножке, с места ни шагу. Дунул бы кто, унёс приветы соседним клумбам!
+air+flower|air|Кто тут в лепестках, напудренный? Дуну — весь город расчихается!
+life+pollen|pollen|Пудра я и пудра, сдуло — и нет меня. Забилось бы во мне сердечко — зажужжала бы!
+life+pollen|life|Примерю-ка ту жёлтую мелочь, что с лепестков сыплется. И полоски, пожалуйста!
+bee+flower|bee|Соты пустые, стыдно перед ульем. Где тут самый нарядный да душистый?
+bee+flower|flower|Сладкого во мне — капля, а угостить некого. Где же та, что гудит и вечно спешит?
+heat+honey|honey|Сладкий я, липкий, самому неловко. Прогрейте хорошенько — пусть одни соты останутся!
+heat+honey|heat|Растоплю что-нибудь тягучее, из улья. Сладость уйдёт, а толк останется!
+fire+wax|wax|Мягкий я, бесполезный. Дайте одну искорку — почитаю вам на ночь!
+fire+wax|fire|Буянить надоело. Сесть бы на что-то мягкое, с ниточкой, и тихонько капать!
+moon+sprout|sprout|Днём все тянутся. А я бы тайком, под холодным сиянием. Глядишь, и ножки появятся!
+moon+sprout|moon|За остальными днём присмотрят. Мне бы одного, зелёного, своего. Со странностями.
+sprout+swamp|sprout|Не надо мне листьев. Хочу сырости, кочек и большую шляпу!
+sprout+swamp|swamp|Кочки мои пустуют. Подсадите кого маленького, с корешком: у меня сыро, сытно!
+mushroom+toad|toad|Вредная я, а зонтика нет. Мне бы красный, в белый горошек!
+mushroom+toad|mushroom|Шляпа яркая, а в корзину не берут. Подсядет кто бородавчатый — и правильно, что не берут!
+heat+water|water|Лежу в кастрюле тихая. Прибавьте тепла — такими пузырями пойду!
+heat+water|heat|Налейте-ка мне полный чайник. Хочу, чтобы булькало и свистело!
+boiling+grass|boiling|Бурлю, а вкуса никакого. Накрошите в меня чего-нибудь зелёного, душистого!
+boiling+grass|grass|Сушусь пучками под потолком. Залейте горячим — от кашля помогу!
+decoction+life|decoction|Горчу, а толку мало. Чуточку бы сердцебиения — любую простуду прогоню!
+decoction+life|life|Кто-то расшиб коленку. Плеснусь в горькую кружку — и помогу!
+healing+poison|healing|Царапины беру на себя, а перед змеёй робею. Капните в меня то, чего все боятся!
+healing+poison|poison|Надоело, что от меня шарахаются. Разведите в чём-то добром — спасать пойду!
+decoction+mandrake|mandrake|Кричу, когда дёргают. А в кружке с горькими травами притихла бы — и все со мной!
+decoction+mandrake|decoction|Выпьют меня — и опять овец считают. Подкиньте корешок, да покрикливее!
+air+glass|glass|Плоское я, даже чаю не нальёшь. Дуньте в меня хорошенько — отращу животик!
+air+glass|air|Забраться бы во что-то раскалённое, прозрачное — и надуть щёки!
+copper+flask|flask|Что ни вскипит во мне — всё улетает. Змеевик бы мне, самоварного цвета!
+copper+flask|copper|Согнули меня змейкой, а приставить не к кому. Где тут пузатая, прозрачная?
+glass+sand|glass|Сделайте мне талию и насыпьте чего-нибудь внутрь: буду минуты считать!
+glass+sand|sand|Утекаю, а никто не замечает. Посадите в две рюмочки — каждая крупинка будет на счету!
+sun+tree|tree|Ветки пустые, перед дроздами неудобно. Подольше бы летних деньков — угощу!
+sun+tree|sun|Стоит ветвистое, руки ко мне тянет. Погрею — будет всем варенье!
+fruit+water|fruit|Кусают меня, кусают… Лучше бы выпили! Только густоват я, разведите чем-нибудь.
+fruit+water|water|Пресная я, скучная. Выжмите в меня что-нибудь спелое, с косточкой!
+hourglass+juice|juice|Дразнят меня детским. Дайте повзрослеть! Кто тут у вас время отмеряет?
+hourglass+juice|hourglass|Сыплем и сыплем. Последить бы за чем-то сладким в бочке: мы знаем, когда пора.
+air+wine|wine|Душно под пробкой. Проветрите меня — пойду на салаты и маринады!
+air+wine|air|Кто это закупорен в погребе, тёмный и важный? Пролезу под пробку — скривится!
+alembic+wine|wine|Слабовато я, и румянец лишний. Пропустите меня по капельке через змеевик!
+alembic+wine|alembic|Налейте мне чего-нибудь красного, из погреба. По капле верну — дух захватит!
+aquavitae+grass|aquavitae|Крепка я, а букета никакого. Положите мне в бутыль зверобоя да мяты!
+aquavitae+grass|grass|От чая я устала. Посидеть бы месяц в чём-то крепком, в тёмном шкафу!
+fruit+stone|fruit|Жирок во мне есть, да не выжмешь. Сел бы сверху кто тяжёлый!
+fruit+stone|stone|Давить умею. Подложите что-нибудь спелое. Будет чем кашу заправить.
+flask+oil|flask|Вечером меня и не видно. Налейте чего-нибудь жирного, скользкого — засияю!
+flask+oil|oil|Растекаюсь, пачкаю скатерти. Посадите меня в прозрачную, пузатую — разгоню потёмки!
+ash+water|ash|Лёгкий я, дунь — и нет меня. Размешайте в тазу — хоть рубашки отстираю!
+ash+water|water|Одной мне пятна не поддаются. Подсыпьте того серого, что в печке остаётся!
+lye+oil|lye|Едкий я, от меня руки прячут. Подобреть бы рядом с кем жирным и скользким!
+lye+oil|oil|Оставляю пятна, стыдно. Познакомиться бы с кем-нибудь едким из прачечной!
+steam+sulfur|steam|Безобидный я, только окна потеют. Надышусь жёлтым, вонючим — стану едким!
+steam+sulfur|sulfur|Сухая я, комковатая. Заверните меня в горячие клубы — такой язвой стану!
+acid+salt|acid|Всё разъедаю, а золото смеётся! Щепотку бы мне той, белой, из кухни…
+acid+salt|salt|Всё в супы да в огурцы. А приправить бы что-нибудь едкое — и замахнуться на корону!
+acid+iron|iron|Серьёзное я, некрашеное. Зашипеть бы в чём-нибудь едком — и зазеленеть, как весна!
+acid+iron|acid|Подайте старую подкову на закуску. Пошипим — и позеленеет!
+aquaregia+gold|aquaregia|Мелочь я уже всю переела. Подайте главное блюдо — жёлтое, из короны!
+aquaregia+gold|gold|Ни одна едкая меня не берёт. Вот найдётся самая гордая — растаю, хоть глотай!
+charcoal+water|charcoal|Рисую на заборах — ругаются. Разведите меня пожиже — письма начну писать!
+charcoal+water|water|Пишут мной на крыльце, а я высыхаю. Размешайте во мне что-нибудь маркое!
+logs+water|logs|Лежим штабелем, неграмотные. Размокнуть бы в кашу — и чтобы на нас писали!
+logs+water|water|Попались бы мне кругляши в коре. Размочу, разглажу — хоть стихи сочиняй!
+ink+paper|paper|Чистая я, белая, сказать нечего. Пролил бы на меня кто-нибудь умную мысль!
+ink+paper|ink|Сидим в пузырьке, а новостей накопилось! Где тут что-нибудь белое и шуршащее?
+scroll+scroll|scroll|Обрываюсь на самом интересном! Найти бы такой же, с продолжением, — и под обложку.
+book+darkness|book|Читает меня кто попало, среди бела дня. Погасите всё — я такого нашепчу!
+book+darkness|darkness|Столько тайн знаю, а записать некому. Заберусь кому-нибудь под обложку!
+heat+tree|tree|Кора в три слоя, не продохнуть. Ещё чуть теплее — и ко мне белки прилипнут!
+heat+tree|heat|Прислонюсь к чьей-нибудь коре, погрею — и закапает липкое, душистое!
+hourglass+resin|resin|Липкая я, никто не носит. Подождать бы… подольше… чтобы затвердеть красиво.
+hourglass+resin|hourglass|Дайте нам что-нибудь липкое, лесное. Вернём не скоро, зато бусами!
+gold+silver|gold|Слишком я жёлтое, глаза устают. Подмешали бы холодной белизны!
+gold+silver|silver|Вечно я на втором месте. Сплавиться бы с первым — пусть попробуют нас различить!
+mercury+silver|mercury|Бегаю шариками, не поймать. Проглочу что-нибудь благородное, белое — загустею!
+mercury+silver|silver|Всё звеню да темнею. Раствориться бы в ком-нибудь юрком и блестящем!
+glass+silver|glass|Все глядят сквозь меня, никто — на меня. Прикройте мне спину чем-нибудь белым, благородным!
+glass+silver|silver|Лечь бы тоненько за что-то прозрачное. Пусть красавицы сами себе улыбаются!
+iron+lightning|iron|Никто ко мне не тянется. Сверкнуло бы с неба прямо в макушку — все бы прилипли!
+iron+lightning|lightning|Бью куда попало. А попади я в кочергу — к ней бы все булавки сбежались!
+steel+stone|steel|Крепкая я, а хлеб не режу. Пошаркал бы по мне кто шершавый!
+steel+stone|stone|Вжик. Вжик. Проведите по мне чем-нибудь холодным, крепким. Запоёт.
+brick+brick|brick|Торчу тут один, все спотыкаются. Ещё бы таких да раствору — мышь не проскочит!
+wall+wall|wall|Через меня вечно лезут. Встала бы на плечи сестра — замучаются карабкаться!
+alembic+tower|tower|Вид отсюда чудный, а заняться нечем. Затащите наверх что-нибудь пыхтящее, с трубками!
+alembic+tower|alembic|Внизу все чихают и грозят кулаком. Отселите меня повыше, с винтовой лестницей!
+clay+life|clay|Горшки да миски, тоска. Слепите мне руки, ноги — и пусть сердце застучит!
+clay+life|life|Вселиться бы во что-нибудь мягкое, лепное. И ходить, оставляя следы на коврах!
+flask+life|flask|Варят во мне всякое, а поговорить не с кем. Постучал бы кто махонький изнутри!
+flask+life|life|Мечтаю о домике — прозрачном, с пробкой. Сидела бы крошечная, рожи корчила!
+air+sun|sun|Пылаю, а до пола не достаю. Пропустил бы меня кто лёгкий, кем все дышат!
+air+sun|air|По утрам я тусклый. Плеснул бы сквозь меня тот, жёлтый, — до самого пола!
+light+stone|light|Лечу, лечу — и ни на что не натыкаюсь. Встал бы кто поперёк, тяжёлый и упрямый!
+light+stone|stone|Коротковат я. Направьте на меня фонарь. Вытянусь по полу, длинный, плоский.
+night+shadow|shadow|Всё при ком-то, всё за кем-то. Дождусь, когда все задуют свечи, — развернусь во всю ширь!
+night+shadow|night|Фонари мешают. Позову ту, что прячется за каждым шкафом, — вместе справимся!
+rain+sun|rain|Льюсь, а все хмурятся. Выглянуло бы сейчас что-то тёплое — я бы цветным стал!
+rain+sun|sun|Красок у меня полно, а развесить не на чем. Хоть бы закапало!
+life+light|light|Брожу по пустым комнатам. Поселиться бы в ком-нибудь тёплом, чтобы глаза сияли!
+life+light|life|Бегаю, ем, расту — и всё? Зажглось бы внутри что-нибудь невесомое, ясное!
+night+soul|soul|Днём меня и не видать. Накину простыню и поброжу, пока все храпят!
+night+soul|night|Половицы скрипят впустую. Погуляла бы по ним какая-нибудь лёгкая, бестелесная!
+mist+moon|moon|Внизу всё закутано белым, сырым. Дотронусь — пусть заблестит каплями.
+mist+moon|mist|Расплываюсь, самому зыбко. Глянула бы сверху та, холодная, — лёг бы капельками!
+phoenix+wind|phoenix|Каждый раз сгораю дочиста, ни сувенира. Налетел бы кто, растрепал мне наряд!
+phoenix+wind|wind|Шляпы, зонтики — мелочь. Сорву что-нибудь тёплое с того, кто сам себя поджигает!
+dragon+tree|dragon|Чешуя чешется, сил нет! Потереться бы о кого высокого, шершавого, с корнями!
+dragon+tree|tree|Соки во мне жидкие. Мне бы алых, горячих — от того, кого рыцари стерегутся!
+air+star|air|Простоват я, всё у самых крыш толкусь. Подышать бы рядом с той, что мигает по ночам!
+air+star|star|Пусто тут, не вдохнуть. Дотянулся бы кто лёгкий — стали бы вместе тоньше шёлка.
+aether+life|aether|Тонкий я, возвышенный, а толку? Спуститься бы к тем, у кого пульс!
+aether+life|life|Плавала, ползала, бегала. Теперь бы туда, где тоньше тонкого и звёзды рядом!
+mercury+quintessence|mercury|Я все четыре угла обежала. Где-то должен быть пятый!
+mercury+quintessence|quintessence|Возвышенная я, да неповоротливая. Подвижности бы мне, блеска, шустрых шариков!
+aquaregia+quintessence|aquaregia|Всё уже перепробовала, приелось. Подайте то, чего в четырёх стихиях не сыскать!
+aquaregia+quintessence|quintessence|Витаю, размышляю… Пропитать бы собой что-то едкое, в короне, — и растворить всё!
+mercury+sulfur|mercury|Всё ускользаю, ни к кому не привяжусь. Разве что к кому-то жёлтому, горючему…
+mercury+sulfur|sulfur|Все от меня нос воротят. А одной блестящей попрыгунье хоть бы что. Слиться бы с ней!
+rebis+salt|rebis|Нас тут двое, и оба спорим. Третью бы сюда — белую, простую, с кухни!
+rebis+salt|salt|Двое под одной шапкой ссорятся, слышу. Щепотку меня — и начнут с чистого листа!
+heat+prima|prima|Комок комком, сама не знаю кто. Запеките меня на совесть — хоть почернею!
+heat+prima|heat|Пироги пёк, горшки обжигал. А дайте-ка то, у чего ни формы, ни имени!
+moon+nigredo|nigredo|Хуже сажи я, дальше некуда. Посветлеть бы под чьим-нибудь холодным взглядом!
+moon+nigredo|moon|Кто это там, как сажа? Подойди под окно. Отбеливаю медленно, но начисто.
+albedo+sun|albedo|Вычистили меня добела, теперь зябну. Вынесите погреться — хоть пожелтею!
+albedo+sun|sun|Кто это отмылся от черноты и стоит белый, озябший? Подкрашу до лимонного!
+citrinitas+life|citrinitas|Жёлтое я, как осенний лист. Румянца бы, пульса, чтобы щёки горели!
+citrinitas+life|life|Кто там пожелтел и замер в полушаге от цели? Подтолкну — аж зардеется!
+rubedo+star|rubedo|Осталось мне чуть-чуть, одна точка. Та, что подмигивает с самой высоты!
+rubedo+star|star|Сколько желаний слышала… Исполнить бы одно. Упасть бы в красное, почти готовое!
+lead+stone_ph|stone_ph|Дайте мне самого тяжёлого, самого никудышного. Верну — запрёте под семь замков.
+lead+stone_ph|lead|Всё в гирях да грузилах. Нашли бы алхимики то, что ищут, — блестел бы я в короне!
+aquavitae+stone_ph|stone_ph|Искали меня, нашли, а не раскусить! Растворите в чём-нибудь покрепче.
+aquavitae+stone_ph|aquavitae|Имя громкое, а толку — на одну рюмку. Раскрошить бы в меня то, что искали веками!
+decoction+shadow|decoction|Кривятся, как меня увидят. Размешать бы ту, что за каждым по пятам ходит, — и нет нас!
+decoction+shadow|shadow|Тихая я, а всё равно замечают. Спрячусь в кружку с чем-нибудь горьким, травяным!
+`;
+const DREAM = {};
+for (const l of DREAMS_SRC.trim().split('\n')) { const [k, id, t] = l.split('|'); (DREAM[k] = DREAM[k] || {})[id] = t; }
+// Обоим сейчас не с кем соединиться
+const SILENCE = [
+  'Полежали рядом, помолчали и разошлись.',
+  'Котёл вежливо булькнул и сделал вид, что ничего не было.',
+  'Покружились, как незнакомцы на балу, и раскланялись.',
+  'Тишина. Слышно, как паук в углу вяжет носок.',
+  'Ничего. Даже ложка о край не звякнула.',
+  'Поглядели друг на друга с двух краёв котла и остались при своём.',
+  'Им и так хорошо. Лежат, ни о чём не просят.',
+  'Варево подумало, подумало и раздумало.',
+  'Всплыл один пузырь, огляделся и лопнул.',
+  'Встретились, поздоровались, а говорить не о чем.',
+  'Котёл зевнул. Похоже, у него сегодня выходной.',
+  'Серый дымок пожал плечами и растаял.',
+  'Разошлись по разным стенкам котла. Без обид.',
+  'Ни искры, ни плеска. Спокойный вечер в мастерской.',
+  'За окном скрипнула ставня. Больше ничего.',
+  'Смешались на минутку — и аккуратно разобрались обратно.',
+  'Половник описал три круга и остановился. Всё как было.',
+  'Вежливо разминулись, как прохожие на узком мосту.',
+  'На столе даже пламя свечи не дрогнуло.',
+  'Что положили, то и достали. Все целы, все довольны.',
+  'Друг другу не помешали, но и не помогли.',
+  'В котле тихо, как в библиотеке перед закрытием.',
+  'Никто ничего не хочет. Редкая, приятная минута.',
+  'Посидели, посопели, задремали. Не будем будить.',
+];
 
 /* ===== js/30-shop-data.js ===== */
 // ===================== «Лавка»: данные =====================
@@ -16926,6 +17246,9 @@ function render() {
   bgUpdate();
   homeCheck();
   typo($('#app'));
+  // длинная реплика — чуть мельче, чтобы полоса дневника не меняла высоту
+  const rm = $('#app .rid-m');
+  if (rm && rm.offsetHeight > parseFloat(getComputedStyle(rm).minHeight) + 1) rm.classList.add('tight');
   // место под подсказку внизу, чтобы она не закрывала конец страницы
   const tp = $('#app .tip');
   document.documentElement.style.setProperty('--tip-h', tp ? tp.offsetHeight + 12 + 'px' : '0px');
@@ -17043,7 +17366,7 @@ function flyMed(fromEl, toEl, html, ms) {
 
 // ---------- правила режимов и настройки ----------
 const HELP = {
-  disc: ['Открытия', '<p>Смешивайте два вещества — если такой рецепт есть, откроется новое. Начало — четыре стихии: Огонь, Вода, Земля, Воздух.</p><p>Коснитесь вещества — оно ляжет в котёл. Второе касание — смешать. Можно смешать вещество с самим собой: коснитесь его дважды.</p><h3>Если не вышло</h3><p>Котёл всё равно отвечает. <b>Искры</b> — у вещества есть пара среди того, что уже открыто, но не эта. <b>Гул</b> — вы близко: пара из того же раздела, что и второе вещество. <b>Дым</b> — ни у одного из двух сейчас пары нет, вернитесь к ним позже.</p><p>На веществе остаётся огонёк, пока его пара не найдена. Выберите такое вещество: разделы, с которыми котёл гудел, засветятся, а то, что с ним уже пробовали, побледнеет.</p><p>Потускневшие вещества уже ничего нового не дадут — все рецепты с ними найдены. Долгое касание — описание, рецепты и что уже пробовали.</p><h3>Дневник мастера</h3><p>На пергаменте — загадка о веществе, которое уже можно получить. У мастера свои прозвища для веществ, к ним привыкаешь. За каждые три разгаданные — подсказка. Ещё в дневнике появляются записи: что делал мастер и куда он пропал.</p><h3>Подсказки</h3><p>Подсказка подсвечивает одно вещество рецепта; вторая по тому же рецепту — оба. Новая подсказка — за каждые 4 открытия.</p><h3>Цель</h3><p>Великое делание: получить Философский камень. После этого можно открывать всё остальное.</p>'],
+  disc: ['Открытия', '<p>Смешивайте два вещества — если такой рецепт есть, откроется новое. Начало — четыре стихии: Огонь, Вода, Земля, Воздух.</p><p>Коснитесь вещества — оно ляжет в котёл. Второе касание — смешать. Можно смешать вещество с самим собой: коснитесь его дважды.</p><h3>Если не вышло</h3><p>Одно из двух веществ проговорится, чего ему не хватает: «Мутный я и сыпучий. Расплавил бы меня кто…» Имён оно не назовёт — о ком это, догадайтесь сами. Если оба молчат, пары для них сейчас нет, вернитесь к ним позже.</p><p>Облачко остаётся на веществе, пока его желание не сбудется. Коснитесь вещества — оно повторит, а то, что с ним уже пробовали, побледнеет.</p><p>Потускневшие вещества уже ничего нового не дадут — все рецепты с ними найдены. Долгое касание — описание, рецепты и что уже пробовали.</p><h3>Дневник мастера</h3><p>На пергаменте — загадка о веществе, которое уже можно получить. У мастера свои прозвища для веществ, к ним привыкаешь. За каждые три разгаданные — подсказка. Ещё в дневнике появляются записи: что делал мастер и куда он пропал.</p><h3>Подсказки</h3><p>Первая: вещество говорит, о чём мечтает. Вторая: кто-то отзывается с другой стороны, но себя не называет. Третья — уже о другом рецепте. Новая подсказка — за каждые три открытия.</p><h3>Цель</h3><p>Великое делание: получить Философский камень. После этого можно открывать всё остальное.</p>'],
   shop: ['Лавка', '<p>К вам приходят люди и рассказывают, что у них случилось. Подумайте, что помогло бы, и сварите это из того, что подходит <b>по смыслу</b>: ромашка и лаванда успокаивают, перец и имбирь греют. Чисел, шкал и готовых ответов нет.</p><h3>Котёл</h3><p>Кладите вместе то, что про одно и то же, — тогда зелье получится. Если всё про разное, выйдет мутная водица. Сон и бодрость, жар и холод гасят друг друга. Некоторые двое вместе дают больше, чем порознь, — такие особые пары надо найти.</p><p>Одинаковое в один котёл не кладут. Что вышло, видно <b>только после варки</b> и только со стороны: «Муха над склянкой уснула». Имя у зелья появится, когда вы увидите его в деле.</p><h3>Посетители</h3><p>Верных ответов обычно два-три, и кончается всё по-разному. Не подошло — вам расскажут, что вышло, и можно пробовать ещё. С пустяком ждут у прилавка, с серьёзной бедой забирают зелье и возвращаются завтра.</p><p>«Расспросить» — один раз, за одну попытку. Город маленький, все знакомы: о ваших решениях потом говорят, а иногда и приходят с последствиями.</p><h3>Журнал</h3><p>Помнит всё, что вы варили и что при этом увидели, что умеют ваши зелья и кому что помогло. Коснитесь ингредиента в кладовой (или задержите палец на нём у котла) — что вы с ним уже варили.</p><h3>День</h3><p>Утром — рынок, котёл, наука и всё, что вы успели построить. Потом посетители по одному. Вечером — аренда. Слишком большой долг — и лавку закроют.</p><p>С первого раза — чаевые и лишнее знание. Репутация открывает ингредиенты и приводит людей.</p><h3>Наука</h3><p>54 исследования в шести ветвях, ветви переплетаются. Платят знаниями и золотом. На развилках выбирают один путь из двух — навсегда. Знания дают посетители, новые зелья, особые пары, заказы, походы и рукописи.</p><h3>Цель</h3><p>В конце каждой ветви — Великая работа. Их шесть, и каждая делает лавку знаменитее. Закончить можно любую, можно все. Дальше лавка работает сколько хотите.</p>'],
   puz: ['Головоломки', '<p>Вещества и рецепты здесь свои — запасы старого мастера. В «Открытиях» их нет, подсмотреть там нечего.</p><p>В большинстве глав нужно получить вещество из цели. Правило «А + Б → В» тратит по одному А и Б; «→ 2 В» даёт сразу два. Часть правил — ловушки. Попали в тупик — отмените ход или начните заново.</p><h3>Шесть глав</h3><p><b>Расчёт.</b> Всё на виду, но запасов в обрез.</p><p><b>Тесный стол.</b> Всё сваренное занимает склянку, а их две-четыре. Запасы на полке места не занимают. Лишнее можно вылить: коснитесь склянки дважды.</p><p><b>Без этикеток.</b> Известно, какие вещества есть, но не где какое. Смешивайте склянки попарно и отмечайте в таблице, что узнали. Опыты не бесконечны.</p><p><b>Скоропортящееся.</b> Число у часов — сколько смешиваний вещество проживёт. Каждое смешивание старит всё, что стоит на столе.</p><p><b>Кляксы.</b> Чем кончаются некоторые правила, узнаете, только смешав. Есть порядок, при котором цель выходит наверняка.</p><p><b>Всё сразу.</b> Последний уровень — Великий магистерий.</p><h3>Звёзды</h3><p>★★★ — самым коротким путём и без отмен. ★★ — на одно смешивание длиннее или до трёх отмен. В склянках без этикеток: ★★★ — опытов не больше нужного, и ответ доказан, а не угадан. «Заново» — новая попытка с чистого листа: сначала разберитесь, потом пройдите чисто. Кляксы и склянки при этом перемешиваются.</p><p>Решили шесть уровней главы — открылась следующая. Решили все десять — в главе появляется свободная игра.</p>'],
   merge: ['Слияние', '<p>Из котла выходит элемент — коснитесь свободной клетки, чтобы поставить его. Три одинаковых элемента, которые касаются сторонами, сливаются в элемент ступенью выше — на той клетке, куда вы поставили последний. Новый элемент может слиться дальше.</p><p><b>Ртуть</b> превращается в то, что даст слияние повыше. <b>Тигель</b> сжигает любой элемент на поле.</p><h3>Поход к печи</h3><p>Семь этапов, у каждого цель и запас ходов. Не успели или заполнили поле — поход окончен. После этапа выберите одно из трёх усилений, оно ваше до конца похода. Половина оставшихся ходов, но не больше пяти, переходит дальше.</p><p>В походе стихии влияют на соседей. Слияние <b>кормит</b> следующую стихию по кругу: Воздух — Огонь, Огонь — Землю, Земля — Воду, Вода — Воздух. Накормленный сосед вырастает на ступень. Стихию напротив слияние <b>гасит</b>: Огонь и Вода, Земля и Воздух.</p><p>Сажа пропадает от слияния рядом. Завалы остаются. Печь на последнем этапе глотает то, что просит, если собрать это рядом с ней.</p><p>Победили — открывается следующий жар печи, всего их пять.</p><h3>На рекорд</h3><p>Поле без конца. Сначала две стихии, потом три и четыре, соседей они не трогают. Три высших элемента одной стихии дают Квинтэссенцию — ' + fmt(MG_QUINT) + ' очков, и клетки свободны. Поле заполнилось — партия окончена.</p>'],
@@ -18021,7 +18344,7 @@ const chapSkin = (c) => skin('chap' + c, () => {
 /* ===== js/62-disc-ui.js ===== */
 // ===================== «Открытия»: экран =====================
 let DISC = null;
-const DUI = { sel: [], cat: 'all', lastNew: null, res: null, busy: false, rk: 0 };
+const DUI = { sel: [], cat: 'all', lastNew: null, res: null, busy: false, rk: 0, say: null, sk: 0 };
 function saveDisc() { store.set('disc', discPack(DISC)); }
 
 TABS.disc = {
@@ -18030,13 +18353,11 @@ TABS.disc = {
     const D = DISC;
     const total = discTotal();
     const n = D.found.length;
-    const hint = D.hint ? PAIR[D.hint.k] : null;
-    const hintIds = hint ? (D.hint.lv === 2 ? [hint.a, hint.b] : [hint.a]) : [];
     const cats = CATS.filter((c) => D.found.some((id) => SUB[id].cat === c.id));
     if (DUI.cat !== 'all' && !cats.some((c) => c.id === DUI.cat)) DUI.cat = 'all';
     const items = D.found.filter((id) => DUI.cat === 'all' || SUB[id].cat === DUI.cat);
-    // выбрано одно вещество: что с ним уже пробовали — бледнеет, разделы, с которыми котёл гудел, — светятся
-    const one = DUI.sel.length === 1 ? DUI.sel[0] : null, hum = one && discMark(D, one) ? discMark(D, one).cats : [];
+    // выбрано одно вещество: что с ним уже пробовали — бледнеет, а о чём оно мечтало, видно на пергаменте
+    const one = DUI.sel.length === 1 ? DUI.sel[0] : null;
     const slot = (i) => {
       const id = DUI.sel[i];
       return '<button type="button" class="slot" data-a="discUnsel" data-i="' + i + '" aria-label="' + (id ? 'Убрать: ' + esc(SUB[id].name) : 'Пусто') + '">'
@@ -18054,16 +18375,15 @@ TABS.disc = {
       + '<button type="button" class="btn sm" data-a="discHint"' + (D.hints || D.hint ? '' : ' disabled') + '>Подсказка' + (D.hints ? ' · ' + D.hints : '') + '</button>'
       + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div>'
       + '</section>'
-      + '<section>' + discTips(D) + discStrip(D) + '<div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
-      + cats.map((c) => '<button type="button" class="chip' + (DUI.cat === c.id ? ' on' : '') + (hum.includes(c.id) ? ' hum' : '') + '" data-a="discCat" data-c="' + c.id + '">' + c.name + '<small>' + D.found.filter((id) => SUB[id].cat === c.id).length + '</small></button>').join('') + '</div>'
+      + '<section>' + discTips(D) + discStrip(D, one) + '<div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
+      + cats.map((c) => '<button type="button" class="chip' + (DUI.cat === c.id ? ' on' : '') + '" data-a="discCat" data-c="' + c.id + '">' + c.name + '<small>' + D.found.filter((id) => SUB[id].cat === c.id).length + '</small></button>').join('') + '</div>'
       + '<div class="grid cab" id="dGrid">' + items.map((id) => {
         const cls = ['it'];
         if (discDone(D, id)) cls.push('done');
-        if (hintIds.includes(id)) cls.push('hint');
+        if (D.hint && D.hint.id === id) cls.push('hint');
         if (DUI.sel.includes(id)) cls.push('sel');
         if (one && discTried(D, one, id)) cls.push('was');
-        const mk = discMark(D, id);
-        return '<button type="button" class="' + cls.join(' ') + '" data-a="discPick" data-lp="discInfo" data-id="' + id + '">' + medSub(id) + '<span class="nm">' + esc(SUB[id].name) + '</span>' + (DUI.lastNew === id ? '<i class="new"></i>' : mk ? '<i class="sg' + (mk.cats.length ? ' h' : '') + '"></i>' : '') + '</button>';
+        return '<button type="button" class="' + cls.join(' ') + '" data-a="discPick" data-lp="discInfo" data-id="' + id + '">' + medSub(id) + '<span class="nm">' + esc(SUB[id].name) + '</span>' + (DUI.lastNew === id ? '<i class="new"></i>' : discHeard(D, id).length ? '<i class="say"></i>' : '') + '</button>';
       }).join('') + '</div></section></div>';
     cabFill();
   },
@@ -18080,20 +18400,44 @@ function cabFill() {
 // одноразовые подсказки «Открытий»
 function discTips(D) {
   return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
-    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Глаз — список того, что ещё не открыто. Долгое касание вещества — описание и рецепты.') : '')
-    || (Object.keys(D.no).length ? tipHtml('d5', 'Пара не подошла — смотрите на котёл. Искры: у вещества есть другая пара. Гул: пара из того же раздела, что и второе. Дым: пары пока нет.') : '')
+    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка»: кто-нибудь проговорится. Глаз — список того, что ещё не открыто. Долгое касание вещества — описание и рецепты.') : '')
+    || (Object.keys(D.say).length ? tipHtml('d5', 'Пара не подошла — зато вещество проговорилось, чего ему хочется. О ком это оно? Облачко остаётся на веществе, пока желание не сбудется: коснитесь — и оно повторит.') : '')
     || (D.found.length >= 7 ? tipHtml('d6', 'На пергаменте — загадка из дневника мастера. Она о веществе, которое уже можно получить. Коснитесь — там все загадки и записи.') : '')
     || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены, его можно не пробовать.') : '');
 }
 // ---------- дневник мастера ----------
-// полоса пергамента на главном экране режима: одна загадка (стрелка — следующая) или «новая запись»
-function discStrip(D) {
-  const fresh = notesOpen(D.found.length) > D.seenN, n = D.rid.length;
-  if (!fresh && !n) return '';
-  const k = n ? DUI.rk % n : 0;
-  return '<div class="rid' + (fresh ? ' fresh' : '') + '"><button type="button" class="rid-m" data-a="discDiary"><span class="rid-k">' + (fresh ? 'Дневник мастера · новая запись' : 'Дневник мастера · загадка' + (n > 1 ? ' ' + (k + 1) + ' из ' + n : '')) + '</span><span class="rid-t">' + (fresh ? 'Коснитесь, чтобы прочитать' : esc(RIDDLE[D.rid[k]])) + '</span></button>'
-    + (n > 1 && !fresh ? '<button type="button" class="rid-n" data-a="discRidNext" aria-label="Следующая загадка"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>';
+// полоса пергамента на главном экране режима. Что на ней — по порядку: мечты выбранного вещества; что сказали только что;
+// подсказка, пока не сбылась; дневник (загадка или новая запись). Стрелка листает. Высота одна и та же: иначе вещества прыгали бы под пальцем
+function discPages(D, one) {
+  const say = (id, k) => ({ id, k: SUB[id].name, t: DREAM[k][id] });
+  if (one && discHeard(D, one).length) return discHeard(D, one).map((k) => say(one, k));
+  const q = DUI.say;
+  if (q && !DUI.sel.length) return [q.id ? say(q.id, q.k) : { k: 'Оба молчат', t: q.t, mute: 1 }];
+  const h = D.hint;
+  if (h && !DUI.sel.length && DUI.hint) {
+    const l = [Object.assign(say(h.id, h.k), { k: 'Подсказка · ' + SUB[h.id].name })], e = discEcho(h);
+    if (h.lv === 2) l.push(e ? { k: 'Кто-то отзывается', t: e, mute: 1 } : { k: 'Никто не отзывается', t: 'Похоже, ждёт такого же, как само.', mute: 1 });
+    return l;
+  }
+  return null;
 }
+const nextIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+function discStrip(D, one) {
+  const pg = discPages(D, one);
+  if (pg) {
+    const i = DUI.sk % pg.length, x = pg[i], more = pg.length > 1;
+    return '<div class="rid tells' + (x.mute ? ' mute' : '') + '"><button type="button" class="rid-m" data-a="' + (x.id ? 'discInfo' : more ? 'discSayNext' : 'discHush') + '"' + (x.id ? ' data-id="' + x.id + '"' : '') + '>' + (x.id ? medSub(x.id, 'md') : '') + '<span class="rid-b"><span class="rid-k">' + esc(x.k) + (more ? ' · ' + (i + 1) + ' из ' + pg.length : '') + '</span><span class="rid-t">' + (x.mute ? '' : '«') + esc(x.t) + (x.mute ? '' : '»') + '</span></span></button>'
+      + (more ? '<button type="button" class="rid-n" data-a="discSayNext" aria-label="Дальше">' + nextIco + '</button>' : '') + '</div>';
+  }
+  const fresh = notesOpen(D.found.length) > D.seenN, n = D.rid.length;
+  // загадок ещё нет — первая строка дневника: полоса на месте с самого начала
+  if (!fresh && !n) return D.found.length < BASE.length + 4 ? '<div class="rid mute"><button type="button" class="rid-m" data-a="discDiary"><span class="rid-b"><span class="rid-k">Дневник мастера · первая строка</span><span class="rid-t">Соедини любых двоих. Не поладят — прислушайся: кто-то из них вздохнёт.</span></span></button></div>' : '';
+  const k = n ? DUI.rk % n : 0;
+  return '<div class="rid' + (fresh ? ' fresh' : '') + '"><button type="button" class="rid-m" data-a="discDiary"><span class="rid-b"><span class="rid-k">' + (fresh ? 'Дневник мастера · новая запись' : 'Дневник мастера · загадка' + (n > 1 ? ' ' + (k + 1) + ' из ' + n : '')) + '</span><span class="rid-t">' + (fresh ? 'Коснитесь, чтобы прочитать' : esc(RIDDLE[D.rid[k]])) + '</span></span></button>'
+    + (n > 1 && !fresh ? '<button type="button" class="rid-n" data-a="discRidNext" aria-label="Следующая загадка">' + nextIco + '</button>' : '') + '</div>';
+}
+ACT.discSayNext = () => { DUI.sk++; sfx('tap'); render(); };
+ACT.discHush = () => { DUI.say = null; DUI.hint = 0; sfx('tap'); render(); };
 ACT.discRidNext = () => { DUI.rk++; sfx('tap'); render(); };
 ACT.discDiary = () => {
   const D = DISC, open = notesOpen(D.found.length), next = NOTES[open];
@@ -18128,7 +18472,7 @@ ACT.discPick = (el) => {
   const id = el.dataset.id;
   if (DUI.sel.length >= 2) DUI.sel = [];
   DUI.sel.push(id);
-  DUI.res = null;
+  DUI.res = null; DUI.say = null; DUI.sk = 0;
   sfx('drop');
   const from = el.querySelector('.med').getBoundingClientRect();
   render();
@@ -18167,11 +18511,11 @@ function discDrop(from, ids) {
 }
 function discShow(res, a, b) {
   // пока вещества падали, игрок мог уже выбрать следующее — тогда результат в котле не показываем
-  if (!DUI.sel.length) DUI.res = res;
+  if (!DUI.sel.length) { DUI.res = res; DUI.sk = 0; DUI.say = res.res !== 'none' ? null : res.say || { t: res.mute }; }
   if (UI.tab === 'disc') render();
   const mouth = $('#dKot .ck-l');
   if (res.res === 'none') {
-    discSignShow(res.signs, a, b, mouth);
+    discTellShow(res, mouth);
     return;
   }
   const rm = $('#dRes .med');
@@ -18198,21 +18542,14 @@ function discShow(res, a, b) {
     toast('Уже известно: ' + SUB[res.out].name);
   }
 }
-// знак котла: дым, искры или гул (что они значат — discSigns в 20-disc.js)
-function discSignShow(signs, a, b, mouth) {
-  const m = $('#dKot'), nm = (l) => l.map((x) => SUB[x.id].name).join(', ');
-  const hum = signs.filter((x) => x.cat), sp = signs.filter((x) => !x.cat), t = [];
-  if (!signs.length) {
-    sfx('fail'); puff(mouth);
-    if (m) m.classList.add('shake');
-    toast('Только дым. ' + SUB[a].name + (a === b ? '' : ' и ' + SUB[b].name) + ' — пока без пары', 2600);
-    return;
-  }
-  for (const x of hum) t.push('Гул! ' + SUB[x.id].name + ': пара тоже из раздела «' + CATS.find((c) => c.id === x.cat).name + '»');
-  if (sp.length) t.push('Искры! ' + nm(sp) + ': пара есть, но другая');
-  if (hum.length) { sfx('hum'); hum.forEach((x, i) => setTimeout(() => { wave(mouth, SUB[x.id].c, 64); wave(mouth, SUB[x.id].c, 104); }, i * 160)); if (m) m.classList.add('humm'); }
-  if (sp.length) { setTimeout(() => sfx('spark'), hum.length ? 260 : 0); sp.forEach((x) => burst(mouth, SUB[x.id].c, 12, 84)); }
-  toast(t.join('. '), 2400 + 1200 * t.length);
+// не смешалось: кто-то проговорился (слова — на пергаменте, облачко — на веществе) или оба молчат
+function discTellShow(res, mouth) {
+  const m = $('#dKot');
+  if (m) m.classList.add(res.say ? 'humm' : 'shake');
+  if (!res.say) { sfx('fail'); puff(mouth); return; }
+  sfx('say'); wave(mouth, SUB[res.say.id].c, 64);
+  const el = $('.rid.tells');
+  if (el && !RM()) el.animate([{ transform: 'scale(.96)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
 }
 function discFinale() {
   DISC.fin = 1; saveDisc();
@@ -18224,16 +18561,17 @@ function discFinale() {
   showOver(html, render, 'win');
 }
 ACT.discHint = () => {
-  const h = discHint(DISC);
-  saveDisc();
-  if (!h) { toast(DISC.hints ? 'Сейчас подсказать нечего' : 'Подсказки кончились — откройте ещё ' + (DISC_HINT_EVERY - DISC.sinceHint)); return; }
-  const r = PAIR[h.k];
-  DUI.cat = 'all';
+  const D = DISC, was = D.hint;
+  // подсказка есть, но её заслонило другое — показать ещё раз бесплатно; второе касание подряд просит следующую
+  const again = D.hint && !(DUI.hint && !DUI.say && !DUI.sel.length), h = again ? D.hint : discHint(D);
+  if (!again) saveDisc();
+  if (!h && !D.hint) { toast(D.hints ? 'Сейчас подсказать нечего' : 'Подсказки кончились — откройте ещё ' + (DISC_HINT_EVERY - D.sinceHint)); return; }
+  if (!h) toast(D.hints ? 'Больше подсказать нечего' : 'Подсказки кончились — вот последняя'); // напомнить прежнюю
+  DUI.cat = 'all'; DUI.sel = []; DUI.res = null; DUI.say = null; DUI.hint = 1; DUI.sk = D.hint.lv - 1;
   render();
   sfx('clink');
-  toast(h.lv === 2 ? 'Смешайте: ' + SUB[r.a].name + ' и ' + SUB[r.b].name : 'Попробуйте ' + SUB[r.a].name + ' с чем-нибудь');
   const el = $('#dGrid .it.hint');
-  if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  if (el && D.hint !== was) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 };
 function discRecipesOf(id) {
   return MAKES[id].filter((r) => DISC.rec[r.k]).map((r) => esc(SUB[r.a].name) + ' + ' + esc(SUB[r.b].name));
@@ -18241,14 +18579,14 @@ function discRecipesOf(id) {
 ACT.discInfo = (el) => {
   const id = el.dataset.id, s = SUB[id];
   const rec = BASE.includes(id) ? ['Стихия — есть с самого начала'] : discRecipesOf(id);
-  const left = USES[id].filter((r) => !DISC.rec[r.k]).length, mk = discMark(DISC, id), tried = DISC.found.filter((x) => DISC.no[noKey(id, x)]);
+  const left = USES[id].filter((r) => !DISC.rec[r.k]).length, heard = discHeard(DISC, id), tried = DISC.found.filter((x) => DISC.no[noKey(id, x)]);
   sfx('clink');
   openSheet(s.name, '<div class="row" style="align-items:flex-start;gap:16px">' + medSub(id, 'lg') + '<div class="grow">'
     + (s.d ? '<p style="margin:0 0 10px">' + esc(s.d) + '</p>' : '')
     + '<div class="small muted">Как получено</div><div>' + rec.join('<br>') + '</div>'
     + '<div class="small muted" style="margin-top:10px">' + (left ? 'Участвует ещё в ' + left + ' ' + plural(left, 'рецепте', 'рецептах', 'рецептах') + ', которых вы пока не нашли' : 'Все рецепты с ним найдены') + '</div>'
     + '</div></div>'
-    + (mk ? '<div class="page-s"><i class="sg' + (mk.cats.length ? ' h' : '') + '"></i>' + (mk.cats.length ? 'Котёл гудел: пара в разделе ' + mk.cats.map((c) => '«' + CATS.find((x) => x.id === c).name + '»').join(' или ') : 'Котёл искрил: пара есть среди открытого') + '</div>' : '')
+    + (heard.length ? '<div class="h-sec">О чём мечтает</div>' + heard.map((k) => '<div class="page-p">«' + esc(DREAM[k][id]) + '»</div>').join('') : '')
     + (RIDDLE[id] ? '<div class="h-sec">В дневнике мастера</div><div class="page-p">' + esc(RIDDLE[id]) + '</div>' : '')
     + (tried.length ? '<div class="h-sec">Пробовали, не вышло <span class="small muted" style="font-family:var(--f-body)">' + tried.length + '</span></div><p class="small muted ph">' + tried.map((x) => esc(SUB[x].name)).join(', ') + '</p>' : ''));
 };
