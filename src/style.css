@@ -284,6 +284,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* посетитель у прилавка: за ним полки, слова — на пергаменте */
 .visit{background-size:auto 100%;background-position:50% 0;background-repeat:repeat-x}
 .cust .med.lg{--s:78px}
+@media (max-width:479px){.cust{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}.cust>.grow{display:contents}.cust>.grow>*{grid-column:1/-1}.cust>.grow>.chead{grid-column:2}.cust .med.lg{--s:66px}.cust .q::before{left:26px!important;top:-9px!important;border-width:0 7px 10px!important;border-color:transparent!important;border-bottom-color:#e2cd9c!important}.cust .q.ans::before{display:none}}
 .cust .q{position:relative;font-family:var(--f-title);font-size:18px;line-height:1.35;margin:9px 0 0;padding:10px 13px;border-radius:12px;color:#2c1c10;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 20px rgba(120,76,24,.38),0 3px 9px rgba(0,0,0,.5)}
 .cust .q::before{content:"";position:absolute;left:-9px;top:16px;border:solid transparent;border-width:6px 10px 6px 0;border-right-color:#d6bd88}
 .cust .q.ans{margin-top:8px;padding:8px 13px;font-size:16.5px;background:linear-gradient(180deg,#4a2a22,#38201a);color:#ffd9c8;box-shadow:inset 0 0 0 1px rgba(255,150,120,.35),0 3px 9px rgba(0,0,0,.5)}
@@ -383,7 +384,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .fask>.q{font-family:var(--f-title);font-size:18px;line-height:1.38;text-shadow:0 1px 3px #000}
 .fask .ov-btns{margin-top:12px}
 .fend{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(255,226,122,.1);box-shadow:inset 0 0 0 1px rgba(255,226,122,.4)}
-.was{color:#d8c8ae;margin-top:8px;text-shadow:0 1px 3px #000}
+.asked{color:#d8c8ae;margin-top:8px;text-shadow:0 1px 3px #000}
 .talk{margin-top:12px;padding:10px 14px;border-radius:12px;color:#2c1c10;background:var(--parch) 0 0/260px 180px,#e6d3a8;font-family:var(--f-title);font-size:17px;line-height:1.35}
 .talk b{display:block;font-size:14px;letter-spacing:.3px;color:#7a4a1e}
 .talk p{margin:4px 0 0}

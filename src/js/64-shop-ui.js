@@ -161,11 +161,11 @@ function shopDayHtml(S) {
   const pat = '<span class="pat" aria-label="Терпение">' + '<i></i>'.repeat(Math.max(0, o.pat)) + '</span><span class="small muted">' + wait + '</span>';
   const pay = 'Заплатит ' + goldN(o.pay) + (o.give ? ' и ' + giveText(o.give) : o.mood === 'bet' && !o.fails && !o.asked ? ', с первого раза — ' + 2 * o.pay : '');
   const head = '<div class="card' + (F ? ' guest' : '') + ' visit ' + skin('counter', counterSvg) + '"><div class="cust">' + faceMed(F ? o.folk : C.name, C.c, 'lg', fin ? (fin.k === 'gone' ? 'sad' : fin.k === 'ok' ? 'joy' : '') : o.fails ? 'sad' : '')
-    + '<div class="grow"><div class="row"><span class="who grow">' + C.name + (F ? '<span class="small muted" style="font-weight:500">, ' + F.who + '</span>' : '') + '</span><span class="small muted nowrap">' + (S.oi + 1) + ' из ' + S.orders.length + '</span></div>'
-    + (F ? '<div class="small" style="color:#ff8ac8">Встреча ' + (st + 1) + ' из ' + F.steps.length + '</div>' : '') + (back ? '<div class="small" style="color:#ffcf9a">' + saySex('Снова у вас: был{|а} вчера', custSex(o)) + '</div>' : '');
+    + '<div class="grow"><div class="chead"><div class="row"><span class="who grow">' + C.name + (F ? '<span class="small muted" style="font-weight:500">, ' + F.who + '</span>' : '') + '</span><span class="small muted nowrap">' + (S.oi + 1) + ' из ' + S.orders.length + '</span></div>'
+    + (F ? '<div class="small" style="color:#ff8ac8">Встреча ' + (st + 1) + ' из ' + F.steps.length + '</div>' : '') + (back ? '<div class="small" style="color:#ffcf9a">' + saySex('Снова у вас: был{|а} вчера', custSex(o)) + '</div>' : '') + '</div>';
   if (fin) return shopFinHtml(S, o, F, C, head);
   return '<div class="shop2"><div>' + head
-    + '<div class="q">«' + esc(o.txt) + '»</div>' + (back && o.core !== o.txt ? '<div class="small was">Просьба была такая: «' + esc(o.core) + '»</div>' : '') + (o.hint ? '<div class="q ans' + (SUI.said ? ' in' : '') + '">«' + esc(o.hint) + '»</div>' : '') + '</div></div>'
+    + '<div class="q">«' + esc(o.txt) + '»</div>' + (back && o.core !== o.txt ? '<div class="small asked">Просьба была такая: «' + esc(o.core) + '»</div>' : '') + (o.hint ? '<div class="q ans' + (SUI.said ? ' in' : '') + '">«' + esc(o.hint) + '»</div>' : '') + '</div></div>'
     + newsHtml(o.news)
     + '<div class="row wrap" style="margin-top:12px"><span class="pay">' + pay + '</span><span class="row grow" style="justify-content:flex-end;gap:8px">' + pat + '</span></div></div>'
     + '<div class="card brew' + (S.brew ? '' : ' cbar') + '">' + shopCauldHtml(S) + '</div>'
@@ -179,7 +179,7 @@ function shopFinHtml(S, o, F, C, head) {
   const got = f.k !== 'ok' ? (f.dRep ? ['репутация −' + -f.dRep] : []) : ['+' + goldN(f.pay) + (f.tip ? ', из них чаевые ' + f.tip : '')].concat(f.give ? [giveText(f.give)] : [], ['+' + knN(f.kn)], f.dRep ? ['репутация +' + f.dRep] : [], f.got || []);
   const kick = f.k === 'gone' ? 'Не помогло' : f.k === 'took' ? 'До завтра' : f.bet ? 'Спор выигран!' : f.clean ? 'С первого раза!' : 'Помогло!';
   return '<div class="fin ' + f.k + '">' + head + '<div class="fkick">' + kick + '</div>' + (f.t ? '<div class="q">«' + esc(f.t) + '»</div>' : '') + (f.side ? '<div class="q">«' + esc(f.side) + '»</div>' : '')
-    + (f.bye && !f.side ? '<div class="q bye">«' + esc(f.bye) + '»</div>' : '') + (f.back ? '<div class="small was">Просьба была такая: «' + esc(o.core) + '»</div>' : '') + '</div></div>' + newsHtml(f.seen) + gotHtml(got)
+    + (f.bye && !f.side ? '<div class="q bye">«' + esc(f.bye) + '»</div>' : '') + (f.back ? '<div class="small asked">Просьба была такая: «' + esc(o.core) + '»</div>' : '') + '</div></div>' + newsHtml(f.seen) + gotHtml(got)
     + (f.lost ? '<p class="small muted" style="margin:8px 0 0">На полке не хватило места: пропало порций — ' + f.lost + '.</p>' : '')
     + (q ? '<div class="fask"><div class="q">' + esc(q.t) + '</div><div class="ov-btns">' + btn('shopAnsA', esc(q.a[0]), { cls: 'big' }) + btn('shopAnsB', esc(q.b[0]), { cls: 'big' }) + '</div></div>'
       : (f.ans ? '<div class="fask"><p class="say2">' + esc(f.ans.t) + '</p>' + gotHtml(f.ans.got) + '</div>' : '')
