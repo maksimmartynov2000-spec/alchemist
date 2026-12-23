@@ -11,7 +11,7 @@ const W = load(['SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', '
   ...SHOP_NAMES, 'TECH_KN', 'ING_ART', 'sitOpen',
   'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_LEVELS', 'PUZ_CHAPTERS', 'puzCh', 'puzLevel', 'puzPack', 'puzUnpack', 'puzS0', 'puzRaw', 'puzNoRoom', 'puzDump', 'puzBlots', 'puzOut', 'puzOuts', 'puzPerm', 'puzLuck', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
   'botPar', 'botAll', 'botFit', 'botOut', 'botStars',
-  'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName', 'RIDDLE', 'NOTES', 'discRiddles', 'discMark', 'discTried', 'discPack', 'HOME_ROOMS', 'HOME_ATTIC', 'HOME_MEM', 'HOME_INTRO', 'HOME_FINAL', 'HOME_CHOICE', 'HOME_ENDS', 'HOME_DOOR', 'homeNew', 'homeTick', 'homeLit', 'homeAttic', 'homeDoor', 'homeFresh', 'homeSanitize']);
+  'MG_W', 'MG_H', 'MG_TOP', 'MG_CHAINS', 'mgNew', 'mgPlace', 'mgSanitize', 'mgGroup', 'mgName', 'RIDDLE', 'NOTES', 'discRiddles', 'discHeard', 'discEcho', 'DREAM', 'SILENCE', 'discTried', 'discPack', 'HOME_ROOMS', 'HOME_ATTIC', 'HOME_MEM', 'HOME_INTRO', 'HOME_FINAL', 'HOME_CHOICE', 'HOME_ENDS', 'HOME_DOOR', 'homeNew', 'homeTick', 'homeLit', 'homeAttic', 'homeDoor', 'homeFresh', 'homeSanitize']);
 const QUICK = process.argv.includes('quick');
 let fails = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { fails++; if (fails < 40) console.log('  ✗ ' + msg); } };
@@ -64,7 +64,7 @@ part('Открытия: от четырёх стихий до всех веще�
     ok(finSeen === 1, 'финал должен сработать ровно один раз, было ' + finSeen);
     ok(new Set(d.found).size === d.found.length, 'повторы в открытом');
   }
-  // подсказки: сначала одно вещество, потом оба; подсказка ведёт к реально новому
+  // подсказки: сначала говорит одно вещество, потом безымянный отклик; ведут к реально новому, ответа нигде нет
   const d = W.discNew();
   ok(d.hints === 3, 'в начале 3 подсказки');
   const h = W.discHint(d, W.seedRnd(3));
@@ -75,11 +75,15 @@ part('Открытия: от четырёх стихий до всех веще�
   ok(W.discHas(d, r.a) && W.discHas(d, r.b) && !W.discHas(d, r.out), 'подсказка из известного к новому');
   W.discMix(d, r.a, r.b);
   ok(d.hint === null, 'подсказка гаснет, когда рецепт найден');
-  // +1 подсказка за 4 открытия
+  const h1 = Object.assign({}, W.discHint(d, W.seedRnd(4)));
+  ok(W.discHeard(d, h1.id)[0] === h1.k && d.hints === 0 && W.discHint(d, W.seedRnd(4)) === null && d.hint.lv === 1, 'подсказка запомнилась как мечта; без подсказок прежняя остаётся');
+  d.hints = 2; W.discHint(d, W.seedRnd(4)); const h3 = W.discHint(d, W.seedRnd(4));
+  ok(h3.lv === 1 && h3.k !== h1.k && d.hints === 0, 'третья — уже о другом рецепте');
+  // +1 подсказка за 3 открытия
   const e = W.discNew(); e.hints = 0;
   let got = 0; const rr = W.seedRnd(9);
-  while (got < 4) { const op = W.discOpen(e); const q = rr.pick(op); W.discMix(e, q.a, q.b); got++; }
-  ok(e.hints === 1, 'за 4 открытия — одна подсказка, стало ' + e.hints);
+  while (got < 3) { const op = W.discOpen(e); const q = rr.pick(op); W.discMix(e, q.a, q.b); got++; }
+  ok(e.hints === 1, 'за 3 открытия — одна подсказка, стало ' + e.hints);
   // восстановление сохранения
   const bad = W.discSanitize({ found: ['fire', 'nope', 'steam', 'steam'], rec: { 'x+y': 1 }, hints: -3, hint: { k: 'zzz' } });
   ok(bad.found.includes('water') && bad.found.includes('steam') && !bad.found.includes('nope'), 'sanitize: вещества');
@@ -101,24 +105,39 @@ part('Открытия: знаки котла и дневник мастера')
   }
   ok(Object.keys(W.RIDDLE).length === W.SUBS.length - 4, 'лишние загадки');
   W.NOTES.forEach((n, i) => ok(n[0] <= W.SUBS.length && (!i || n[0] > W.NOTES[i - 1][0]) && n[1].length > 40, 'запись мастера ' + (i + 1)));
-  const seen = { smoke: 0, spark: 0, hum: 0 };
+  // мечты: у каждого рецепта — обе стороны, ни второго вещества, ни итога по имени
+  {
+    const low = (t) => t.toLowerCase().replace(/ё/g, 'е').split(/[^а-я]+/), all = [];
+    const names = (t, id) => W.SUB[id].name.toLowerCase().replace(/ё/g, 'е').split(' ').some((w) => w.length > 2 && low(t).some((x) => x.startsWith(w.slice(0, Math.max(4, w.length - 2))) && Math.abs(x.length - w.length) < 4));
+    for (const r of W.RECIPES) for (const id of new Set([r.a, r.b])) {
+      const t = (W.DREAM[r.k] || {})[id] || '';
+      ok(t.length >= 25 && t.length <= 95 && /^[А-ЯЁ«]/.test(t) && /[.!?…]$/.test(t), 'мечта: ' + r.k + ' ' + id + ' «' + t + '»');
+      ok(!names(t, r.a === id ? r.b : r.a) && !names(t, r.out), 'мечта называет ответ: ' + r.k + ' ' + id + ' «' + t + '»');
+      all.push(t);
+    }
+    ok(new Set(all).size === all.length && Object.keys(W.DREAM).every((k) => W.PAIR[k]), 'мечты не повторяются, лишних нет');
+    ok(W.SILENCE.length >= 20 && new Set(W.SILENCE).size === W.SILENCE.length, 'строк тишины хватает');
+  }
+  const seen = { mute: 0, say: 0, again: 0 };
   for (const seed of QUICK ? [3] : [3, 4, 5, 6]) {
     const d = W.discNew(), r = W.seedRnd(seed);
     W.discRiddles(d, r);
     ok(d.rid.length === 3, 'в начале — три загадки');
     for (let k = 0; k < 2600; k++) {
       const a = r.pick(d.found), b = r.pick(d.found), open = W.discOpenAny(d);
-      const mates = (x) => open.filter((q) => q.a === x || q.b === x).map((q) => W.SUB[q.a === x ? q.b : q.a].cat);
-      const was = d.rid.slice(), hints = d.hints, res = W.discMix(d, a, b);
+const can1 = (x) => open.filter((q) => q.a === x || q.b === x).map((q) => q.k), had = JSON.parse(JSON.stringify(d.say));
+      const was = d.rid.slice(), hints = d.hints, res = W.discMix(d, a, b, r);
       if (res.res === 'none') {
-        for (const [x, y] of [[a, b], [b, a]]) {
-          const g = res.signs.find((q) => q.id === x), m = mates(x);
-          ok(!!g === m.length > 0, 'искры — только если пара есть: ' + x);
-          if (g) ok(!!g.cat === m.includes(W.SUB[y].cat), 'гул — только если пара в разделе второго: ' + x + ' + ' + y);
-          if (g) { const mk = W.discMark(d, x); ok(mk && (!g.cat || mk.cats.includes(g.cat)), 'знак остаётся на веществе'); }
+        const q = res.say, quiet = !can1(a).length && !can1(b).length;
+        ok(!q === quiet && typeof res.mute === 'string', 'молчат, только если обоим не с кем');
+        if (q) {
+          ok((q.id === a || q.id === b) && can1(q.id).includes(q.k) && W.DREAM[q.k][q.id], 'говорит одно из двух — о паре, которая уже открыта');
+          ok(W.discHeard(d, q.id)[0] === q.k, 'сказанное помнится');
+          const news = [a, b].some((x) => can1(x).some((k) => !(had[x] || []).includes(k)));
+          ok(!news || !(had[q.id] || []).includes(q.k), 'сперва то, чего ещё не слышали');
         }
         ok(W.discTried(d, a, b) && W.discTried(d, b, a), 'пробу запомнили');
-        seen[!res.signs.length ? 'smoke' : res.signs.some((q) => q.cat) ? 'hum' : 'spark']++;
+        seen[!q ? 'mute' : (had[q.id] || []).includes(q.k) ? 'again' : 'say']++;
       }
       if (res.res === 'new') { ok(res.rid === was.includes(res.out), 'разгадана ли загадка'); if (res.rid) ok(d.solved.includes(res.out) && !d.rid.includes(res.out), 'страница сменилась'); ok(d.hints - hints <= 2, 'подсказок не больше двух за раз'); }
       const can = new Set(W.discOpen(d).map((q) => q.out));
@@ -128,14 +147,14 @@ part('Открытия: знаки котла и дневник мастера')
     // сохранение и восстановление
     const e = W.discSanitize(JSON.parse(JSON.stringify(W.discPack(d))));
     ok(JSON.stringify(Object.keys(e.no).sort()) === JSON.stringify(Object.keys(d.no).sort()), 'пробы пережили сохранение');
-    for (const k of ['found', 'rid', 'solved', 'sg', 'hints']) ok(JSON.stringify(e[k]) === JSON.stringify(d[k]), 'сохранение: ' + k);
+    for (const k of ['found', 'rid', 'solved', 'say', 'hints']) ok(JSON.stringify(e[k]) === JSON.stringify(d[k]), 'сохранение: ' + k);
   }
-  ok(seen.smoke > 50 && seen.spark > 50 && seen.hum > 50, 'все три знака встречаются: ' + JSON.stringify(seen));
+  ok(seen.mute > 50 && seen.say > 50 && seen.again > 50, 'бывает по-всякому: ' + JSON.stringify(seen));
   // сохранение версии 10 (без дневника) открывается, загадки появляются сами
   const old = W.discSanitize({ found: ['fire', 'water', 'earth', 'air', 'steam', 'lava'], rec: { 'fire+water': 1, 'earth+fire': 1 }, hints: 5, hint: null, mixes: 9, sinceHint: 2, fin: 0 });
   ok(old.found.length === 6 && old.hints === 5 && old.rid.length === 3 && old.seenN === 0, 'сохранение версии 10');
-  const junk = W.discSanitize({ found: ['fire'], no: 'zzzz0001!!', sg: { fire: { zzz: 1 }, nope: 1 }, rid: ['nope', 'fire'], solved: ['steam'], seenN: 99 });
-  ok(!junk.solved.length && !junk.sg.nope && !Object.keys(junk.sg.fire).length && junk.seenN <= W.NOTES.length && junk.rid.length === 3, 'мусор в сохранении дневника');
+  const junk = W.discSanitize({ found: ['fire'], no: 'zzzz0001!!', say: { fire: ['zzz', 'fire+water', 'fire+water', 'air+water'], nope: 1, water: 5 }, sg: { fire: { land: 1 } }, rid: ['nope', 'fire'], solved: ['steam'], seenN: 99 });
+  ok(!junk.solved.length && JSON.stringify(junk.say) === '{"fire":["fire+water"]}' && junk.seenN <= W.NOTES.length && junk.rid.length === 3, 'мусор в сохранении дневника');
 }
 
 // ---------- лавка ----------
