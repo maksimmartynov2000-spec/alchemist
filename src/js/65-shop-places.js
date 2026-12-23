@@ -17,7 +17,7 @@ SHOP_VIEWS.lab = {
     + (S.brew ? '' : '<div class="btns" style="margin-top:12px">' + btn('shopMarket', 'Рынок') + btn('shopLog', 'Журнал') + '</div>')
     + '<div class="card"><div class="row" style="margin-bottom:6px"><b class="grow">Полка</b><span class="small muted">' + S.shelf.length + ' из ' + shelfCap(S) + '</span></div>' + potionsHtml(S, 'shopPotInfo') + '</div></div>'
     + '<div>' + (S.brew ? '' : '<div class="h-sec" style="margin-top:14px">Запасы</div>' + shopShelfHtml(S, true)) + '</div></div>'
-    + tipHtml('l1', 'Утром можно пробовать без спешки: сложите то, что похоже по смыслу, и посмотрите, что выйдет. Готовое ждёт на полке — его можно отдать любому посетителю.'),
+    + tipHtml('l1', 'Утром можно пробовать без спешки: сложите то, что похоже по смыслу, и посмотрите, что выйдет. Готовое ждёт на полке.'),
 };
 ACT.shopPotInfo = (el) => {
   const p = SHOP.shelf[+el.dataset.i];
@@ -48,8 +48,8 @@ SHOP_VIEWS.sci = {
       lines += '<path d="M' + x1 + ' ' + y1 + (f.col === t.col ? 'V' + y2 : 'C' + x1 + ' ' + (y1 + 46) + ' ' + x2 + ' ' + (y2 - 46) + ' ' + x2 + ' ' + y2) + '" stroke="' + (on ? c : '#6b5a48') + '" stroke-opacity="' + (on ? 0.85 : 0.4) + '"' + (f.col === t.col ? '' : ' stroke-dasharray="' + (on ? '0' : '3 5') + '"') + '/>';
     }
     return purse(S, 1)
-      + '<div class="card sci-top"><div class="row"><div class="grow"><b style="color:var(--gold2)">' + RANKS[rk][1] + '</b><div class="small muted">Изучено ' + n + ' из ' + TECHS.length + (nx ? '. Следующая ступень — «' + nx[1] + '», с ' + nx[0] : '') + '</div></div>'
-      + (S.today.scroll ? '<span class="small muted" style="text-align:right">Новая рукопись —<br>завтра</span>' : btn('shopScrollGo', 'Рукопись: +' + scrollKn(S) + ' за ' + scrollCost(S), { off: S.gold < scrollCost(S) })) + '</div></div>'
+      + '<div class="card sci-top"><div class="row"><div class="grow"><b style="color:var(--gold2)">' + RANKS[rk][1] + '</b><div class="small muted">Изучено ' + n + ' из ' + TECHS.length + (nx ? '. Следующая ступень — «' + nx[1] + '», после ' + nx[0] + ' ' + plural(nx[0], 'исследования', 'исследований', 'исследований') : '') + '</div></div>'
+      + (S.today.scroll ? '<span class="small muted" style="text-align:right">Новая рукопись —<br>завтра</span>' : btn('shopScrollGo', 'Рукопись: ' + knN(scrollKn(S)) + ' за ' + goldN(scrollCost(S)), { off: S.gold < scrollCost(S) })) + '</div></div>'
       + '<div class="sci"><div class="sci-h">' + BRANCHES.map((b) => '<b style="color:' + b.c + '">' + b.s + '</b>').join('') + '</div>'
       + '<div class="sci-g" style="height:' + 9 * SCI_H + 'px"><svg viewBox="0 0 600 ' + 9 * SCI_H + '" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>'
       + TECHS.map((t) => {
@@ -154,7 +154,7 @@ SHOP_VIEWS.trips = {
         const land = '<div class="land ' + landSkin(p.id) + '" aria-hidden="true"></div>';
         if (!has(S, p.tech)) return '<div class="card place lock">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">Откроет наука: «' + TECH[p.tech].name + '»</div></div></div></div>';
         const c = tripCost(S, p);
-        return '<div class="card place">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ' · +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
+        return '<div class="card place">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ', +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
           + '<div class="loot">' + p.loot.map(([id]) => '<button type="button" data-a="shopIngInfo" data-id="' + id + '">' + ingMed(id, 'sm') + '<small>' + ING[id].name + '</small></button>').join('') + '</div>'
           + '<div class="small say2">«' + p.ask + '»' + (S.trk[p.id] ? '<div class="muted" style="margin-top:4px">В прошлый раз помогло: ' + actName(S, S.trk[p.id]).toLowerCase() + '</div>' : '') + '</div>'
           + '<div class="btns">' + btn('shopTripGo', 'Отправить', { cls: 'pri', d: { p: p.id }, off: !free || S.gold < c }) + btn('shopTripAsk', 'Дать зелье…', { d: { p: p.id }, off: !free || S.gold < c || !S.shelf.length }) + '</div></div>';

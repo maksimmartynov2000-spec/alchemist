@@ -130,7 +130,7 @@ ACT.mgNewGo = () => {
   MG.g = mgNew(); saveMerge(); closeSheet(); overCb = null; closeOver(); sfx('bubble'); render();
 };
 ACT.mgChains = () => {
-  const html = MG_CHAINS.map((ch, i) => '<div class="chain"><b style="width:100%;color:' + ch.c + '">' + ch.name + '</b>' + ch.tiers.map((t, k) => (k ? '<span class="ar">›</span>' : '') + '<span class="st">' + mgItemMed({ c: i, t: k }, 'sm') + esc(t[0]) + '</span>').join('') + '</div>').join('')
+  const html = MG_CHAINS.map((ch, i) => '<div class="chain"><b style="color:' + ch.c + '">' + ch.name + '</b>' + ch.tiers.map((t, k) => '<span class="st">' + mgItemMed({ c: i, t: k }, 'sm') + esc(t[0]) + '</span>').join('') + '</div>').join('')
     + '<p class="small muted" style="margin-top:12px">Три одинаковых рядом — ступень выше. Три «Солнца» (или три вершины другой стихии) — Квинтэссенция: ' + fmt(MG_QUINT) + ' очков, и клетки свободны.</p>'
     + '<div class="row" style="margin-top:8px">' + mgItemMed({ c: 'w', t: 0 }, 'sm') + '<span class="small">Ртуть — становится тем, что даст слияние повыше</span></div>'
     + '<div class="row" style="margin-top:8px">' + mgItemMed({ c: 'x', t: 0 }, 'sm') + '<span class="small">Тигель — сжигает любой элемент на поле</span></div>'

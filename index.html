@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-23·892acd58">
-<meta name="app-version" content="17">
+<meta name="app-build" content="2026-12-23·f3957c14">
+<meta name="app-version" content="18">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -89,12 +89,13 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns>.btn{flex:1}
 .btns>.first{flex:1 1 100%}
+.btns.two{display:grid;grid-template-columns:1fr 1fr;margin-top:10px}.stk-h{display:flex;align-items:center;gap:8px;margin:12px 0 8px 4px!important}.stk-h .btn{font-family:var(--f-body);text-shadow:none;min-height:44px;padding:8px 14px}
 .btns.four{display:grid;grid-template-columns:1fr 1fr}
 @media (min-width:700px){.btns.four{grid-template-columns:repeat(4,1fr)}}
 .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:14px;font-weight:600;background:linear-gradient(180deg,#24170f,#36251a);border:1px solid #6b4327;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);white-space:nowrap}
 .h-sec{font-family:var(--f-title);font-size:20px;color:var(--gold2);margin:20px 4px 10px;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + 16px + var(--tip-h,0px));background:var(--parch) 0 0/260px 180px,#e6d3a8;color:#201510;border:1px solid #8a6330;padding:11px 18px;border-radius:13px;font-size:16px;font-weight:600;max-width:calc(100% - 32px);z-index:80;box-shadow:var(--shadow);text-align:center;width:max-content}
-.toast[hidden]{display:none}
+.toast.up{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}.toast{pointer-events:none}/* вести из дома — на верхней доске, рядом со значком дома */.toast.bar{left:max(8px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;transform:none;padding:9px 13px;font-size:14.5px;line-height:20px;max-width:none;white-space:nowrap}.toast[hidden]{display:none}
 .bye{display:flex;align-items:center;gap:12px;text-align:left}.bye .grow{display:flex;flex-direction:column;gap:2px}.bye .say{font-family:var(--f-title);font-weight:500}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 
@@ -121,10 +122,12 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
   background:var(--grain) 0 0/320px 200px local,linear-gradient(180deg,#38261a,#20150e);border-top:3px solid #c98a55;border-radius:22px 22px 0 0;padding:8px max(18px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .sheet[hidden]{display:none}
 @media (min-width:700px){.sheet{left:50%;right:auto;width:640px;transform:translateX(-50%)}}
-.sh-grip{width:44px;height:5px;border-radius:9px;background:var(--line2);margin:4px auto 10px}
+.sh-grip{width:44px;height:5px;border-radius:9px;background:var(--line2);margin:4px auto 2px}
 .sh-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.sh-head{position:relative;padding-bottom:10px}
-.sh-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#8a5a36 12%,#e8b06e 50%,#8a5a36 88%,transparent)}
+/* шапка окна с ✕ остаётся на месте, пока листаете */
+.sh-head{position:sticky;top:-8px;z-index:4;margin:0 -18px 12px;padding:8px 18px 10px;background:var(--grain) 0 0/320px 200px,#37261a}
+.sheet.tall{height:88vh;height:min(88dvh,820px)}
+.sh-head::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#8a5a36 12%,#e8b06e 50%,#8a5a36 88%,transparent)}
 .sh-head h2{flex:1;font-size:22px;color:var(--gold2);text-shadow:0 1px 0 #1a0f08}
 .sh-x{width:44px;height:44px;border:0;border-radius:12px;background:linear-gradient(180deg,#573a26,#2f1e13);box-shadow:inset 0 0 0 1px #8a5a36,inset 0 1px 0 rgba(255,220,170,.28);color:var(--gold2);font-size:20px;cursor:pointer;flex:none}
 .over{position:fixed;inset:0;z-index:65;display:grid;padding:24px;overflow-x:hidden;overflow-y:auto;background:radial-gradient(circle at 50% 42%,rgba(52,35,21,.95),rgba(8,5,4,.985));cursor:pointer}
@@ -162,18 +165,18 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 
 /* ---------- одноразовые подсказки ---------- */
 /* карточка над нижним меню: не сдвигает экран под пальцем; место под неё — отступ страницы (--tip-h считает render) */
-.tip{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--tab-h) + 10px);max-width:560px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start;padding:12px 14px;border-radius:16px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 26px rgba(120,76,24,.4),0 10px 30px rgba(0,0,0,.65)}
+.tip{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--tab-h) + 10px);max-width:560px;margin:0 auto;display:flow-root;padding:11px 12px 11px 46px;border-radius:16px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 26px rgba(120,76,24,.4),0 10px 30px rgba(0,0,0,.65)}
 .tip.inl{position:relative;z-index:auto;left:auto;right:auto;bottom:auto;max-width:none;margin:0 0 12px;box-shadow:none}
 .tip.in{animation:tipin .35s ease}
-.tip .ico{width:24px;height:24px;color:#9a5a18;margin-top:1px}
-.tip-t{font-size:15px;line-height:1.4;color:#2c1c10}
-.tip-ok{grid-column:2;justify-self:end}
+.tip .ico{position:absolute;left:13px;top:11px;width:24px;height:24px;color:#9a5a18}
+.tip-t{display:inline;font-size:15px;line-height:1.4;color:#2c1c10}
+.tip-ok{float:right;margin:3px 0 0 12px}
 @media (max-height:560px) and (min-width:560px){.tip:not(.inl){max-width:780px;grid-template-columns:auto 1fr auto;align-items:center;padding:8px 12px}.tip:not(.inl) .tip-ok{grid-column:3}}
 @keyframes tipin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tip{animation:none}}
 
 /* ---------- Открытия ---------- */
-.disc{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dside{display:contents}.disc .lab .rid{margin:9px 0 0}.dbar{margin:11px 2px 12px}.dbar .prog{text-shadow:0 1px 3px #000}
 .lab{position:sticky;top:calc(var(--top) + 6px);z-index:5;padding:12px 14px 12px;border:1px solid #6b4327;border-radius:20px;box-shadow:var(--edge),var(--shadow);overflow:hidden;
   background:radial-gradient(70% 70% at 50% 58%,rgba(255,140,50,.3),transparent 72%),linear-gradient(180deg,rgba(26,17,11,.5),rgba(26,17,11,.82) 70%,#1f150e 88%),var(--stone) 50% 0/200px 90px,#1a120d}
 /* слева и справа — что кладём, посередине — котёл; имена — одной строкой под всеми тремя */
@@ -211,8 +214,11 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .prog b{font-size:16px}
 .prog-line{flex:1;min-width:0;height:9px;border-radius:9px;background:rgba(0,0,0,.55);box-shadow:inset 0 1px 3px #000,0 0 0 1px #7a4e2e;overflow:hidden}
 .prog-line i{display:block;height:100%;min-width:6px;background:linear-gradient(180deg,#fff0b8,#f0b84a 40%,#b8761f);border-radius:9px}
-/* телефон боком: котёл слева, счёт и кнопки справа — список остаётся на экране */
-@media (max-height:560px) and (min-width:560px){.lab{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1fr);column-gap:22px}.mix{--k:104px;width:100%;grid-area:1/1/3/2}.prog{grid-area:1/2;align-self:end;margin-top:0}.lab-bar{grid-area:2/2;align-self:start;margin-top:9px}.lab-hint{grid-area:3/1}}
+/* телефон: котёл чуть меньше — вместе с пергаментом он всегда на экране, вещества прокручиваются под ним */
+@media (max-width:479px){.mix{--k:112px;padding:14px 0 20px}.lab{padding:10px 12px}}
+/* шире 560 — котёл слева, пергамент справа; счёт и кнопки — одной строкой */
+@media (min-width:560px){.lab{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1fr);column-gap:20px;align-items:center}.lab>.mix{width:100%}.lab-hint{grid-area:2/1}.lab>.rid{grid-area:1/2}.lab:not(:has(>.rid))>.mix{grid-column:1/-1}.dbar{display:flex;gap:18px;align-items:center}.dbar .prog{flex:1;margin:0}.dbar .lab-bar{flex:1.2;margin:0}}
+@media (max-height:560px) and (min-width:560px){.mix{--k:104px;padding:12px 0 20px}}
 /* разделы переносятся на новые строки: страница никогда не шире экрана */
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px;min-width:0}
 .chip{flex:none;min-height:42px;padding:5px 13px;border-radius:99px;border:1px solid #5a3a24;background:linear-gradient(180deg,#33231a,#22170f);box-shadow:inset 0 1px 0 rgba(255,220,170,.12),0 2px 4px rgba(0,0,0,.35);color:#cdbb9f;font-size:15px;font-weight:600;cursor:pointer}
@@ -251,7 +257,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* дневник мастера */
 .rid{display:flex;align-items:stretch;margin:0 0 10px;border-radius:14px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 24px rgba(120,76,24,.4),0 3px 9px rgba(0,0,0,.5);color:#2c1c10;overflow:hidden}
 .rid button{border:0;background:none;color:inherit;cursor:pointer}
-.rid-m{flex:1;min-width:0;text-align:left;padding:7px 4px 8px 14px;min-height:92px;display:flex;align-items:center;gap:11px}.rid-b{min-width:0}.rid-m .med{--s:46px;flex:none}
+.rid-m{flex:1;min-width:0;text-align:left;padding:7px 4px 8px 14px;min-height:92px;display:flex;align-items:center;gap:11px}.rid-b{min-width:0}.rid-m .med{--s:46px;flex:none}.rid-m .med.far2{opacity:.55}
 .rid.mute .rid-t{color:#6a4c30}
 @media (max-width:374px){.disc .rid-m{min-height:112px}}
 .rid-m.tight .rid-t{font-size:14.5px;line-height:1.24;letter-spacing:-.1px}
@@ -274,8 +280,9 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .bk-row .rc{font-size:14px;color:var(--muted)}
 @media (min-width:700px) and (min-height:900px) and (orientation:portrait){.mix{--k:178px;max-width:600px;padding-top:26px}.mix>.slot{width:92px;height:92px;margin-bottom:36px}.mix>.slot .med{--s:88px}.mix>.slot .slot-n{top:calc(100% + 39px);font-size:14px;max-width:150px}.slot.res .med{--s:78px}.slot.res .slot-n{max-width:220px;font-size:15px}}
 @media (min-width:900px) and (orientation:landscape){
-  .disc{grid-template-columns:400px 1fr;align-items:start;column-gap:20px}
-  .lab{top:calc(var(--top) + 12px);padding:18px 16px 16px}
+  .disc{display:grid;grid-template-columns:400px minmax(0,1fr);align-items:start;column-gap:20px}
+  .dside{display:block;position:sticky;top:calc(var(--top) + 12px)}.lab{display:block;position:relative;top:0;padding:18px 16px 16px}.lab>.rid{margin-top:12px}
+  .dbar{display:block}.dbar .lab-bar{margin-top:11px}
   .mix{--k:176px;padding-top:26px}.mix>.slot{width:86px;height:86px;margin-bottom:34px}.mix>.slot .med{--s:82px}
   .mix>.slot .slot-n{top:calc(100% + 37px)}.slot.res .med{--s:74px}.slot.res .slot-n{max-width:190px}
 }
@@ -302,10 +309,12 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .tile b{font-size:15px;line-height:1.15;margin-top:4px}
 .tile small{font-size:12px;color:var(--muted);line-height:1.2}
 .bdg{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:radial-gradient(circle at 40% 30%,#fff0b8,#f0b84a 45%,#b8761f);box-shadow:0 0 10px rgba(255,190,90,.55),0 1px 3px #000;color:#2a1a08;font-style:normal;font-weight:800;font-size:13px;line-height:22px}
-@media (min-width:700px){.news{grid-template-columns:1fr 1fr;gap:8px 20px}.nw.evn{grid-column:1/-1}.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media (min-width:1000px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:700px){.news{grid-template-columns:1fr 1fr;gap:8px 20px}.nw.evn{grid-column:1/-1}.tiles{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}}
 /* посетитель */
 .cust{display:flex;gap:14px;align-items:flex-start}
+/* просьба на виду: лежит за котлом и выезжает из-за него, когда посетитель уехал вверх */
+.askbar{position:sticky;top:calc(var(--top) + 5px);z-index:4;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:66px;margin:12px 4px -66px;padding:4px 12px 4px 9px;border:1px solid #8a6330;border-radius:13px;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 18px rgba(120,76,24,.38),0 3px 9px rgba(0,0,0,.5);color:#2c1c10;text-align:left;cursor:pointer}
+.askbar .med{--s:38px;flex:none}.askbar span:last-child{min-width:0;font-size:13.5px;line-height:18px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 /* посетитель у прилавка: за ним полки, слова — на пергаменте */
 .visit{background-size:auto 100%;background-position:50% 0;background-repeat:repeat-x}
 .cust .med.lg{--s:78px}
@@ -319,8 +328,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* не помещается рядом с ценой — терпение целиком на своей строке */
 .visit>.row.wrap{gap:4px 16px}.visit>.row.wrap>.pay{flex:0 1 auto;white-space:normal}.visit>.row.wrap>.grow{flex:1 1 auto}
 @media (max-width:699px){.visit>.row.wrap>.grow{justify-content:flex-start!important}}
-.visit .muted,.visit .pay{text-shadow:0 1px 3px #000}.visit .muted{color:#d8c8ae}
-.guest{border-color:rgba(255,138,200,.6);box-shadow:var(--edge),0 0 22px rgba(255,138,200,.22),var(--shadow)}
+.visit{box-shadow:inset 0 -96px 40px -26px rgba(20,12,7,.88),var(--edge),var(--shadow)}.visit .btn.ghost{background:rgba(26,16,10,.86)}.visit .muted,.visit .pay{text-shadow:0 1px 3px #000}.visit .muted{color:#d8c8ae}
+.guest{border-color:rgba(255,138,200,.6);box-shadow:inset 0 -96px 40px -26px rgba(20,12,7,.88),var(--edge),0 0 22px rgba(255,138,200,.22),var(--shadow)}
 .royal{border-color:#e0b45e;background:var(--grain) 0 0/320px 200px,linear-gradient(180deg,#5a3f1c,#2e2010);box-shadow:var(--edge),0 0 30px rgba(255,200,90,.22),var(--shadow)}
 .pat{display:inline-flex;gap:4px}
 .pat i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3c8,#f0b84a 45%,#a8661a);box-shadow:0 0 6px rgba(255,190,90,.5)}
@@ -334,12 +343,19 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .bub{position:absolute;top:30px;left:22%;width:10px;height:9px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#e8fff8,#7fb8ac 45%,#3f7a70);animation:bub 3.1s ease-in infinite}
 .bub:nth-child(2){left:74%;top:44px;width:8px;height:7px;animation-delay:-1.2s}.bub:nth-child(3){left:50%;top:72px;width:12px;height:10px;animation-delay:-2.2s}
 /* котёл остаётся под рукой, пока листаете запасы */
+.askbar+.cbar{top:calc(var(--top) + 76px)!important}
 .cbar{position:sticky;top:calc(var(--top) + 6px);z-index:5;gap:7px;padding:10px 12px 12px;box-shadow:var(--edge),var(--shadow);background:radial-gradient(64% 50% at 50% 56%,rgba(255,140,50,.26),transparent 74%),linear-gradient(180deg,rgba(26,17,11,.55),#1f150e 82%),var(--stone) 50% 0/200px 90px,#1a120d}
 .brewrow{display:flex;gap:12px;align-items:center}
 .brewrow>.btn{flex:1}
 .shop2>div{display:contents}
 .shop2{display:flow-root}
-@media (max-height:560px){.cbar{position:static}}
+@media (max-width:479px){.cbar .cauld{height:102px;padding-top:12px}.cbar .btn.big{min-height:48px;padding-top:9px;padding-bottom:9px}}
+@media (max-height:560px){.cbar{position:static}.askbar{display:none}.askbar+.cbar{margin-top:12px}}
+/* невысокий экран: просьба в две строки, котёл ниже — чтобы запасам осталось место */
+@media (min-height:561px) and (max-height:720px){.askbar{height:46px;margin-bottom:-46px}.askbar .med{--s:32px}.askbar span:last-child{-webkit-line-clamp:2}.askbar+.cbar{top:calc(var(--top) + 55px)!important}
+  /* над меню висит подсказка — котёл не держим: иначе между ними один ряд запасов */
+  #app:has(.tip:not(.inl)) .cbar{position:static;margin-top:12px}#app:has(.tip:not(.inl)) .askbar{display:none}}
+.toshelf{display:none}@media (max-width:699px){.shelfc{display:none}.toshelf{display:inline-block}}@media (max-width:479px){.stk-h:has(.toshelf){margin-left:0!important}.stk-h:has(.toshelf) .grow{display:none}.stk-h:has(.toshelf) .btn{flex:1;padding-left:6px;padding-right:6px}}.toshelf small{margin-left:6px;color:var(--gold2);font-size:14px}
 @media (max-width:374px){.ab-title{font-size:19px;padding-left:4px}.btn.sm{padding:8px 10px}.brewrow .stepper .small{display:none}.chips.tight .chip{font-size:13px;letter-spacing:-.3px}}
 .potion{text-align:center;font-family:var(--f-title);font-size:19px;color:var(--gold2);min-height:22px;line-height:1.3}
 .potion .small{font-family:var(--f-body)}
@@ -373,12 +389,12 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .mkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 22px}
 @media (max-width:374px){.mkl{grid-template-columns:minmax(0,1fr)}}
 .mk2{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
-.mk2 .btn{white-space:nowrap;padding-left:10px;padding-right:10px}
+.mk2 .btn{white-space:nowrap;padding-left:9px;padding-right:9px}.mk2 .btn:last-child{min-width:102px}.chip.none{opacity:.5}
 .mk2 .nm{font-weight:600;line-height:1.2}
 .mk2 .pr{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;font-weight:700;color:var(--gold2);font-size:16px}
 .mk2 .cnt{font-size:13px;font-weight:600;color:#e4cfa6}
 .mk2 .small{font-weight:600;font-size:13px;line-height:1.2}
-.stat.mkh,.mkh{position:sticky;top:-8px;z-index:3;margin:0 -18px;padding:6px 18px 8px;background:var(--grain) 0 0/320px 200px,#33221a;box-shadow:0 10px 12px -10px rgba(0,0,0,.7)}
+.stat.mkh,.mkh{position:sticky;top:54px;z-index:3;margin:0 -18px;padding:6px 18px 8px;background:var(--grain) 0 0/320px 200px,#33221a;box-shadow:0 10px 12px -10px rgba(0,0,0,.7)}
 /* запасы плитками: рисунок, название, сколько */
 .stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 .itm{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;padding:9px 4px 7px;border-radius:14px;border:1px solid #5a3a24;background:var(--grain) 0 0/320px 200px,linear-gradient(180deg,#3d291b,#291a11);box-shadow:var(--edge),0 3px 8px rgba(0,0,0,.4);color:var(--text);cursor:pointer;font:inherit}
@@ -396,7 +412,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .sees1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#d8c8ae;font-weight:500}
 .potion .sees1{max-width:520px;margin:2px auto 0}
 .result.rev .sees{animation:tipin .5s ease both .45s}
-.effs{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:8px}@media (max-width:374px){.effs{grid-template-columns:1fr}}
+.effs{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:8px}@media (max-width:374px){.effs{grid-template-columns:1fr}}.effs .pot{padding:6px 8px;gap:8px}.effs .pot b{font-size:14px}
 .logr .from{color:#e4cfa6}.logr .helped{color:var(--ok);font-weight:700;margin-top:2px}
 /* чем кончилось */
 .fin{max-width:640px;margin:0 auto}
@@ -626,13 +642,14 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
   .mg2 .mg-name{margin-top:0}.mg-btns{margin-top:0;flex-direction:column}.mg-info{text-align:left}
   .board{--cell:min(80px,max(44px,calc((100dvh - var(--top) - var(--tab-h) - 164px)/7)))}
 }
-.chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
-.chain .ar{color:var(--dim)}
-.chain .st{display:flex;flex-direction:column;align-items:center;width:66px;font-size:12px;color:var(--muted);text-align:center;line-height:1.1;gap:2px}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 4px;padding:11px 0 12px;border-bottom:1px solid var(--line)}.chain>b{grid-column:1/-1}
+.chain .st+.st::before{content:'›';position:absolute;left:-6px;top:9px;font-size:17px;color:var(--dim)}@media (max-width:559px){.chain .st:nth-child(6)::before{display:none}}@media (min-width:560px){.chain{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.chain .st{position:relative;width:auto;height:auto;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);text-align:center;line-height:1.1;gap:2px}
 
 /* ---------- текст правил ---------- */
 .rulestxt p{margin:0 0 10px}
 .rulestxt h3{font-size:18px;color:var(--gold2);margin:16px 0 6px}
+.copyt{display:grid;grid-template-columns:1fr auto auto;gap:9px 18px;align-items:baseline;margin:0 0 14px}.copyt b{font-size:13px;color:var(--gold2);text-align:right}.copyt .v{text-align:right;font-weight:600}
 .set-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .sw{width:60px;height:44px;border:0;background:none;position:relative;cursor:pointer;flex:none;padding:0}
 .sw::before{content:"";position:absolute;left:2px;right:2px;top:5px;bottom:5px;border-radius:99px;background:#4a3c30;transition:background .2s}
@@ -649,6 +666,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .places-m{display:grid;gap:14px}.places-m>.card{margin:0}@media (min-width:700px){.places-m{grid-template-columns:1fr 1fr;align-items:start}}
 .mode{padding:0 14px 16px}.mode-h{height:112px;margin:0 -14px;border-radius:15px 15px 0 0;background-size:cover;background-position:50% 60%}
 .mode-t{display:flex;align-items:baseline;gap:10px;margin:12px 0 10px;font-family:var(--f-title);font-size:21px;color:var(--gold2)}.mode-t .small{font-family:var(--f-body)}
+.mode-f .btn{white-space:nowrap}
 .mode-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .heat{display:flex;align-items:center;gap:7px;margin:0 0 8px}.heat>.small{flex:1}
 .hbtn{width:44px;height:44px;border-radius:50%;border:2px solid #7a5230;background:radial-gradient(circle at 50% 35%,#4a2f1c,#22140c);color:var(--text);font:700 17px var(--f-title);cursor:pointer;position:relative;padding:0}
@@ -947,7 +965,7 @@ const CATS = [
   { id: 'sub', name: 'Вещества' },
   { id: 'cre', name: 'Существа' },
   { id: 'lab', name: 'Лаборатория' },
-  { id: 'opus', name: 'Великое делание' },
+  { id: 'opus', name: 'Великое делание', s: 'Делание' },
 ];
 
 const SUBS_SRC = `
@@ -1612,7 +1630,7 @@ const sfx = (n) => Sound.play(n);
 //   say: {id: [ключи рецептов]} — о чём вещество уже проговорилось (мечты — 22-disc-dreams.js),
 //   rid: [id] — загадки на открытой странице дневника, solved: [id] — разгаданные, seenN: сколько записей мастера прочитано }
 const DISC_HINTS0 = 3;   // подсказок в начале
-const DISC_HINT_EVERY = 3; // +1 подсказка за каждые 3 открытия
+const DISC_HINT_EVERY = 5; // +1 подсказка за каждые 5 открытий
 const DISC_RID = 3;        // загадок на открытой странице
 const DISC_RID_HINT = 3;   // +1 подсказка за каждые 3 разгаданные
 const SUB_I = Object.fromEntries(SUBS.map((s, i) => [s.id, i]));
@@ -17738,7 +17756,7 @@ function render() {
   const rm = $('#app .rid-m');
   if (rm && rm.offsetHeight > parseFloat(getComputedStyle(rm).minHeight) + 1) rm.classList.add('tight');
   // место под подсказку внизу, чтобы она не закрывала конец страницы
-  const tp = $('#app .tip');
+  const tp = $('#app .tip:not(.inl)');
   document.documentElement.style.setProperty('--tip-h', tp ? tp.offsetHeight + 12 + 'px' : '0px');
 }
 function go(tab) {
@@ -17764,10 +17782,12 @@ function typo(root) {
 
 // ---------- всплывашка ----------
 let toastT = 0;
-function toast(msg, ms) {
+function toast(msg, ms, bar) {
   const el = $('#toast');
   el.textContent = msg;
   typo(el);
+  el.classList.toggle('up', !!UI.over); // поверх показа надпись — вверху: внизу там кнопки
+  el.classList.toggle('bar', !!bar && !UI.over);
   el.hidden = false;
   clearTimeout(toastT);
   toastT = setTimeout(() => { el.hidden = true; }, ms || 2200);
@@ -17818,13 +17838,15 @@ function showOver(html, onClose, sound, lock) {
   typo(el);
   el.hidden = false;
   overFx(el);
-  UI.over = true;
+  UI.over = true; $('#toast').classList.add('up');
   UI.overLock = !!lock; // выбор: закрывается только кнопкой
   el.classList.toggle('lock', !!lock);
   el.scrollTop = 0;
   overCb = onClose || null;
   if (sound) sfx(sound);
 }
+// обычное открытие закрывается само: столько касаний подряд ни к чему
+function overAuto(ms) { const el = $('#over').firstChild; setTimeout(() => { if (UI.over && $('#over').firstChild === el) closeOver(); }, ms); }
 function closeOver() {
   const el = $('#over');
   if (el.hidden) return;
@@ -17854,7 +17876,7 @@ function flyMed(fromEl, toEl, html, ms) {
 
 // ---------- правила режимов и настройки ----------
 const HELP = {
-  disc: ['Открытия', '<p>Смешивайте два вещества — если такой рецепт есть, откроется новое. Начало — четыре стихии: Огонь, Вода, Земля, Воздух.</p><p>Коснитесь вещества — оно ляжет в котёл. Второе касание — смешать. Можно смешать вещество с самим собой: коснитесь его дважды.</p><h3>Если не вышло</h3><p>Одно из двух веществ проговорится, чего ему не хватает: «Мутный я и сыпучий. Расплавил бы меня кто…» Имён оно не назовёт — о ком это, догадайтесь сами. Если оба молчат, пары для них сейчас нет, вернитесь к ним позже.</p><p>Облачко остаётся на веществе, пока его желание не сбудется. Коснитесь вещества — оно повторит, а то, что с ним уже пробовали, побледнеет.</p><p>Потускневшие вещества уже ничего нового не дадут — все рецепты с ними найдены. Долгое касание — описание, рецепты и что уже пробовали.</p><h3>Дневник мастера</h3><p>На пергаменте — загадка о веществе, которое уже можно получить. У мастера свои прозвища для веществ, к ним привыкаешь. За каждые три разгаданные — подсказка. Ещё в дневнике появляются записи: что делал мастер и куда он пропал.</p><h3>Подсказки</h3><p>Первая: вещество говорит, о чём мечтает. Вторая: кто-то отзывается с другой стороны, но себя не называет. Третья — уже о другом рецепте. Новая подсказка — за каждые три открытия.</p><h3>Цель</h3><p>Великое делание: получить Философский камень. После этого можно открывать всё остальное.</p>'],
+  disc: ['Открытия', '<p>Смешивайте два вещества — если такой рецепт есть, откроется новое. Начало — четыре стихии: Огонь, Вода, Земля, Воздух.</p><p>Коснитесь вещества — оно ляжет в котёл. Второе касание — смешать. Можно смешать вещество с самим собой: коснитесь его дважды.</p><h3>Если не вышло</h3><p>Одно из двух веществ проговорится, чего ему не хватает: «Мутный я и сыпучий. Расплавил бы меня кто…» Имён оно не назовёт — о ком это, догадайтесь сами. Если оба молчат, пары для них сейчас нет, вернитесь к ним позже.</p><p>Облачко остаётся на веществе, пока его желание не сбудется. Коснитесь вещества — оно повторит, а то, что с ним уже пробовали, побледнеет.</p><p>Потускневшие вещества уже ничего нового не дадут — все рецепты с ними найдены. Долгое касание — описание, рецепты и что уже пробовали.</p><h3>Дневник мастера</h3><p>На пергаменте — загадка о веществе, которое уже можно получить. У мастера свои прозвища для веществ, к ним привыкаешь. За каждые три разгаданные — подсказка. Ещё в дневнике появляются записи: что делал мастер и куда он пропал.</p><h3>Подсказки</h3><p>Первая: вещество говорит, о чём мечтает. Вторая: кто-то отзывается с другой стороны, но себя не называет. Третья — уже о другом рецепте. Новая подсказка — за каждые пять открытий.</p><h3>Цель</h3><p>Великое делание: получить Философский камень. После этого можно открывать всё остальное.</p>'],
   shop: ['Лавка', '<p>К вам приходят люди и рассказывают, что у них случилось. Подумайте, что помогло бы, и сварите это из того, что подходит <b>по смыслу</b>: ромашка и лаванда успокаивают, перец и имбирь греют. Чисел, шкал и готовых ответов нет.</p><h3>Котёл</h3><p>Кладите вместе то, что про одно и то же, — тогда зелье получится. Если всё про разное, выйдет мутная водица. Сон и бодрость, жар и холод гасят друг друга. Некоторые двое вместе дают больше, чем порознь, — такие особые пары надо найти.</p><p>Одинаковое в один котёл не кладут. Что вышло, видно <b>только после варки</b> и только со стороны: «Муха над склянкой уснула». Имя у зелья появится, когда вы увидите его в деле.</p><h3>Посетители</h3><p>Верных ответов обычно два-три, и кончается всё по-разному. Не подошло — вам расскажут, что вышло, и можно пробовать ещё. С пустяком ждут у прилавка, с серьёзной бедой забирают зелье и возвращаются завтра.</p><p>«Расспросить» — один раз, за одну попытку. Город маленький, все знакомы: о ваших решениях потом говорят, а иногда и приходят с последствиями.</p><h3>Журнал</h3><p>Помнит всё, что вы варили и что при этом увидели, что умеют ваши зелья и кому что помогло. Коснитесь ингредиента в кладовой (или задержите палец на нём у котла) — что вы с ним уже варили.</p><h3>День</h3><p>Утром — рынок, котёл, наука и всё, что вы успели построить. Потом посетители по одному. Вечером — аренда. Слишком большой долг — и лавку закроют.</p><p>С первого раза — чаевые и лишнее знание. Репутация открывает ингредиенты и приводит людей.</p><h3>Наука</h3><p>54 исследования в шести ветвях, ветви переплетаются. Платят знаниями и золотом. На развилках выбирают один путь из двух — навсегда. Знания дают посетители, новые зелья, особые пары, заказы, походы и рукописи.</p><h3>Цель</h3><p>В конце каждой ветви — Великая работа. Их шесть, и каждая делает лавку знаменитее. Закончить можно любую, можно все. Дальше лавка работает сколько хотите.</p>'],
   puz: ['Головоломки', '<p>Вещества и рецепты здесь свои — запасы старого мастера. В «Открытиях» их нет, подсмотреть там нечего.</p><p>Что сварить, загадано на пергаменте. Ответ — среди того, что выходит по правилам. Совсем не понять — «Назвать прямо», но тогда не больше двух звёзд.</p><p>Правило «А + Б → В» тратит по одному А и Б; «→ 2 В» даёт сразу два. Часть правил — ловушки. Попали в тупик — отмените ход или начните заново.</p><h3>Шесть глав</h3><p><b>Расчёт.</b> Всё на виду, но запасов в обрез.</p><p><b>Тесный стол.</b> Всё сваренное занимает склянку, а их две-четыре. Запасы на полке места не занимают. Лишнее можно вылить: коснитесь склянки дважды.</p><p><b>Без этикеток.</b> Известно, какие вещества есть, но не где какое. У одной-двух видны приметы: догадайтесь, о чём они. Остальное узнаете опытами: смешивайте попарно и отмечайте в таблице. Опыты не бесконечны.</p><p><b>Скоропортящееся.</b> Число у часов — сколько смешиваний вещество проживёт. Каждое смешивание старит всё, что стоит на столе.</p><p><b>Кляксы.</b> Чем кончаются некоторые правила, узнаете, только смешав. Есть порядок, при котором цель выходит наверняка.</p><p><b>Всё сразу.</b> Последний уровень — Великий магистерий.</p><h3>Звёзды</h3><p>★★★ — самым коротким путём и без отмен. ★★ — на одно смешивание длиннее или до трёх отмен. В склянках без этикеток: ★★★ — опытов не больше нужного, и ответ верен с первой проверки. «Заново» — новая попытка с чистого листа: сначала разберитесь, потом пройдите чисто. Кляксы и склянки при этом перемешиваются.</p><p>Решили шесть уровней главы — открылась следующая. Решили все десять — в главе появляется свободная игра.</p>'],
   merge: ['Слияние', '<p>Из котла выходит элемент — коснитесь свободной клетки, чтобы поставить его. Три одинаковых элемента, которые касаются сторонами, сливаются в элемент ступенью выше — на той клетке, куда вы поставили последний. Новый элемент может слиться дальше.</p><p><b>Ртуть</b> превращается в то, что даст слияние повыше. <b>Тигель</b> сжигает любой элемент на поле.</p><h3>Поход к печи</h3><p>Семь этапов, у каждого запас ходов. Чего хочет печь, она говорит загадками: догадайтесь, какой это элемент, и слейте его. Коснитесь её просьбы — увидите все сразу; спросить прямо можно, но это стоит двух ходов. Не успели или заполнили поле — поход окончен. После этапа выберите одно из трёх усилений, оно ваше до конца похода. Половина оставшихся ходов, но не больше пяти, переходит дальше.</p><p>В походе стихии влияют на соседей. Слияние <b>кормит</b> следующую стихию по кругу: Воздух — Огонь, Огонь — Землю, Земля — Воду, Вода — Воздух. Накормленный сосед вырастает на ступень. Стихию напротив слияние <b>гасит</b>: Огонь и Вода, Земля и Воздух.</p><p>Сажа пропадает от слияния рядом. Завалы остаются. Печь на последнем этапе глотает то, что просит, если собрать это рядом с ней.</p><p>Победили — открывается следующий жар печи, всего их пять.</p><h3>На рекорд</h3><p>Поле без конца. Сначала две стихии, потом три и четыре, соседей они не трогают. Три высших элемента одной стихии дают Квинтэссенцию — ' + fmt(MG_QUINT) + ' очков, и клетки свободны. Поле заполнилось — партия окончена.</p>'],
@@ -17870,9 +17892,9 @@ function openSettings() {
   openSheet('Настройки',
     sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
     + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
-    + '<div class="h-sec">Начать заново</div>'
+    + copyRowsHtml() + '<div class="h-sec">Начать заново</div>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)') + reset('home', 'Дом мастера (подарки второй раз не придут)')
-    + '<p class="small muted" style="margin-top:16px">Всё хранится только на этом устройстве. Версия ' + esc(APP_VERSION()) + '.</p>');
+    + '<p class="small muted" style="margin-top:16px">Всё хранится только на этом устройстве. Версия\u00a0' + esc(APP_VERSION()) + '.</p>');
 }
 // номер версии для людей — целое число, каждый PR поднимает его на 1 (src/page.html)
 const APP_VERSION = () => ((document.querySelector('meta[name="app-version"]') || {}).content || '');
@@ -18842,8 +18864,9 @@ TABS.disc = {
     const total = discTotal();
     const n = D.found.length;
     const cats = CATS.filter((c) => D.found.some((id) => SUB[id].cat === c.id));
-    if (DUI.cat !== 'all' && !cats.some((c) => c.id === DUI.cat)) DUI.cat = 'all';
-    const items = D.found.filter((id) => DUI.cat === 'all' || SUB[id].cat === DUI.cat);
+    const use = D.found.filter((id) => !discDone(D, id)), few = n < 12; // пока веществ мало, разделы не нужны
+    if (few || (DUI.cat === 'use' ? !use.length : DUI.cat !== 'all' && !cats.some((c) => c.id === DUI.cat))) DUI.cat = 'all';
+    const items = DUI.cat === 'use' ? use : D.found.filter((id) => DUI.cat === 'all' || SUB[id].cat === DUI.cat);
     // выбрано одно вещество: что с ним уже пробовали — бледнеет, а о чём оно мечтало, видно на пергаменте
     const one = DUI.sel.length === 1 ? DUI.sel[0] : null;
     const slot = (i) => {
@@ -18854,17 +18877,18 @@ TABS.disc = {
     const r = DUI.res;
     const out = r && r.out ? SUB[r.out] : null;
     const resHtml = '<div class="kot" id="dKot">' + caulHtml(out && out.c) + '<div class="slot res" id="dRes">' + (out ? medSub(r.out) + '<span class="slot-n">' + esc(out.name) + '</span>' : '') + '</div></div>';
-    $('#app').innerHTML = '<div class="disc">'
+    const chip = (c, name, k) => '<button type="button" class="chip' + (DUI.cat === c ? ' on' : '') + '" data-a="discCat" data-c="' + c + '">' + name + '<small>' + k + '</small></button>';
+    $('#app').innerHTML = '<div class="disc"><div class="dside">'
       + '<section class="lab" id="dLab">'
       + '<div class="mix" id="dMix">' + slot(0) + slot(1) + resHtml + '</div>'
       + (!DUI.sel.length && !r ? '<div class="lab-hint">Коснитесь двух веществ ниже</div>' : '')
-      + '<div class="prog"><span class="nowrap"><span class="muted small">Открыто</span> <b>' + n + '</b> <span class="muted small">из ' + total + '</span></span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div><div class="lab-bar">'
+      + discStrip(D, one) + '</section>'
+      + '<div class="dbar"><div class="prog"><span class="nowrap"><span class="muted small">Открыто</span> <b>' + n + '</b> <span class="muted small">из ' + total + '</span></span><div class="prog-line"><i style="width:' + (100 * n / total).toFixed(1) + '%"></i></div></div><div class="lab-bar">'
       + '<button type="button" class="btn sm sq" data-a="discLeft" aria-label="Ещё не открыто"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
       + '<button type="button" class="btn sm" data-a="discHint"' + (D.hints || D.hint ? '' : ' disabled') + '>Подсказка' + (D.hints ? ' · ' + D.hints : '') + '</button>'
-      + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div>'
-      + '</section>'
-      + '<section>' + discTips(D) + discStrip(D, one) + '<div class="chips">' + '<button type="button" class="chip' + (DUI.cat === 'all' ? ' on' : '') + '" data-a="discCat" data-c="all">Все<small>' + n + '</small></button>'
-      + cats.map((c) => '<button type="button" class="chip' + (DUI.cat === c.id ? ' on' : '') + '" data-a="discCat" data-c="' + c.id + '">' + c.name + '<small>' + D.found.filter((id) => SUB[id].cat === c.id).length + '</small></button>').join('') + '</div>'
+      + '<button type="button" class="btn sm" data-a="discBook">Книга</button></div></div></div>'
+      + '<section>' + discTips(D) + (few ? '' : '<div class="chips">' + chip('all', 'Все', n) + (use.length < n ? chip('use', 'В деле', use.length) : '')
+        + cats.map((c) => chip(c.id, c.s || c.name, D.found.filter((id) => SUB[id].cat === c.id).length)).join('') + '</div>')
       + '<div class="grid cab" id="dGrid">' + items.map((id) => {
         const cls = ['it'];
         if (discDone(D, id)) cls.push('done');
@@ -18888,10 +18912,10 @@ function cabFill() {
 // одноразовые подсказки «Открытий»
 function discTips(D) {
   return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
-    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка»: кто-нибудь проговорится. Глаз — список того, что ещё не открыто. Долгое касание вещества — описание и рецепты.') : '')
-    || (Object.keys(D.say).length ? tipHtml('d5', 'Пара не подошла — зато вещество проговорилось, чего ему хочется. О ком это оно? Облачко остаётся на веществе, пока желание не сбудется: коснитесь — и оно повторит.') : '')
-    || (D.found.length >= 7 ? tipHtml('d6', 'На пергаменте — загадка из дневника мастера. Она о веществе, которое уже можно получить. Коснитесь — там все загадки и записи.') : '')
-    || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены, его можно не пробовать.') : '');
+    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Глаз — список того, что ещё не открыто.') : '')
+    || (Object.keys(D.say).length ? tipHtml('d5', 'Пара не подошла, зато вещество проговорилось, чего ему хочется. О ком это оно? Облачко останется на нём, пока желание не сбудется.') : '')
+    || (D.found.length >= 7 ? tipHtml('d6', 'На пергаменте — загадка мастера о веществе, которое уже можно получить. Коснитесь — там весь дневник.') : '')
+    || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены. Раздел «В деле» прячет такие. Долгое касание — описание и рецепты.') : '');
 }
 // ---------- дневник мастера ----------
 // полоса пергамента на главном экране режима. Что на ней — по порядку: мечты выбранного вещества; что сказали только что;
@@ -18904,7 +18928,7 @@ function discPages(D, one) {
   const h = D.hint;
   if (h && !DUI.sel.length && DUI.hint) {
     const l = [Object.assign(say(h.id, h.k), { k: 'Подсказка · ' + SUB[h.id].name })], e = discEcho(h);
-    if (h.lv === 2) l.push(e ? { k: 'Кто-то отзывается', t: e, mute: 1 } : { k: 'Никто не отзывается', t: 'Похоже, ждёт такого же, как само.', mute: 1 });
+    if (h.lv === 2) l.push(e ? { k: SUB[h.id].name + ' · кто-то отзывается', to: h.id, t: e, mute: 1 } : { k: SUB[h.id].name + ' · никто не отзывается', to: h.id, t: 'Похоже, ждёт такого же, как само.', mute: 1 });
     return l;
   }
   return null;
@@ -18914,7 +18938,7 @@ function discStrip(D, one) {
   const pg = discPages(D, one);
   if (pg) {
     const i = DUI.sk % pg.length, x = pg[i], more = pg.length > 1;
-    return '<div class="rid tells' + (x.mute ? ' mute' : '') + '"><button type="button" class="rid-m" data-a="' + (x.id ? 'discInfo' : more ? 'discSayNext' : 'discHush') + '"' + (x.id ? ' data-id="' + x.id + '"' : '') + '>' + (x.id ? medSub(x.id, 'md') : '') + '<span class="rid-b"><span class="rid-k">' + esc(x.k) + (more ? ' · ' + (i + 1) + ' из ' + pg.length : '') + '</span><span class="rid-t">' + (x.mute ? '' : '«') + esc(x.t) + (x.mute ? '' : '»') + '</span></span></button>'
+    return '<div class="rid tells' + (x.mute ? ' mute' : '') + '"><button type="button" class="rid-m" data-a="' + (x.id ? 'discInfo' : more ? 'discSayNext' : 'discHush') + '"' + (x.id ? ' data-id="' + x.id + '"' : '') + '>' + (x.id || x.to ? medSub(x.id || x.to, 'md' + (x.to ? ' far2' : '')) : '') + '<span class="rid-b"><span class="rid-k">' + esc(x.k) + (more ? ' · ' + (i + 1) + ' из ' + pg.length : '') + '</span><span class="rid-t">' + (x.mute ? '' : '«') + esc(x.t) + (x.mute ? '' : '»') + '</span></span></button>'
       + (more ? '<button type="button" class="rid-n" data-a="discSayNext" aria-label="Дальше">' + nextIco + '</button>' : '') + '</div>';
   }
   const fresh = notesOpen(D.found.length) > D.seenN, n = D.rid.length;
@@ -18947,7 +18971,7 @@ ACT.discLeft = () => {
     + CATS.map((c) => {
       const all = SUBS.filter((s) => s.cat === c.id), l = all.filter((s) => !discHas(D, s.id));
       if (!l.length) return '';
-      return '<div class="h-sec">' + c.name + ' <span class="small muted" style="font-family:var(--f-body)">' + l.length + ' из ' + all.length + '</span></div><div class="grid">' + l.map((s) => '<div class="it sil">' + med(s.g, '#6b5a4a') + '<span class="nm">' + esc(s.name) + '</span></div>').join('') + '</div>';
+      return '<div class="h-sec">' + c.name + ' <span class="small muted" style="font-family:var(--f-body)">осталось ' + l.length + '</span></div><div class="grid">' + l.map((s) => '<div class="it sil">' + med(s.g, '#6b5a4a') + '<span class="nm">' + esc(s.name) + '</span></div>').join('') + '</div>';
     }).join(''));
 };
 ACT.discCat = (el) => { DUI.cat = el.dataset.c; render(); };
@@ -18957,6 +18981,7 @@ ACT.discUnsel = (el) => {
 };
 ACT.discPick = (el) => {
   if (DUI.busy) return; // показывается новое вещество
+  $('#toast').hidden = true; // надпись о прошлой паре уже не нужна
   const id = el.dataset.id;
   if (DUI.sel.length >= 2) DUI.sel = [];
   DUI.sel.push(id);
@@ -19020,7 +19045,7 @@ function discShow(res, a, b) {
       + (s.d ? '<div class="ov-d">' + esc(s.d) + '</div>' : '')
       + '<div class="ov-hint">Коснитесь, чтобы продолжить</div>';
     // сначала вещество всплывает в котле, потом открывается показ
-    const show = () => { DUI.busy = false; showOver(html, () => { if (res.fin && !DISC.fin) discFinale(); else render(); }, res.fin ? 'final' : 'new'); };
+    const show = () => { DUI.busy = false; showOver(html, () => { if (res.fin && !DISC.fin) discFinale(); else render(); }, res.fin ? 'final' : 'new'); if (!res.fin && !res.rid) overAuto(s.d ? 4600 : 2800); };
     if (RM()) show(); else { sfx('bubble'); setTimeout(show, 480); }
   } else if (res.res === 'recipe') {
     sfx('known');
@@ -19078,19 +19103,21 @@ ACT.discInfo = (el) => {
     + (RIDDLE[id] ? '<div class="h-sec">В дневнике мастера</div><div class="page-p">' + esc(RIDDLE[id]) + '</div>' : '')
     + (tried.length ? '<div class="h-sec">Пробовали, не вышло <span class="small muted" style="font-family:var(--f-body)">' + tried.length + '</span></div><p class="small muted ph">' + tried.map((x) => esc(SUB[x].name)).join(', ') + '</p>' : ''));
 };
-ACT.discBook = () => {
-  const D = DISC;
-  const nrec = Object.keys(D.rec).length;
-  let html = '<p class="muted small" style="margin-top:0">Открыто ' + D.found.length + ' из ' + discTotal() + ' веществ, найдено ' + nrec + ' из ' + RECIPES.length + ' рецептов. Смешиваний: ' + D.mixes + '.</p>';
-  for (const c of CATS) {
-    const ids = D.found.filter((id) => SUB[id].cat === c.id);
-    const all = SUBS.filter((s) => s.cat === c.id).length;
-    if (!ids.length) continue;
-    html += '<div class="h-sec">' + c.name + ' <span class="small muted">' + ids.length + ' / ' + all + '</span></div>';
-    html += ids.map((id) => '<div class="bk-row">' + medSub(id, 'md') + '<div class="grow"><div class="nm">' + esc(SUB[id].name) + '</div><div class="rc">' + (BASE.includes(id) ? 'стихия' : discRecipesOf(id).join(' · ')) + '</div></div></div>').join('');
+// книга: разделы — кнопками, чтобы не листать всё подряд
+ACT.discBook = () => { DUI.book = 'all'; discBookShow(); };
+ACT.discBookC = (el) => { DUI.book = el.dataset.c; sfx('tap'); discBookShow(); };
+function discBookShow() {
+  const D = DISC, cats = CATS.map((c) => ({ c, ids: D.found.filter((id) => SUB[id].cat === c.id), all: SUBS.filter((s) => s.cat === c.id).length })).filter((x) => x.ids.length);
+  const chip = (id, name) => '<button type="button" class="chip' + (DUI.book === id ? ' on' : '') + '" data-a="discBookC" data-c="' + id + '">' + name + '</button>';
+  let html = '<p class="muted small" style="margin-top:0">Открыто ' + D.found.length + ' из ' + discTotal() + ' веществ, найдено ' + Object.keys(D.rec).length + ' из ' + RECIPES.length + ' рецептов. Смешиваний: ' + D.mixes + '.</p>'
+    + (D.found.length < 12 ? '' : '<div class="chips disc">' + chip('all', 'Все') + cats.map((x) => chip(x.c.id, x.c.s || x.c.name)).join('') + '</div>');
+  for (const x of cats) {
+    if (DUI.book !== 'all' && DUI.book !== x.c.id) continue;
+    html += '<div class="h-sec">' + x.c.name + ' <span class="small muted" style="font-family:var(--f-body)">' + x.ids.length + ' из ' + x.all + '</span></div>'
+      + x.ids.map((id) => '<div class="bk-row">' + medSub(id, 'md') + '<div class="grow"><div class="nm">' + esc(SUB[id].name) + '</div><div class="rc">' + (BASE.includes(id) ? 'стихия' : discRecipesOf(id).join(' · ')) + '</div></div></div>').join('');
   }
-  openSheet('Книга алхимика', html);
-};
+  openSheet('Книга алхимика', html, D.found.length < 12 ? '' : 'tall');
+}
 
 /* ===== js/64-shop-ui.js ===== */
 // ===================== «Лавка»: утро, посетители, вечер =====================
@@ -19140,14 +19167,14 @@ ACT.shopView = (el) => shopGo(el.dataset.v);
 function shopTips(S) {
   if (S.closed) return '';
   if (S.phase === 'morning') {
-    return tipHtml('s5', 'Утро — ваше время: закупиться, сварить впрок, изучить новое. Готовы — «Открыть лавку», придут посетители.')
-      || (TECHS.some((t) => !techWhy(S, t)) ? tipHtml('s6', 'Знаний хватает на первое исследование: загляните в «Науку». Она открывает котлы побольше, огород, походы и многое другое.') : '');
+    return tipHtml('s5', 'Утром можно закупиться, сварить впрок и изучить новое. Готовы — «Открыть лавку», придут посетители.')
+      || (S.day > 1 && TECHS.some((t) => !techWhy(S, t)) ? tipHtml('s6', 'Знаний хватает на первое исследование — загляните в «Науку». Она открывает котлы побольше, огород, походы.') : '');
   }
   if (S.phase === 'day') {
     const o = shopCur(S);
-    if (S.fin) return S.fin.k === 'ok' ? tipHtml('s12', 'Помогло — и чем кончилось, зависит от зелья: у одной беды обычно два-три верных ответа. Увидели зелье в деле — теперь оно зовётся по имени.') : S.fin.k === 'took' ? tipHtml('s13', 'С серьёзной бедой не ждут у прилавка: зелье забирают домой, а завтра приходят рассказать, что вышло. Не помогло — попробуете ещё.') : '';
-    if (S.brew) return tipHtml('s11', 'Что получилось, поймите по приметам. Похоже на то, что поможет, — предложите. Не угадали — вам расскажут, что вышло, и можно сварить другое. Остальное ждёт на полке.');
-    return tipHtml('s10', 'Чисел и готовых ответов нет. Представьте, что помогло бы человеку, и вспомните, какие ингредиенты про это. Не спится — что клонит в сон? Замёрз — что греет?') || (o && o.hint ? '' : tipHtml('s7', 'Кладите в котёл два ингредиента про одно и то же: ромашка и лаванда успокаивают, перец и имбирь греют. Если они про разное, выйдет мутная водица. Некоторые пары вместе дают больше, чем порознь.'));
+    if (S.fin) return S.fin.k === 'ok' ? tipHtml('s12', 'Помогло! У одной беды обычно два-три верных ответа, и кончается всё по-разному. Зелье, которое видели в деле, получает имя.') : S.fin.k === 'took' ? tipHtml('s13', 'С серьёзной бедой не ждут у прилавка: зелье забирают домой, а завтра приходят рассказать, что вышло. Не помогло — попробуете ещё.') : '';
+    if (S.brew) return ''; // s7 и s11 — в самой карточке, чтобы не закрывать кнопки
+    return tipHtml('s10', 'Представьте, что помогло бы человеку, и положите в котёл два ингредиента про это. Не спится — что клонит в сон? Замёрз — что греет?');
   }
   return tipHtml('s9', 'Вечером — аренда. Она растёт со временем и вместе с лавкой. Долг больше ' + shopDebt(S) + ' золотых — лавку закроют.');
 }
@@ -19158,7 +19185,7 @@ function shopTiles(S) {
   const ripe = S.beds.filter((b) => b && !b.left).length, bare = S.beds.filter((b) => !b).length;
   const met = FOLK.filter((f) => S.folk[f.id] && S.folk[f.id].s).length;
   const T = [
-    ['shopMarket', '', 'Рынок', 'coin', '#ffcc33', '', shopAvail(S).length + ' товаров'],
+    ['shopMarket', '', 'Рынок', 'coin', '#ffcc33', '', shopAvail(S).length + ' ' + plural(shopAvail(S).length, 'товар', 'товара', 'товаров')],
     ['shopView', 'lab', 'Котёл', 'cauldron', '#ff8a3a', '', S.shelf.length ? 'на полке ' + S.shelf.length : 'сварить впрок'],
     ['shopView', 'sci', 'Наука', 'book', '#a8c8ff', can || '', techN(S) + ' из ' + TECHS.length],
     ['shopLog', '', 'Журнал', 'scroll', '#d8c4a4', '', 'варок ' + S.log.length],
@@ -19170,7 +19197,7 @@ function shopTiles(S) {
   if (has(S, 'p1')) T.push(['shopView', 'trips', 'Походы', 'forest', '#5ab4e6', '', S.trips.length ? 'в пути: ' + S.trips.length : 'все дома']);
   if (has(S, 't3') || has(S, 'l5')) T.push(['shopView', 'deals', 'Заказы', 'paper', '#ffd78a', '', S.deals.length ? 'взято ' + S.deals.length : 'новых ' + S.offers.length]);
   if (Object.keys(S.work).length) T.push(['shopView', 'works', 'Великие работы', 'star', '#ffe27a', '', worksDone(S) + ' из ' + WORKS.length]);
-  return '<div class="tiles">' + T.map(([a, v, name, g, c, badge, sub]) => '<button type="button" class="tile" style="--c:' + c + '" data-a="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + med(g, c, 'md') + '<b>' + name + '</b><small>' + sub + '</small>' + (badge ? '<i class="bdg">' + badge + '</i>' : '') + '</button>').join('') + '</div>';
+  return '<div class="tiles" style="--n:' + (T.length > 6 ? Math.ceil(T.length / 2) : T.length) + '">' + T.map(([a, v, name, g, c, badge, sub]) => '<button type="button" class="tile" style="--c:' + c + '" data-a="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + med(g, c, 'md') + '<b>' + name + '</b><small>' + sub + '</small>' + (badge ? '<i class="bdg">' + badge + '</i>' : '') + '</button>').join('') + '</div>';
 }
 function shopMorningHtml(S) {
   const ev = S.ev ? EVT[S.ev] : null, n = shopVisitors(S);
@@ -19230,7 +19257,9 @@ function shopResultHtml(S) {
     + '<div class="later">' + rx + (b.kn ? '<div class="small" style="color:#a8c8ff;font-weight:600">+' + knN(b.kn) + (b.news.length ? ' · такого вы ещё не варили' : '') + '</div>' : '') + '</div>'
     + '<div class="btns">' + (o ? btn('shopOfferGo', 'Предложить', { cls: 'pri big first' }) : '')
     + btn('shopShelveGo', free ? 'На полку' + (free < b.n ? ' (' + free + ' из ' + b.n + ')' : '') : 'Полка полна', { cls: o ? 'big' : 'pri big', off: !free })
-    + btn('shopPourGo', 'Вылить', { cls: 'big' }) + '</div></div>';
+    + btn('shopPourGo', 'Вылить', { cls: 'big' }) + '</div>'
+    + (dud ? tipHtml('s7', 'Мутная водица — ингредиенты были про разное. Кладите вместе то, что про одно и то же: ромашка и лаванда успокаивают, перец и имбирь греют.', true)
+      : tipHtml('s11', 'Что получилось, поймите по приметам. Похоже на то, что поможет, — предложите. Не угадали — вам расскажут, что вышло.', true)) + '</div>';
 }
 // полка с готовыми зельями: одинаковые — вместе
 function shelfGroups(S) {
@@ -19241,7 +19270,7 @@ function shelfGroups(S) {
 const potHtml = (S, p, act, data, extra) => '<button type="button" class="pot" data-a="' + act + '" data-i="' + p.i + '"' + (data || '') + '>' + potionMed(p.v, 'sm') + '<span class="grow"><b>' + potionName(S, p.v) + (p.n > 1 ? ' × ' + p.n : '') + '</b><span class="small sees1">' + esc(seenText(S, p.k)) + '</span></span>' + (extra || '') + '</button>';
 function potionsHtml(S, act, data) {
   const g = shelfGroups(S);
-  if (!g.length) return '<p class="muted small" style="margin:4px 0 0">Полка пуста. Мест: ' + shelfCap(S) + '.</p>';
+  if (!g.length) return '<p class="muted small" style="margin:4px 0 0">Пока пусто. Здесь готовое зелье ждёт своего часа.</p>';
   return '<div class="pots">' + g.map((p) => potHtml(S, p, act, data)).join('') + '</div>';
 }
 
@@ -19252,7 +19281,7 @@ const newsHtml = (l) => (l && l.length ? '<div class="named">' + med('eye', '#a8
 function shopDayHtml(S) {
   const o = shopCur(S), F = o.folk ? FOLKS[o.folk] : null, C = F || CUSTOMERS[o.who], s = sitOf(o), fin = S.fin;
   const st = F ? o.step : 0, back = !!o.due, big = s.big;
-  const wait = big ? (o.pat >= BIG_TRY ? 'заберёт зелье, а расскажет завтра' : o.pat > 1 ? 'попробует ещё ' + o.pat + ' ' + plural(o.pat, 'раз', 'раза', 'раз') : 'последняя попытка') : o.pat > 1 ? 'подождёт ещё ' + o.pat + ' ' + plural(o.pat, 'попытку', 'попытки', 'попыток') : 'последняя попытка';
+  const wait = big ? (o.pat >= BIG_TRY ? 'заберёт зелье, а расскажет завтра' : o.pat > 1 ? 'попробует ещё ' + o.pat + ' ' + plural(o.pat, 'раз', 'раза', 'раз') : 'последняя попытка') : o.pat > 1 ? 'ещё ' + o.pat + ' ' + plural(o.pat, 'попытка', 'попытки', 'попыток') : 'последняя попытка';
   const pat = '<span class="pat" aria-label="Терпение">' + '<i></i>'.repeat(Math.max(0, o.pat)) + '</span><span class="small muted">' + wait + '</span>';
   const pay = 'Заплатит ' + goldN(o.pay) + (o.give ? ' и ' + giveText(o.give) : o.mood === 'bet' && !o.fails && !o.asked ? ', с первого раза — ' + 2 * o.pay : '');
   const head = '<div class="card' + (F ? ' guest' : '') + ' visit ' + skin('counter', counterSvg) + '"><div class="cust">' + faceMed(F ? o.folk : C.name, C.c, 'lg', fin ? (fin.k === 'gone' ? 'sad' : fin.k === 'ok' ? 'joy' : '') : o.fails ? 'sad' : '')
@@ -19262,11 +19291,14 @@ function shopDayHtml(S) {
   return '<div class="shop2"><div>' + head
     + '<div class="q">«' + esc(o.txt) + '»</div>' + (back && o.core !== o.txt ? '<div class="small asked">Просьба была такая: «' + esc(o.core) + '»</div>' : '') + (o.hint ? '<div class="q ans' + (SUI.said ? ' in' : '') + '">«' + esc(o.hint) + '»</div>' : '') + '</div></div>'
     + newsHtml(o.news)
-    + '<div class="row wrap" style="margin-top:12px"><span class="pay">' + pay + '</span><span class="row grow" style="justify-content:flex-end;gap:8px">' + pat + '</span></div></div>'
+    + '<div class="row wrap" style="margin-top:12px"><span class="pay">' + pay + '</span><span class="row grow" style="justify-content:flex-end;gap:8px">' + pat + '</span></div>'
+    // к посетителю — у посетителя, к запасам — у запасов
+    + (S.brew ? '' : '<div class="btns two">' + btn('shopAskGo', 'Расспросить', { off: !!o.asked || o.pat <= 1 }) + btn('shopSkipGo', 'Отказать', { cls: 'ghost' }) + '</div>') + '</div>'
+    // пока выбирают ингредиенты, просьба остаётся на виду: полоска выезжает из-за котла, когда посетитель уехал вверх
+    + (S.brew ? '' : '<button type="button" class="askbar" data-a="shopTop" aria-label="К посетителю">' + faceMed(F ? o.folk : C.name, C.c, 'sm') + '<span>' + esc(o.core) + '</span></button>')
     + '<div class="card brew' + (S.brew ? '' : ' cbar') + '">' + shopCauldHtml(S) + '</div>'
-    + (S.brew ? '' : '<div class="btns four" style="margin-top:12px">' + btn('shopMarket', 'Рынок') + btn('shopLog', 'Журнал') + btn('shopAskGo', 'Расспросить', { off: !!o.asked || o.pat <= 1 }) + btn('shopSkipGo', 'Отказать', { cls: 'ghost' }) + '</div>')
-    + (S.brew || !S.shelf.length ? '' : '<div class="card"><div class="row" style="margin-bottom:6px"><b class="grow">Полка</b><span class="small muted">коснитесь, чтобы предложить</span></div>' + potionsHtml(S, 'shopFromShelf') + '</div>')
-    + '</div><div>' + (S.brew ? '' : '<div class="h-sec" style="margin-top:14px">Запасы</div>' + shopShelfHtml(S, true)) + '</div></div>';
+    + (S.brew || !S.shelf.length ? '' : '<div class="card shelfc"><div class="row" style="margin-bottom:6px"><b class="grow">Полка</b><span class="small muted">коснитесь, чтобы предложить</span></div>' + potionsHtml(S, 'shopFromShelf') + '</div>')
+    + '</div><div>' + (S.brew ? '' : '<div class="h-sec stk-h"><span class="grow">Запасы</span>' + (S.shelf.length ? btn('shopShelf', 'Полка<small>' + S.shelf.length + '</small>', { cls: 'sm toshelf' }) : '') + btn('shopLog', 'Журнал', { cls: 'sm' }) + btn('shopMarket', 'Рынок', { cls: 'sm' }) + '</div>' + shopShelfHtml(S, true)) + '</div></div>';
 }
 // чем кончилось: слова посетителя, плата и что вы узнали
 function shopFinHtml(S, o, F, C, head) {
@@ -19333,7 +19365,7 @@ ACT.shopBrewGo = () => {
   if (c) { c.scrollIntoView({ block: 'nearest' }); const m = $('.res-top .med', c); burst(m, potionColor(b.v), 14, 70); wave(m, potionColor(b.v), 80); }
   setTimeout(() => { if (SHOP.brew === b) sfx(b.fresh.length ? 'new' : 'clink'); }, 900);
 };
-ACT.shopShelveGo = () => { const r = shopShelve(SHOP); if (!r) return; shopSave(); sfx('clink'); toast('На полке: ' + SHOP.shelf.length + ' из ' + shelfCap(SHOP)); render(); };
+ACT.shopShelveGo = () => { const r = shopShelve(SHOP); if (!r) return; shopSave(); sfx('clink'); render(); if (SUI.view !== 'lab') toast('На полке: ' + SHOP.shelf.length + ' из ' + shelfCap(SHOP)); };
 ACT.shopPourGo = () => { const r = shopPour(SHOP); if (!r) return; shopSave(); sfx('drop'); toast(r.back ? 'Вылито. Вернулось ингредиентов: ' + r.back : 'Вылито'); render(); };
 // предложили: помогло, забрал до завтра, не помогло
 function shopOffered(r) {
@@ -19346,7 +19378,10 @@ function shopOffered(r) {
 }
 const C_JOY = '#ffd78a';
 ACT.shopOfferGo = () => shopOffered(shopOffer(SHOP));
-ACT.shopFromShelf = (el) => shopOffered(shopOffer(SHOP, +el.dataset.i));
+ACT.shopFromShelf = (el) => { const i = +el.dataset.i; closeSheet(); shopOffered(shopOffer(SHOP, i)); };
+// телефон: полка — окном, чтобы запасы были сразу под котлом
+ACT.shopShelf = () => { sfx('tap'); openSheet('Полка', '<p class="small muted" style="margin:0 0 4px">Коснитесь зелья, чтобы предложить его посетителю.</p>' + potionsHtml(SHOP, 'shopFromShelf')); };
+ACT.shopTop = () => { sfx('tap'); window.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); };
 ACT.shopFinGo = () => { if (!shopNext(SHOP)) return; shopSave(); sfx('tap'); window.scrollTo(0, 0); render(); };
 const shopAnsGo = (z) => { const r = shopAnswer(SHOP, z); if (!r) return; shopSave(); sfx('coin'); render(); };
 ACT.shopAnsA = () => shopAnsGo(false);
@@ -19404,12 +19439,13 @@ ACT.shopIngInfo = (el) => {
     + (rx.length ? '<div class="h-sec">Особые пары</div>' + rx.map(rxRow).join('') : ''));
 };
 const MK_KINDS = [['h', 'Травы'], ['m', 'Минералы'], ['a', 'Звери'], ['s', 'Диковины'], ['r', 'Редкости']];
+const MK_NEW = { h: 'Новые травы', m: 'Новые минералы', a: 'Новое у звероловов', s: 'Новые диковины', r: 'Новые редкости' };
 function marketHtml() {
   const S = SHOP, K = SUI.mk;
-  const chips = '<div class="chips tight">' + MK_KINDS.map(([k, t]) => '<button type="button" class="chip' + (K === k ? ' on' : '') + '" data-a="shopMkT" data-t="' + k + '">' + t + '</button>').join('') + '</div>';
+  const chips = '<div class="chips tight">' + MK_KINDS.map(([k, t]) => '<button type="button" class="chip' + (K === k ? ' on' : INGS.some((x) => x.kind === k && ingOpen(S, x)) ? '' : ' none') + '" data-a="shopMkT" data-t="' + k + '">' + t + '</button>').join('') + '</div>';
   const all = INGS.filter((x) => x.kind === K), list = all.filter((x) => ingOpen(S, x)).sort((a, b) => a.price - b.price || a.i - b.i), next = all.filter((x) => !ingOpen(S, x)).sort((a, b) => a.rep - b.rep)[0];
   return '<div class="stick mkh"><div class="stat"><span class="pill">' + coinHtml() + '<b>' + fmt(S.gold) + '</b></span></div>' + chips + '</div>'
-    + tipHtml('k1', 'На прилавке только названия: на что годится ингредиент, вы поймёте по смыслу и по опыту. Цены каждый день другие: «дороже на 20%» — чем обычно.', true)
+    + tipHtml('k1', 'На прилавке только названия: на что годится ингредиент, поймёте по смыслу и по опыту. Цены меняются каждый день: «дороже на 20%» — по сравнению с обычной.', true)
     + '<div class="mkl">' + list.map((x) => {
       const p = ingPrice(S, x), d = Math.round(100 * (p / Math.max(1, Math.round(x.price * ingCut(S, x))) - 1));
       return '<div class="mk2">' + ingMed(x.id, 'sm') + '<span class="ingn"><span class="nm">' + esc(x.name) + '</span><span class="pr">' + coinHtml() + '<b>' + p + '</b><span class="cnt' + (S.inv[x.id] ? '' : ' no') + '">запас: ' + invN(S, x.id) + '</span></span>'
@@ -19417,9 +19453,9 @@ function marketHtml() {
         + btn('shopBuyGo', 'Купить', { d: { id: x.id }, off: S.gold < p }) + btn('shopBuyGo', '3 шт. · ' + 3 * p, { d: { id: x.id, n: 3 }, off: S.gold < 3 * p }) + '</div>';
     }).join('') + '</div>'
     + (K === 'r' && !has(S, 't6') ? '<p class="small muted">Редкости продаёт контрабандист. Как с ним познакомиться, подскажет «Наука».</p>'
-      : next ? '<p class="small muted">Ещё товары появятся с репутацией ' + next.rep + '.</p>' : '');
+      : next ? '<p class="small muted">' + MK_NEW[K] + ' — с репутацией ' + next.rep + '.</p>' : '');
 }
-ACT.shopMarket = () => { openSheet('Рынок', marketHtml()); };
+ACT.shopMarket = () => { openSheet('Рынок', marketHtml(), 'tall'); };
 ACT.shopMkT = (el) => { SUI.mk = el.dataset.t; sfx('tap'); ACT.shopMarket(); };
 ACT.shopBuyGo = (el) => {
   const r = shopBuy(SHOP, el.dataset.id, +(el.dataset.n || 1));
@@ -19461,7 +19497,7 @@ function logHtml() {
   if (!l.length) return h + '<p class="muted">Здесь появится всё, что вы сварите.</p>';
   return h + l.map((e) => logRow(S, e)).join('');
 }
-ACT.shopLog = () => { openSheet('Журнал', logHtml()); };
+ACT.shopLog = () => { openSheet('Журнал', logHtml(), 'tall'); };
 ACT.shopLogT = (el) => { SUI.logT = el.dataset.t; SUI.logF = null; sfx('tap'); ACT.shopLog(); };
 ACT.shopLogF = (el) => { SUI.logF = el.dataset.f || null; SUI.logT = 'brew'; sfx('tap'); ACT.shopLog(); };
 
@@ -19485,7 +19521,7 @@ SHOP_VIEWS.lab = {
     + (S.brew ? '' : '<div class="btns" style="margin-top:12px">' + btn('shopMarket', 'Рынок') + btn('shopLog', 'Журнал') + '</div>')
     + '<div class="card"><div class="row" style="margin-bottom:6px"><b class="grow">Полка</b><span class="small muted">' + S.shelf.length + ' из ' + shelfCap(S) + '</span></div>' + potionsHtml(S, 'shopPotInfo') + '</div></div>'
     + '<div>' + (S.brew ? '' : '<div class="h-sec" style="margin-top:14px">Запасы</div>' + shopShelfHtml(S, true)) + '</div></div>'
-    + tipHtml('l1', 'Утром можно пробовать без спешки: сложите то, что похоже по смыслу, и посмотрите, что выйдет. Готовое ждёт на полке — его можно отдать любому посетителю.'),
+    + tipHtml('l1', 'Утром можно пробовать без спешки: сложите то, что похоже по смыслу, и посмотрите, что выйдет. Готовое ждёт на полке.'),
 };
 ACT.shopPotInfo = (el) => {
   const p = SHOP.shelf[+el.dataset.i];
@@ -19516,8 +19552,8 @@ SHOP_VIEWS.sci = {
       lines += '<path d="M' + x1 + ' ' + y1 + (f.col === t.col ? 'V' + y2 : 'C' + x1 + ' ' + (y1 + 46) + ' ' + x2 + ' ' + (y2 - 46) + ' ' + x2 + ' ' + y2) + '" stroke="' + (on ? c : '#6b5a48') + '" stroke-opacity="' + (on ? 0.85 : 0.4) + '"' + (f.col === t.col ? '' : ' stroke-dasharray="' + (on ? '0' : '3 5') + '"') + '/>';
     }
     return purse(S, 1)
-      + '<div class="card sci-top"><div class="row"><div class="grow"><b style="color:var(--gold2)">' + RANKS[rk][1] + '</b><div class="small muted">Изучено ' + n + ' из ' + TECHS.length + (nx ? '. Следующая ступень — «' + nx[1] + '», с ' + nx[0] : '') + '</div></div>'
-      + (S.today.scroll ? '<span class="small muted" style="text-align:right">Новая рукопись —<br>завтра</span>' : btn('shopScrollGo', 'Рукопись: +' + scrollKn(S) + ' за ' + scrollCost(S), { off: S.gold < scrollCost(S) })) + '</div></div>'
+      + '<div class="card sci-top"><div class="row"><div class="grow"><b style="color:var(--gold2)">' + RANKS[rk][1] + '</b><div class="small muted">Изучено ' + n + ' из ' + TECHS.length + (nx ? '. Следующая ступень — «' + nx[1] + '», после ' + nx[0] + ' ' + plural(nx[0], 'исследования', 'исследований', 'исследований') : '') + '</div></div>'
+      + (S.today.scroll ? '<span class="small muted" style="text-align:right">Новая рукопись —<br>завтра</span>' : btn('shopScrollGo', 'Рукопись: ' + knN(scrollKn(S)) + ' за ' + goldN(scrollCost(S)), { off: S.gold < scrollCost(S) })) + '</div></div>'
       + '<div class="sci"><div class="sci-h">' + BRANCHES.map((b) => '<b style="color:' + b.c + '">' + b.s + '</b>').join('') + '</div>'
       + '<div class="sci-g" style="height:' + 9 * SCI_H + 'px"><svg viewBox="0 0 600 ' + 9 * SCI_H + '" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>'
       + TECHS.map((t) => {
@@ -19622,7 +19658,7 @@ SHOP_VIEWS.trips = {
         const land = '<div class="land ' + landSkin(p.id) + '" aria-hidden="true"></div>';
         if (!has(S, p.tech)) return '<div class="card place lock">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">Откроет наука: «' + TECH[p.tech].name + '»</div></div></div></div>';
         const c = tripCost(S, p);
-        return '<div class="card place">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ' · +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
+        return '<div class="card place">' + land + '<div class="row">' + med(p.g, p.c, 'md') + '<div class="grow"><b>' + p.name + '</b><div class="small muted">' + daysN(tripDays(S, p)) + ' · находок ' + tripN(S, p, 0) + ', +' + knN(p.kn) + '</div></div><span class="pay">' + goldN(c) + '</span></div>'
           + '<div class="loot">' + p.loot.map(([id]) => '<button type="button" data-a="shopIngInfo" data-id="' + id + '">' + ingMed(id, 'sm') + '<small>' + ING[id].name + '</small></button>').join('') + '</div>'
           + '<div class="small say2">«' + p.ask + '»' + (S.trk[p.id] ? '<div class="muted" style="margin-top:4px">В прошлый раз помогло: ' + actName(S, S.trk[p.id]).toLowerCase() + '</div>' : '') + '</div>'
           + '<div class="btns">' + btn('shopTripGo', 'Отправить', { cls: 'pri', d: { p: p.id }, off: !free || S.gold < c }) + btn('shopTripAsk', 'Дать зелье…', { d: { p: p.id }, off: !free || S.gold < c || !S.shelf.length }) + '</div></div>';
@@ -19798,11 +19834,11 @@ ACT.puzPlay = (el) => { const L = +el.dataset.l; if (!puzOpenL(L)) return; sfx('
 function puzBack() { PUZ.view = 'list'; savePuz(); render(); }
 
 // ---------- уровень варки ----------
-const puzTip = (lvl) => tipHtml('p7', 'Что сварить — загадано на пергаменте. Ответ ищите в правилах, справа от стрелки. Совсем не понять — «Назвать прямо», но тогда не больше двух звёзд.')
-  || tipHtml('p2', 'Правило тратит оба вещества слева и даёт то, что справа. Есть ловушки: они тратят нужное. Ошиблись — «Отменить».')
-  || (lvl.cap ? tipHtml('p3', 'Сваренное занимает склянку, а их всего ' + lvl.cap + '. Нет свободной — не смешать. Лишнее можно вылить: коснитесь склянки дважды.') : '')
-  || (Object.keys(lvl.life).length ? tipHtml('p5', 'Число у песочных часов — сколько смешиваний вещество проживёт. Потом испортится и пропадёт. Запасы на полке не портятся.') : '')
-  || (puzBlots(lvl).length ? tipHtml('p6', 'Итог под кляксой узнаете, когда смешаете. Что там бывает — в списке над правилами. Уровень решается наверняка, без везения.') : '');
+const puzTip = (lvl) => tipHtml('p7', 'Что сварить — загадано на пергаменте, ответ — справа от одной из стрелок. Коснитесь правила, чтобы смешать.')
+  || (lvl.L > 1 ? tipHtml('p2', 'Оба вещества слева тратятся, а часть правил — ловушки. Ошиблись — «Отменить».') : '')
+  || (lvl.cap ? tipHtml('p3', 'Сваренное занимает склянку, а их всего ' + lvl.cap + '. Нет свободной — не смешать. Вылить лишнее — два касания склянки.') : '')
+  || (Object.keys(lvl.life).length ? tipHtml('p5', 'Число у песочных часов — сколько смешиваний вещество проживёт, прежде чем испортится. Запасы не портятся.') : '')
+  || (puzBlots(lvl).length ? tipHtml('p6', 'Итог под кляксой узнаете, когда смешаете. Что там бывает — в списке над правилами. Везение не нужно.') : '');
 // Цель: загадка на пергаменте; решённый уровень и «Назвать прямо» показывают название
 function puzGoalHtml(C, lvl) {
   const known = PUZ.stars[C.L] || C.told, n = lvl.min;
@@ -20094,7 +20130,7 @@ ACT.mgNewGo = () => {
   MG.g = mgNew(); saveMerge(); closeSheet(); overCb = null; closeOver(); sfx('bubble'); render();
 };
 ACT.mgChains = () => {
-  const html = MG_CHAINS.map((ch, i) => '<div class="chain"><b style="width:100%;color:' + ch.c + '">' + ch.name + '</b>' + ch.tiers.map((t, k) => (k ? '<span class="ar">›</span>' : '') + '<span class="st">' + mgItemMed({ c: i, t: k }, 'sm') + esc(t[0]) + '</span>').join('') + '</div>').join('')
+  const html = MG_CHAINS.map((ch, i) => '<div class="chain"><b style="color:' + ch.c + '">' + ch.name + '</b>' + ch.tiers.map((t, k) => '<span class="st">' + mgItemMed({ c: i, t: k }, 'sm') + esc(t[0]) + '</span>').join('') + '</div>').join('')
     + '<p class="small muted" style="margin-top:12px">Три одинаковых рядом — ступень выше. Три «Солнца» (или три вершины другой стихии) — Квинтэссенция: ' + fmt(MG_QUINT) + ' очков, и клетки свободны.</p>'
     + '<div class="row" style="margin-top:8px">' + mgItemMed({ c: 'w', t: 0 }, 'sm') + '<span class="small">Ртуть — становится тем, что даст слияние повыше</span></div>'
     + '<div class="row" style="margin-top:8px">' + mgItemMed({ c: 'x', t: 0 }, 'sm') + '<span class="small">Тигель — сжигает любой элемент на поле</span></div>'
@@ -20138,10 +20174,10 @@ function mgHubView() {
   setTitle('Слияние');
   const Q = MQ.g, B = MQ.best, hm = mqHeatMax(), h = MQ_HEATS[B.heat - 1], seen = Object.keys(B.ups).length;
   let html = '<div class="places-m"><div class="card mode"><div class="mode-h ' + questSkin() + '" aria-hidden="true"></div><div class="mode-t"><span class="grow">Поход к печи</span>' + (mqWins() ? '<span class="small muted nowrap">побед: ' + mqWins() + '</span>' : '') + '</div>'
-    + '<div class="chap-d">Семь этапов, у каждого своя цель. После этапа выберите одно из трёх усилений. Стихии влияют друг на друга.</div>';
+    + '<div class="chap-d">Семь этапов. Печь просит загадками, стихии влияют друг на друга, а после каждого этапа вы берёте одно из трёх усилений.</div>';
   if (Q) html += '<div class="small" style="margin-bottom:12px">Сейчас: этап ' + (Q.st + 1) + ' из ' + MQ_N + ' — ' + MQ_KINDS[Q.kind].name + (Q.heat > 1 ? ', жар ' + Q.heat : '') + '</div><div class="btns"><button type="button" class="btn" data-a="mqQuitAsk">Закончить</button><button type="button" class="btn pri" data-a="mqResume">Продолжить</button></div>';
   else html += '<div class="heat"><span class="small muted">Жар печи</span>' + MQ_HEATS.map((x, i) => '<button type="button" class="hbtn' + (i + 1 === B.heat ? ' on' : '') + '" data-a="mqHeat" data-h="' + (i + 1) + '"' + (i + 1 > hm ? ' disabled' : '') + ' aria-label="Жар ' + (i + 1) + '">' + (i + 1) + (B.wins[i + 1] ? '<i>✓</i>' : '') + '</button>').join('') + '</div>'
-    + '<div class="small muted" style="margin:0 0 12px"><b style="color:var(--gold2)">' + h.name + '.</b> ' + (B.heat > 1 ? 'Всё, что раньше. ' : '') + h.d + (hm < 5 && B.heat === hm ? ' Победите — откроется жар ' + (hm + 1) + '.' : '') + '</div>'
+    + '<div class="small muted" style="margin:0 0 12px"><b style="color:var(--gold2)">' + h.name + '.</b> ' + (B.heat > 1 ? 'Всё, что раньше. ' : '') + h.d + (hm < 5 && B.heat === hm ? ' Победите — откроется жар\u00a0' + (hm + 1) + '.' : '') + '</div>'
     + '<button type="button" class="btn pri wide" data-a="mqStart">В поход</button>';
   html += '<div class="mode-f"><span class="small muted">' + (B.runs ? 'Походов: ' + B.runs + ' · пройдено этапов: до ' + B.far : 'Один поход — минут пятнадцать') + '</span><button type="button" class="btn sm" data-a="mqBook">Усиления ' + seen + '/' + MQ_UPS.length + '</button></div></div>';
   const G = MG.g, on = G && !G.over && G.n > 0;
@@ -20219,8 +20255,8 @@ function mqFurn(G) {
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 96V46a44 42 0 0 1 88 0v50z" fill="#4a3a30" stroke="#1a110c" stroke-width="3"/><path d="M18 96V50a32 32 0 0 1 64 0v46z" fill="#1a0c06"/><path class="fl" d="M24 96c-3-20 9-26 11-42 9 8 9 17 9 22 5-12 14-20 13-38 15 12 20 28 19 42 4-4 6-10 5-16 8 10 8 22 3 32z" fill="#ff7a24"/><path class="fl b" d="M38 96c-2-14 8-18 9-28 8 6 9 12 11 17 4-8 7-12 7-19 9 9 13 20 9 30z" fill="#ffc24a"/><path d="M4 96h92" stroke="#8a7464" stroke-width="6"/></svg>' + (w && g.have < g.n ? '<span class="want">' + (g.told && g.told[g.have] ? mgItemMed(w, 'md') : '<span class="med md" style="--c:#e8b85a"><b class="qm"></b></span>') + '</span>' : '');
 }
 function mqTips(G) {
-  return (G.goals.some((g) => g.k === 'make' || g.k === 'feed') ? tipHtml('q4', 'Печь просит загадкой: догадайтесь, что это, и слейте его из трёх элементов поменьше. Коснитесь пергамента — там все просьбы.') : '')
-    || tipHtml('q1', 'Сколько осталось ходов — вверху. Слияние кормит соседей следующей стихии — они растут на ступень. Стихию напротив оно гасит.')
+  return (G.goals.some((g) => g.k === 'make' || g.k === 'feed') ? tipHtml('q4', 'Печь просит загадкой: догадайтесь, что это, и слейте его из трёх элементов помельче.') : '')
+    || tipHtml('q1', 'Слияние кормит соседей следующей стихии — они растут на ступень. А стихию напротив гасит.')
     || (G.kind === 'furn' ? tipHtml('q3', 'Догадались, чего хочет печь, — соберите это рядом с ней. Она проглотит и попросит следующее.') : '')
     || (G.ups.some((id) => MQ_UP[id].tool) ? tipHtml('q2', 'Под полем — ваши инструменты, ход они не тратят. Коснитесь инструмента, потом клетки. Число — сколько раз ещё можно на этом этапе.') : '');
 }
@@ -20364,7 +20400,7 @@ const HM = { room: '', from: 'disc', say: [], pg: 0, end: '' };
 function saveHome() { store.set('home', HOME); }
 const homeNow = () => ({ lab: DISC.found.length, cab: Object.keys(PUZ.stars).length, shop: SHOP ? techN(SHOP) : 0, cel: mqWins() ? 7 : Math.min(6, MQ.best.far), folk: SHOP ? Object.fromEntries(Object.keys(SHOP.folk).map((k) => [k, SHOP.folk[k].s])) : {} });
 const homeRoomName = (id) => (id === 'hall' ? 'Прихожая' : id === 'attic' ? 'Чердак' : HOME_ROOM[id].name);
-// после каждой отрисовки: не зажглась ли свеча. Надпись — когда на экране нет других окон
+// после каждой отрисовки: не зажглась ли свеча. Надпись — когда виден значок дома и нет других окон
 function homeCheck() {
   if (!HOME) return;
   const add = homeTick(HOME, homeNow());
@@ -20372,9 +20408,9 @@ function homeCheck() {
   const b = $('#abHome'), n = homeFresh(HOME) + (homeDoor(HOME) && !HOME.end ? 1 : 0);
   b.hidden = UI.tab === 'home' || !!UI.back;
   b.classList.toggle('new', n > 0);
-  if (HM.say.length && !$('#splash') && !UI.over && !UI.sheet && $('#toast').hidden) {
+  if (HM.say.length && !b.hidden && !$('#splash') && !UI.over && !UI.sheet && $('#toast').hidden) {
     const s = HM.say.splice(0), c = s.filter((r) => r !== 'hall');
-    if (UI.tab !== 'home') { toast(c.length && !HOME.intro ? 'В доме зажглась свеча. Загляните: значок дома вверху' : c.length ? 'В доме зажглась свеча: ' + c.map((r) => homeRoomName(r)).join(', ').toLowerCase() : 'Гость вспомнил, кто здесь жил', 3600); sfx('spark'); }
+    if (UI.tab !== 'home') { toast(c.length ? 'В доме зажглась свеча →' : 'Гость вспомнил мастера →', 3600, true); sfx('spark'); }
   }
 }
 function homeOpen() { if (UI.tab !== 'home') HM.from = UI.tab; HM.room = ''; sfx('tap'); go('home'); if (!HOME.intro) homeIntro(0); }
@@ -20490,7 +20526,7 @@ function homeRoomView() {
   let list = '', note = '';
   if (R) {
     list = R.items.map((x, i) => { const k = homeKey(id, i); return i < H.lit[id] ? homeItem(k, med(x.g, x.c, 'sm'), x.name, H.got[k] ? 'осмотрено' : H.seen[k] ? 'подарок ждёт' : 'появилось недавно', !H.seen[k]) : homeDark(REQ[id](R.need[i])); }).join('');
-    note = '<button type="button" class="btn wide" data-a="homeTo" data-t="' + R.tab + '">Открыть «' + { disc: 'Открытия', puz: 'Головоломки', shop: 'Лавку', merge: 'Слияние' }[R.tab] + '»</button>';
+    note = '<button type="button" class="btn wide" data-a="homeTo" data-t="' + R.tab + '">Перейти в «' + { disc: 'Открытия', puz: 'Головоломки', shop: 'Лавку', merge: 'Слияние' }[R.tab] + '»</button>';
   } else if (id === 'attic') {
     list = HOME_ATTIC.map((x, i) => (i < homeAttic(H) ? homeItem('attic' + i, med('scroll', '#ffb0c0', 'sm'), 'Тетрадь Леи, лист ' + (i + 1), H.seen['attic' + i] ? 'прочитано' : 'ещё не читали', !H.seen['attic' + i]) : homeDark('Темно. Нужно ' + x[0] + ' ' + plural(x[0], 'свеча', 'свечи', 'свечей') + ' в доме, сейчас ' + homeLit(H)))).join('');
   } else {
@@ -20550,6 +20586,79 @@ function homeFin() {
   showOver('<div class="ov-glow ov-pop" style="--c:' + E.c + '">' + med(E.g, E.c, 'xl') + '</div><div class="ov-kick">Развязка</div><div class="ov-name">' + E.name + '</div><div class="ov-d q">' + E.after + '</div>'
     + (gift ? '<div class="ov-rec">Дом благодарит вас: в каждом режиме ждёт подарок.</div>' : '') + '<div class="ov-d">' + (Object.keys(H.ends).length < 3 ? 'К дверце можно вернуться и решить иначе.' : 'Вы видели все три развязки.') + '</div><div class="ov-hint">Коснитесь, чтобы закрыть</div>', () => render(), 'final');
 }
+
+/* ===== js/80-copy.js ===== */
+// ===================== Копия прогресса: с телефона на планшет одним файлом =====================
+// Файл — простой JSON: { app: 'alchemist', v: 1, at: дата, d: { ключ хранилища: значение } }. Ничего никуда не отправляется само.
+// Загрузка сначала показывает, что в копии и что сейчас; прежнее остаётся в запасе (alc:bak) — его можно вернуть.
+const COPY_KEYS = ['disc', 'shop', 'shopBest2', 'puz', 'merge', 'mgBest', 'mgView', 'quest', 'mqBest', 'home', 'tips'];
+let COPY_IN = null; // разобранная копия, ждёт «Заменить»
+function copyMake() {
+  const d = {};
+  for (const k of COPY_KEYS) { const v = store.get(k, null); if (v !== null) d[k] = v; }
+  return { app: 'alchemist', v: 1, at: new Date().toISOString(), d };
+}
+// что в копии — человеческими словами; не разобралось — null
+function copySum(c) {
+  if (!c || c.app !== 'alchemist' || !c.d || typeof c.d !== 'object') return null;
+  try {
+    const d = c.d, s = d.shop ? shopSanitize(d.shop) : null, H = homeSanitize(d.home || null), q = d.mqBest || {};
+    return [
+      ['Веществ открыто', String(discSanitize(d.disc || null).found.length)],
+      ['Лавка', s ? 'день ' + s.day : 'не начата'],
+      ['Звёзд в «Головоломках»', String(sum(Object.values(puzSanitize(d.puz || null).stars)))],
+      ['Побед в походе', String(sum(Object.values(q.wins || {}).map((x) => +x || 0)))],
+      ['Рекорд «Слияния»', fmt(+(d.mgBest || {}).score || 0)],
+      ['Свечей в доме', homeLit(H) + ' из 16'],
+    ];
+  } catch (e) { return null; }
+}
+const copyDate = (at) => { const t = new Date(at); return isNaN(t) ? '' : t.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ', ' + t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
+function copyRowsHtml() {
+  return '<div class="h-sec">Копия прогресса</div><p class="small muted" style="margin:0 2px 10px">Один файл со всеми режимами: сохраните его про запас или откройте на другом устройстве.</p>'
+    + '<div class="btns"><button type="button" class="btn" data-a="copySave">Сохранить</button><button type="button" class="btn" data-a="copyLoad">Загрузить</button></div>'
+    + (store.get('bak', null) ? '<button type="button" class="btn wide ghost" style="margin-top:10px" data-a="copyBack">Вернуть, как было до загрузки</button>' : '');
+}
+ACT.copySave = async () => {
+  sfx('tap');
+  const txt = JSON.stringify(copyMake()), name = 'alchemist-' + new Date().toISOString().slice(0, 10) + '.json';
+  // телефон и планшет — меню «Поделиться», компьютер — обычная загрузка файла
+  if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+    const f = new File([txt], name, { type: 'application/json' });
+    if (navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+  }
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 20000);
+  toast('Копия сохранена: ' + name, 3000);
+};
+ACT.copyLoad = () => {
+  const i = document.createElement('input');
+  i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.id = 'copyFile'; i.hidden = true;
+  i.addEventListener('change', async () => { const f = i.files[0]; i.remove(); if (f) copyRead(await f.text().catch(() => '')); });
+  document.body.appendChild(i); i.click();
+};
+function copyRead(txt) {
+  let c = null; try { c = JSON.parse(txt); } catch (e) { /* не наш файл */ }
+  const a = copySum(c), b = copySum(copyMake());
+  if (!a) { toast('Это не копия «Алхимика»', 3000); sfx('fail'); return; }
+  COPY_IN = c;
+  openSheet('Загрузить копию?', '<p class="muted" style="margin-top:0">Копия от ' + esc(copyDate(c.at) || 'неизвестного дня') + '.</p><div class="copyt"><span></span><b>В копии</b><b>Сейчас</b>'
+    + a.map((r, i) => '<span>' + r[0] + '</span><span class="v">' + esc(r[1]) + '</span><span class="v muted">' + esc(b[i][1]) + '</span>').join('') + '</div>'
+    + '<p class="small muted">Всё на этом устройстве станет таким, как в копии. То, что есть сейчас, останется в запасе: вернуть можно здесь же, в настройках.</p>'
+    + '<div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn pri" data-a="copyGo">Заменить</button></div>');
+}
+function copyPut(c) {
+  const old = copyMake();
+  if (!store.set('bak', old)) { toast('Не хватает места в памяти браузера', 3000); return; }
+  for (const k of COPY_KEYS) { if (c.d[k] === undefined) store.del(k); else store.set(k, c.d[k]); }
+  store.set = () => true; // до перезагрузки прежнее состояние уже ничего не запишет
+  location.replace(location.pathname + '?copy=1');
+}
+ACT.copyGo = () => { if (COPY_IN) copyPut(COPY_IN); };
+ACT.copyBack = () => { const c = store.get('bak', null); if (c && c.d) copyRead(JSON.stringify(c)); };
 
 /* ===== js/88-splash-art.js ===== */
 // ===================== Заставка: рисунки =====================
@@ -20966,7 +21075,7 @@ function loadAll() {
 function boot() {
   const params = new URLSearchParams(location.search);
   // после самообновления (?v=) и в проверках (window.__noSplash, ?splash=0) заставки нет
-  const noSplash = window.__noSplash || params.get('splash') === '0' || params.has('v');
+  const noSplash = window.__noSplash || params.get('splash') === '0' || params.has('v') || params.has('copy');
   if (noSplash) { const el = $('#splash'); if (el) el.remove(); SPLASH.done = true; }
   loadAll();
   skinInit();
@@ -20981,6 +21090,7 @@ function boot() {
     history.replaceState(null, '', location.pathname + location.hash);
     setTimeout(() => toast('Игра обновлена'), 300);
   }
+  if (params.has('copy')) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast('Копия загружена'), 300); }
   if (UPD_ON) {
     setTimeout(() => updCheck(true), 1500);
     setInterval(() => { if (document.visibilityState === 'visible') updCheck(); }, 600000);

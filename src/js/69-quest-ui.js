@@ -33,10 +33,10 @@ function mgHubView() {
   setTitle('Слияние');
   const Q = MQ.g, B = MQ.best, hm = mqHeatMax(), h = MQ_HEATS[B.heat - 1], seen = Object.keys(B.ups).length;
   let html = '<div class="places-m"><div class="card mode"><div class="mode-h ' + questSkin() + '" aria-hidden="true"></div><div class="mode-t"><span class="grow">Поход к печи</span>' + (mqWins() ? '<span class="small muted nowrap">побед: ' + mqWins() + '</span>' : '') + '</div>'
-    + '<div class="chap-d">Семь этапов, у каждого своя цель. После этапа выберите одно из трёх усилений. Стихии влияют друг на друга.</div>';
+    + '<div class="chap-d">Семь этапов. Печь просит загадками, стихии влияют друг на друга, а после каждого этапа вы берёте одно из трёх усилений.</div>';
   if (Q) html += '<div class="small" style="margin-bottom:12px">Сейчас: этап ' + (Q.st + 1) + ' из ' + MQ_N + ' — ' + MQ_KINDS[Q.kind].name + (Q.heat > 1 ? ', жар ' + Q.heat : '') + '</div><div class="btns"><button type="button" class="btn" data-a="mqQuitAsk">Закончить</button><button type="button" class="btn pri" data-a="mqResume">Продолжить</button></div>';
   else html += '<div class="heat"><span class="small muted">Жар печи</span>' + MQ_HEATS.map((x, i) => '<button type="button" class="hbtn' + (i + 1 === B.heat ? ' on' : '') + '" data-a="mqHeat" data-h="' + (i + 1) + '"' + (i + 1 > hm ? ' disabled' : '') + ' aria-label="Жар ' + (i + 1) + '">' + (i + 1) + (B.wins[i + 1] ? '<i>✓</i>' : '') + '</button>').join('') + '</div>'
-    + '<div class="small muted" style="margin:0 0 12px"><b style="color:var(--gold2)">' + h.name + '.</b> ' + (B.heat > 1 ? 'Всё, что раньше. ' : '') + h.d + (hm < 5 && B.heat === hm ? ' Победите — откроется жар ' + (hm + 1) + '.' : '') + '</div>'
+    + '<div class="small muted" style="margin:0 0 12px"><b style="color:var(--gold2)">' + h.name + '.</b> ' + (B.heat > 1 ? 'Всё, что раньше. ' : '') + h.d + (hm < 5 && B.heat === hm ? ' Победите — откроется жар\u00a0' + (hm + 1) + '.' : '') + '</div>'
     + '<button type="button" class="btn pri wide" data-a="mqStart">В поход</button>';
   html += '<div class="mode-f"><span class="small muted">' + (B.runs ? 'Походов: ' + B.runs + ' · пройдено этапов: до ' + B.far : 'Один поход — минут пятнадцать') + '</span><button type="button" class="btn sm" data-a="mqBook">Усиления ' + seen + '/' + MQ_UPS.length + '</button></div></div>';
   const G = MG.g, on = G && !G.over && G.n > 0;
@@ -114,8 +114,8 @@ function mqFurn(G) {
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 96V46a44 42 0 0 1 88 0v50z" fill="#4a3a30" stroke="#1a110c" stroke-width="3"/><path d="M18 96V50a32 32 0 0 1 64 0v46z" fill="#1a0c06"/><path class="fl" d="M24 96c-3-20 9-26 11-42 9 8 9 17 9 22 5-12 14-20 13-38 15 12 20 28 19 42 4-4 6-10 5-16 8 10 8 22 3 32z" fill="#ff7a24"/><path class="fl b" d="M38 96c-2-14 8-18 9-28 8 6 9 12 11 17 4-8 7-12 7-19 9 9 13 20 9 30z" fill="#ffc24a"/><path d="M4 96h92" stroke="#8a7464" stroke-width="6"/></svg>' + (w && g.have < g.n ? '<span class="want">' + (g.told && g.told[g.have] ? mgItemMed(w, 'md') : '<span class="med md" style="--c:#e8b85a"><b class="qm"></b></span>') + '</span>' : '');
 }
 function mqTips(G) {
-  return (G.goals.some((g) => g.k === 'make' || g.k === 'feed') ? tipHtml('q4', 'Печь просит загадкой: догадайтесь, что это, и слейте его из трёх элементов поменьше. Коснитесь пергамента — там все просьбы.') : '')
-    || tipHtml('q1', 'Сколько осталось ходов — вверху. Слияние кормит соседей следующей стихии — они растут на ступень. Стихию напротив оно гасит.')
+  return (G.goals.some((g) => g.k === 'make' || g.k === 'feed') ? tipHtml('q4', 'Печь просит загадкой: догадайтесь, что это, и слейте его из трёх элементов помельче.') : '')
+    || tipHtml('q1', 'Слияние кормит соседей следующей стихии — они растут на ступень. А стихию напротив гасит.')
     || (G.kind === 'furn' ? tipHtml('q3', 'Догадались, чего хочет печь, — соберите это рядом с ней. Она проглотит и попросит следующее.') : '')
     || (G.ups.some((id) => MQ_UP[id].tool) ? tipHtml('q2', 'Под полем — ваши инструменты, ход они не тратят. Коснитесь инструмента, потом клетки. Число — сколько раз ещё можно на этом этапе.') : '');
 }
