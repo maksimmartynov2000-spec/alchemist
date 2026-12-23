@@ -1,5 +1,5 @@
 // ===================== Оболочка: вкладки, окна, всплывашки, настройки =====================
-const UI = { tab: 'disc', sheet: null, over: null, touchedAt: 0, back: null };
+const UI = { tab: 'disc', sheet: null, over: null, back: null };
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const ACT = {}; // действия по data-a: ACT[имя](элемент, событие)
@@ -201,7 +201,7 @@ ACT.doReset = (el) => {
 
 // ---------- события ----------
 function bindUI() {
-  document.addEventListener('pointerdown', () => { UI.touchedAt = Date.now(); Sound.unlock(); }, { capture: true, passive: true });
+  document.addEventListener('pointerdown', () => { Sound.unlock(); }, { capture: true, passive: true });
   // фон включается касанием: раньше Safari звук не пустит; палец отпущен — вот это касание
   document.addEventListener('pointerup', () => { if (Ambient.on && !Ambient.timer) Ambient.start(); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Ambient.stop(); else if (Ambient.bus) Ambient.start(); });

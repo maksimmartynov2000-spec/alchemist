@@ -1,5 +1,5 @@
 // Проверка игры в браузере: вид на телефонах и планшетах (обе ориентации), все четыре режима,
-// сохранение после перезагрузки, заставка, самообновление, работа без интернета.
+// сохранение после перезагрузки, заставка, обновление в фоне, работа без интернета.
 // Скриншоты — в .work/check/ (посмотреть глазами).
 // Запуск: node tools/check.js   (нужен Playwright)      node tools/check.js quick — только iPhone 15 и iPad Pro 11
 const { chromium } = require('playwright');
@@ -46,9 +46,12 @@ const on = (p) => PART === p;
 const SITE = path.join(ROOT, '.work', 'site-' + PART);
 fs.mkdirSync(SITE, { recursive: true });
 const SRC = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const put = (build) => fs.writeFileSync(path.join(SITE, 'index.html'), SRC.replace(/(name="app-build" content=")[^"]*/, '$1' + build));
+const SW = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+const putPage = (build) => fs.writeFileSync(path.join(SITE, 'index.html'), SRC.replace(/(name="app-build" content=")[^"]*/, '$1' + build));
+const putSw = (build) => fs.writeFileSync(path.join(SITE, 'sw.js'), SW.replace(/^(const BUILD = ')[^']*/m, '$1' + build));
+const put = (build) => { putPage(build); putSw(build); };
 put(SRC.match(/name="app-build" content="([^"]*)"/)[1]);
-for (const f of ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) fs.copyFileSync(path.join(ROOT, f), path.join(SITE, f));
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) fs.copyFileSync(path.join(ROOT, f), path.join(SITE, f));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
   const p = path.join(SITE, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
@@ -72,7 +75,7 @@ async function layoutOk(page, label, w, h) {
       if (!vis(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
       return parseFloat(getComputedStyle(el).fontSize) < 12;
     }).map((el) => el.className || el.tagName);
-    const btns = [...document.querySelectorAll('button')].filter((b) => vis(b) && !b.closest('#updbar') && !b.disabled)
+    const btns = [...document.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled)
       .filter((b) => { const q = b.getBoundingClientRect(); return q.height < 40 || q.width < 40; }).map((b) => (b.textContent.trim().slice(0, 16) || b.className) + ' ' + Math.round(b.getBoundingClientRect().width) + '×' + Math.round(b.getBoundingClientRect().height));
     // текст не вылезает из своей карточки
     const out = [...document.querySelectorAll('.card, .it, .ing, .rule, .cell, .tile, .pot, .bed, .mk2, .fork, .chips, .loot button')].filter((c) => vis(c) && !c.matches('.cell.fur') && c.scrollWidth > c.clientWidth + 2).map((c) => c.className);
@@ -831,34 +834,97 @@ const midShop = () => {
     await ctx.close();
   }
 
-  // ---------- самообновление ----------
+  // ---------- обновление в фоне ----------
   if (on('upd')) {
+    const V = (n) => '2026-01-0' + n + '·' + String(n).repeat(8);
+    ok((SW.match(/^const BUILD = '([^']*)'/m) || [])[1] === SRC.match(/name="app-build" content="([^"]*)"/)[1], 'метка в index.html и sw.js одна и та же');
+    const inSw = SW.match(/^const FILES = \[(.*?)\];$/ms)[1].match(/'[^']+'/g).map((x) => x.slice(1, -1));
+    const need = [...new Set([...SRC.matchAll(/<link [^>]*href="([^"]+)"/g)].map((m) => m[1]).concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8')).icons.map((x) => x.src.replace(/^\.\//, ''))))];
+    ok(need.every((f) => inSw.includes(f)), 'все файлы сайта есть в списке FILES в sw.js');
+    const vis = (page, s) => page.evaluate((s) => { Object.defineProperty(document, 'visibilityState', { get: () => s, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, s);
+    const build = (page) => page.evaluate(() => window.__upd.build);
+    const got = (page, v) => page.waitForFunction((v) => window.__upd && window.__upd.found === v, v, { timeout: 9000 }).then(() => true, () => false);
+    const now = (page, v) => page.waitForFunction((v) => window.__upd && window.__upd.build === v && SPLASH.done, v, { timeout: 9000 }).then(() => true, () => false);
+    const saves = (page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage[k]])));
+    const calm = (page) => page.waitForFunction(() => !window.appBusy(), null, { timeout: 6000 }).then(() => true, () => false);
+    put(V(1));
     const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
-    await ctx.addInitScript(noSplash);
     const page = await ctx.newPage();
-    put('2026-01-01·aaaaaaaa');
-    await page.goto(url);
-    await page.waitForTimeout(1900);
-    ok(await page.evaluate(() => window.__upd.on && window.__upd.found === null), 'та же сборка — ничего не происходит');
-    put('2026-01-02·bbbbbbbb');
-    await page.evaluate(() => window.__upd.check());
-    await page.waitForFunction(() => window.__upd && window.__upd.build === '2026-01-02·bbbbbbbb', null, { timeout: 6000 }).catch(() => {});
-    ok(await page.evaluate(() => window.__upd.build) === '2026-01-02·bbbbbbbb', 'новая сборка, игрок ничего не делает — обновилось само');
-    ok(!/[?&]v=/.test(page.url()), 'адрес после обновления чистый');
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url + '?splash=0');
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 9000 });
+    ok(await page.evaluate(() => window.__upd.on && !window.__upd.found && window.appUpdated === false), 'обычный запуск, та же сборка — ничего не происходит');
+    await vis(page, 'hidden'); await vis(page, 'visible'); await page.waitForTimeout(300);
+    ok(await build(page) === V(1), 'свернули без новой версии — ничего не изменилось');
+
+    // играем: партия, начатый уровень, утро лавки
+    await page.evaluate(() => { TIPS_SEEN = Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s9 s10 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 m1 m2 m3 m4 q1 q2 q3 q4'.split(' ').map((k) => [k, 1])); store.set('tips', TIPS_SEEN); shopSave(); savePuz(); saveDisc(); saveHome(); });
     await page.click('[data-tab="merge"]'); await page.click('[data-a="mgEndGo"]'); await page.waitForTimeout(150);
     const p = await page.evaluate(() => MG.g.cells.findIndex((x) => !x));
     await page.click(`[data-a="mgTap"][data-p="${p}"]`);
-    const mg = await page.evaluate(() => JSON.stringify(MG.g));
-    put('2026-01-03·cccccccc');
-    await page.evaluate(() => window.__upd.check());
-    await page.waitForTimeout(700);
-    ok(await page.evaluate(() => window.__upd.build) === '2026-01-02·bbbbbbbb', 'игрок играет — не перезагрузилось');
-    ok(await page.isVisible('#updbar'), 'показана плашка «Обновить»');
-    await page.screenshot({ path: path.join(WORK, 'updbar.png') });
-    await page.click('#updbar [data-upd="go"]');
-    await page.waitForFunction(() => window.__upd && window.__upd.build === '2026-01-03·cccccccc', null, { timeout: 6000 }).catch(() => {});
-    ok(await page.evaluate(() => window.__upd.build) === '2026-01-03·cccccccc', 'кнопка «Обновить» — обновилось');
-    ok(await page.evaluate(() => JSON.stringify(MG.g)) === mg && await page.evaluate(() => UI.tab) === 'merge', 'после обновления партия на месте');
+    put(V(2));
+    await page.evaluate(() => { window.__same = 1; window.__upd.check(); });
+    ok(await got(page, V(2)), 'новая версия скачалась, пока играют');
+    await page.waitForTimeout(800);
+    ok(await page.evaluate(() => window.__same === 1) && await build(page) === V(1), 'на глазах не перезагрузилось');
+    ok(await page.evaluate(() => !document.querySelector('#updbar') && document.querySelector('#toast').hidden && !/обновить|новая версия/i.test(document.body.innerText)), 'плашки и надписей об обновлении нет');
+    // открыто окно — ждём
+    await page.click('#abSet'); await page.waitForTimeout(250);
+    await vis(page, 'hidden'); await vis(page, 'visible'); await page.waitForTimeout(400);
+    ok(await page.evaluate(() => window.__same === 1), 'открыто окно — обновление ждёт');
+    await page.click('[data-a="closeSheet"]'); await calm(page);
+    await page.evaluate(() => saveDisc()); const was = await saves(page);
+    await vis(page, 'hidden');
+    ok(await now(page, V(2)), 'свернули — новая версия включилась');
+    ok(await page.evaluate(() => window.appUpdated && !document.querySelector('#splash') && !/app-v/.test(location.href)), 'после обновления без заставки, адрес чистый');
+    ok(await page.evaluate(() => UI.tab === 'merge' && MG.view === 'end') && await saves(page) === was, 'та же партия на экране, сохранения не изменились');
+
+    // каждый экран возвращается таким же: свернули — обновилось — та же картинка
+    const look = () => page.evaluate(() => [document.querySelector('#abTitle').textContent, document.querySelector('#app').innerHTML.replace(/ (in|ov-pop|humm|shake)(?=["\s])/g, ''), Math.round(scrollY)]);
+    const SCREENS = [
+      ['«Открытия»: выбранное вещество, раздел, прокрутка', () => { go('disc'); DUI.cat = 'el'; DUI.sel = ['fire']; render(); scrollTo(0, 60); }],
+      ['«Открытия»: ответ после неудачной пары', () => { go('disc'); DUI.cat = 'all'; DUI.sel = []; for (const s of SUBS.slice(0, 14)) if (!DISC.found.includes(s.id)) DISC.found.push(s.id); saveDisc(); const F = DISC.found; let q; for (const a of F) for (const b of F) if (!q && MAKES && !Object.values(MAKES).flat().some((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a))) q = [a, b]; const r = discMix(DISC, q[0], q[1]); saveDisc(); discShow(r, q[0], q[1]); }],
+      ['«Лавка»: котёл с ингредиентом', () => { go('shop'); shopGo('lab'); const k = Object.keys(SHOP.inv).find((x) => SHOP.inv[x] > 0); if (k) SHOP.pot = [k]; saveShop(); render(); }],
+      ['«Лавка»: наука, прокрутка', () => { shopGo('sci'); scrollTo(0, 500); }],
+      ['«Головоломки»: начатый уровень', () => { go('puz'); puzStart(1); render(); }],
+      ['«Слияние»: поход, взят инструмент', () => { go('merge'); MQ.g = mqNew(1); MQ.g.ups.push('tongs'); mgGo('run'); MQ.ask = 1; render(); }],
+      ['«Дом мастера»: комната', () => { HOME.intro = 1; saveHome(); go('home'); HM.room = 'cab'; render(); scrollTo(0, 80); }],
+    ];
+    let n = 2;
+    for (const [name, set] of SCREENS) {
+      await page.evaluate(set); await page.waitForTimeout(100);
+      if (!ok(await calm(page), name + ': не занято')) { await page.evaluate(() => { if (UI.over) closeOverSilently(); DUI.sel = []; }); }
+      put(V(++n)); await page.evaluate(() => { window.__upd.check(); });
+      ok(await got(page, V(n)), name + ': новая версия скачалась');
+      await page.evaluate(() => { document.querySelector('#toast').hidden = true; });
+      await page.evaluate(() => saveDisc()); const a = await look(), s0 = await saves(page);
+      // не успела, пока свёрнута, — включится при возвращении
+      await vis(page, n % 2 ? 'hidden' : 'visible');
+      ok(await now(page, V(n)), name + ': обновилось');
+      await page.waitForTimeout(150);
+      const b = await look();
+      ok(a[0] === b[0] && a[1] === b[1], name + ': экран тот же' + (a[0] !== b[0] ? ` (${a[0]} → ${b[0]})` : a[1] !== b[1] ? (() => { let i = 0; while (a[1][i] === b[1][i]) i++; return ' — ' + a[1].slice(i - 60, i + 60) + ' → ' + b[1].slice(i - 60, i + 60); })() : ''));
+      ok(Math.abs(a[2] - b[2]) < 3, `${name}: прокрутка та же (${a[2]} → ${b[2]})`);
+      ok(await saves(page) === s0, name + ': сохранения не изменились');
+    }
+    // ход ещё доигрывается; решённый уровень, итог которого не показан; незнакомый экран
+    ok(await page.evaluate(() => { MG.busy = true; const x = window.appBusy(); MG.busy = false; return x && !window.appBusy(); }), 'ход доигрывается — обновление ждёт');
+    ok(await page.evaluate(() => { const L = 1, l = puzLevel(L), old = PUZ.cur; puzStart(L, true); PUZ.cur.s.inv[l.target] = l.goalN; const x = puzWon(l, PUZ.cur.s) ? window.appBusy() : 'не решён'; PUZ.cur = old; return x; }) === true, 'уровень решён, итог не показан — обновление ждёт');
+    ok(await page.evaluate(() => { window.appScreen.restore({ tab: 'x', disc: { sel: ['нет'], cat: 'нет', res: { res: 'new', out: 'нет' } }, shop: { view: 'нет' }, quest: { arm: 'нет' }, home: { room: 'нет', from: 'нет' }, y: 1 }); const r = !!document.querySelector('#app').innerHTML; go('disc'); go('shop'); go('home'); return r; }), 'незнакомый экран не ломает игру');
+    await page.goto(url); await page.waitForTimeout(200);
+    ok(await page.evaluate(() => window.appUpdated === false && !!document.querySelector('#splash')), 'обычный запуск после обновления — снова с заставкой');
+    // свернули на заставке — ждём
+    put(V(n + 1)); await page.evaluate(() => { window.__same = 1; window.__upd.check(); }); await got(page, V(n + 1));
+    await vis(page, 'hidden'); await vis(page, 'visible'); await page.waitForTimeout(400);
+    ok(await page.evaluate(() => window.__same === 1), 'идёт заставка — обновление ждёт');
+    // закрыли и открыли заново: новая версия сразу, с заставкой
+    await page.close(); const p2 = await ctx.newPage(); p2.on('pageerror', (e) => errs.push(e.message));
+    await p2.goto(url);
+    ok(await build(p2) === V(n + 1) && await p2.evaluate(() => window.appUpdated === false && !!document.querySelector('#splash')), 'открыли заново — новая версия');
+    // выкладка не закончена: sw.js новый, страница прежняя
+    await p2.goto(url + '?splash=0'); putSw(V(9) + 'x'); await p2.evaluate(() => window.__upd.check()); await p2.waitForTimeout(1200);
+    ok(await p2.evaluate(() => !window.__upd.found), 'страница и sw.js разных версий — такая копия не принята');
+    ok(errs.length === 0, 'ошибок нет: ' + errs.join(' | '));
     await ctx.close();
     put(SRC.match(/name="app-build" content="([^"]*)"/)[1]);
   }
@@ -1019,7 +1085,6 @@ const midShop = () => {
     const page = await ctx.newPage();
     const lurl = url.replace('127.0.0.1', 'localhost');
     await page.goto(lurl);
-    await page.evaluate(() => navigator.serviceWorker.register('sw.js'));
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload(); await page.waitForTimeout(500);
     await ctx.setOffline(true);
