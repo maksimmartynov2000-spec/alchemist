@@ -11,7 +11,7 @@ function mgItemMed(it, cls) {
 }
 function mgTier(it) {
   if (typeof it.c !== 'number') return '';
-  return '<span class="tier" style="color:' + MG_CHAINS[it.c].c + '">' + '<i></i>'.repeat(it.t + 1) + '</span>';
+  return '<span class="tier' + (it.t > 3 ? ' g' : it.t > 1 ? ' s' : '') + '">' + (it.t + 1) + '</span>';
 }
 // Клетки, где текущий элемент сразу даст слияние (или куда можно бросить Тигель)
 function mgHints(G) {

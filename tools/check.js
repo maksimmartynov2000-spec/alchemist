@@ -85,7 +85,7 @@ async function layoutOk(page, label, w, h) {
     for (const R of root) {
       const tw = document.createTreeWalker(R, NodeFilter.SHOW_TEXT); let n;
       while ((n = tw.nextNode())) {
-        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .iv .lf, .inf, .tn i, .tn .ck, .tile .dot, .tool > i, .fw i, .hbtn i')) continue; // значок-счётчик поверх рисунка — так и задумано
+        const el = n.parentElement; if (!n.textContent.trim() || !vis(el) || el.closest('svg') || el.matches('.iv .n, .iv .lf, .inf, .cell .tier, .tn i, .tn .ck, .tile .dot, .tool > i, .fw i, .hbtn i')) continue; // значок-счётчик поверх рисунка — так и задумано
         const g = document.createRange(); g.selectNodeContents(n);
         for (const q of g.getClientRects()) { const c = clip(el, q); if (!c) continue; const pad = (q.height) * 0.2; B.push({ el, l: c.l, r: c.r, t: c.t + pad, b: c.b - pad, x: n.textContent.trim().slice(0, 18), txt: 1 });
           const bt = el.closest('button, .pill, .req'); if (bt) { const z = bt.getBoundingClientRect(); if ((q.left < z.left - 1 || q.right > z.right + 1) && !bt.matches('.tn')) inn.push(n.textContent.trim().slice(0, 20)); } }
@@ -696,6 +696,12 @@ const midShop = () => {
     ok(await page.evaluate(() => JSON.stringify(MG.g)) === mg1, 'после перезагрузки поле слияния на месте');
     ok(await page.evaluate(() => UI.tab) === 'merge', 'после перезагрузки открыт тот же режим');
     // сброс режима — через подтверждение
+    // тихий фон: звучит после касания, выключатель свой и запоминается, «Звук» не трогает
+    ok(await page.evaluate(() => Ambient.on && !Ambient.timer), 'фон: до касания молчит');
+    await page.click('#abSet'); await page.waitForTimeout(300); ok(await page.evaluate(() => !!Ambient.timer), 'фон: начался с касания');
+    await page.click('[data-a="toggleAmb"]');
+    ok(await page.evaluate(() => !Ambient.on && !Ambient.timer && Sound.on && store.get('amb', true) === false), 'фон: выключен отдельно от звука');
+    await page.click('[data-a="toggleAmb"]'); ok(await page.evaluate(() => Ambient.on && !!Ambient.timer), 'фон: снова включён'); await page.click('[data-a="closeSheet"]'); await page.waitForTimeout(200);
     await page.click('#abSet'); await page.waitForTimeout(300);
     await page.click('[data-a="askReset"][data-m="disc"]').catch(() => {}); await page.waitForTimeout(300);
     const can = await page.$('[data-a="doReset"]');

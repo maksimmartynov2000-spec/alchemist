@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·39c6548c">
-<meta name="app-version" content="22">
+<meta name="app-build" content="2026-12-24·be61fccf">
+<meta name="app-version" content="23">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -642,8 +642,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 /* чем выше ступень, тем богаче оправа: медь → серебро → золото с сиянием */
 .med.mid{background:radial-gradient(70% 50% at 50% 100%,color-mix(in srgb,var(--c) 78%,transparent),transparent) padding-box,radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--c) 48%,#241812),#130b08 82%) padding-box,linear-gradient(145deg,#fff,#aab4be 30%,#5c6670 58%,#e4eaf0 82%,#5c6670) border-box}
 .med.top{color:#fff;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--c) 80%,#fff),color-mix(in srgb,var(--c) 58%,#1a0f0a) 78%) padding-box,linear-gradient(145deg,#fff6d0,#e8b050 30%,#8f5a18 58%,#ffe6a0 82%,#a86a20) border-box;box-shadow:0 0 20px color-mix(in srgb,var(--c) 70%,transparent),0 3px 7px rgba(0,0,0,.5)}
-.cell .tier{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
-.cell .tier i{width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 0 1px rgba(0,0,0,.75)}
+.cell .tier{position:absolute;bottom:-1px;right:-1px;min-width:19px;height:19px;border-radius:99px;display:grid;place-items:center;font:800 13px/1 var(--f-body);color:#ffe6cc;background:linear-gradient(180deg,#9a5c34,#5e351b);box-shadow:0 0 0 1.500px #1a0f08,inset 0 1px 0 rgba(255,220,170,.4);pointer-events:none}
+.cell .tier.s{color:#1c2228;background:linear-gradient(180deg,#eef3f7,#93a0ac)}.cell .tier.g{color:#3a2206;background:linear-gradient(180deg,#fff0b8,#e2a63c)}
 .cell.can{background:radial-gradient(circle at 50% 50%,#7a5522,#33200f 80%);box-shadow:inset 0 0 0 1.500px rgba(255,215,138,.8),0 0 12px rgba(255,190,90,.35)}
 .cell.burn{box-shadow:inset 0 0 0 1.500px rgba(255,125,108,.75),inset 0 3px 7px rgba(0,0,0,.8)}
 .mg-name{text-align:center;font-size:14px;color:#d8c8ae;text-shadow:0 1px 3px #000;min-height:20px;margin:8px 0 4px}
@@ -889,6 +889,24 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
   .sp-rec{min-width:260px;font-size:17px}.sp-title{font-size:46px}.sp-sub{font-size:13.5px;letter-spacing:.02em}
 }
 @media (prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}.ov-glow::before{animation:none}}
+
+/* ---------- планшет: крупнее буквы и рисунки, меньше пустоты ---------- */
+.shop2>div+div>.brew{margin-top:12px}@media (min-width:900px){.shop2>div+div>.brew{margin-top:0}}
+@media (min-width:700px) and (min-height:700px){
+  body{font-size:18px}.small{font-size:15.5px}.btn{font-size:17px}.btn.sm{font-size:16px}.btn.big{font-size:19px}.chip{font-size:16px}.tab{font-size:14px}.tab .ico{width:28px;height:28px}.ab-title{font-size:23px}
+  .tip-t{font-size:16.5px}.rid-k{font-size:14px}.rid-t,.ask .rid-t{font-size:18.5px}.page-p{font-size:18.5px}.lab-hint{font-size:15px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.it .nm{font-size:14.5px}.cab .it .med{--s:64px}.cab .it,.cab .fl{background-position:0 73px}
+  .tile{min-height:134px}.tile .med{--s:60px}.tile b{font-size:16.5px}.tile small{font-size:13.5px}.nw{font-size:16.5px}
+  .stock{grid-template-columns:repeat(auto-fill,minmax(114px,1fr))}.itm{min-height:114px}.itm .med{--s:62px}.itm .nm{font-size:14.5px}.itm .tg{font-size:13px}
+  .cust .med.lg{--s:94px}.cust .q{font-size:20px}.cust .q.ans{font-size:18px}.sees{font-size:19.5px}.letter{font-size:18.5px}.say2{font-size:17.5px}.pot b,.rx,.ing .nm{font-size:16.5px}
+  .rule{min-height:78px}.rule .nm{font-size:14.5px}.rules:not(.mini) .rule .med.sm{--s:52px}.rule .pc{max-width:100px}.blot{width:56px;height:56px}
+  .iv{width:86px}.iv .nm{font-size:14px}.iv .med.md{--s:62px}.iv .ring{width:62px;height:62px}.table .iv{width:86px}.ask .med{--s:52px}.tw .med.md{--s:58px}
+  .chap-d{font-size:16px}.chap-t{font-size:22px}.lv{width:62px;min-height:62px;font-size:20px}.goal .t{font-size:23px}
+  .mg-name{font-size:16px}.mg-next .med.lg{--s:72px}.mg-next .now{font-size:14px}.cell .tier{min-width:23px;height:23px;font-size:15px}
+}
+@media (min-width:900px) and (min-height:700px) and (orientation:landscape){#app{max-width:1180px}.puz2{grid-template-columns:400px 1fr}.disc{grid-template-columns:430px minmax(0,1fr)}}
+@media (min-width:900px) and (max-width:1179px) and (min-height:700px) and (orientation:landscape){.puz2{grid-template-columns:350px 1fr}.puz2 .btn.sm{padding:8px 10px}.rule .nm{font-size:13px}.rules:not(.mini) .rule{gap:5px;padding-inline:8px}.rules.mini .rule{gap:5px;padding-inline:7px}}
+@media (min-width:700px) and (min-height:900px) and (orientation:portrait){.board,.mq .board{--cell:min(104px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 372px)/7)))}.mq.tl .board{--cell:min(104px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 462px)/7)))}}
 </style>
 </head>
 <body>
@@ -1708,6 +1726,8 @@ const Sound = {
     if (this.ctx || typeof window === 'undefined') return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    // «ambient»: не перебивает чужую музыку и молчит в режиме «Без звука»
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* нет — и не надо */ }
     try { this.ctx = new AC(); } catch (e) { this.ctx = null; }
   },
   // один тон: частота (или [от, до]), длительность, форма, громкость, задержка
@@ -1752,6 +1772,68 @@ const Sound = {
   },
 };
 const sfx = (n) => Sound.play(n);
+
+/* ===== js/16-ambient.js ===== */
+// ===================== Тихий фон: огонь в печи, бульканье, ночь за окном (Web Audio, без файлов и без музыки) =====================
+// Свой выключатель в настройках (alc:amb), от «Звука» не зависит. Начинается с первого касания, молчит, пока игра свёрнута.
+// Громкость каждого слоя своя в каждом режиме: в «Слиянии» и доме слышнее огонь, в «Открытиях» — котёл, в «Лавке» — ночь.
+const AMB_MIX = { disc: [0.5, 1, 0.5], shop: [0.55, 0.35, 0.9], puz: [0.45, 0.4, 0.7], merge: [1, 0.25, 0.35], home: [0.9, 0.1, 0.9] };
+const Ambient = {
+  on: true, bus: null, lay: null, timer: 0, tab: 'disc', next: [0, 0, 0],
+  // шум: один раз на 4 секунды, дальше по кругу; концы сведены, чтобы не щёлкало
+  noise(c) {
+    const n = Math.floor(c.sampleRate * 4), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), f = Math.floor(n / 8);
+    let v = 0;
+    for (let i = 0; i < n; i++) { v = (v + 0.03 * (Math.random() * 2 - 1)) / 1.03; d[i] = v * 6; }
+    for (let i = 0; i < f; i++) { const k = i / f; d[n - f + i] = d[n - f + i] * (1 - k) + d[i] * k; }
+    const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = f / c.sampleRate; s.loopEnd = 4;
+    return s;
+  },
+  start() {
+    if (!this.on || typeof document === 'undefined' || document.hidden) return;
+    Sound.unlock();
+    const c = Sound.ctx;
+    if (!c) return;
+    if (c.state !== 'running') { const p = c.resume(); if (p && p.catch) p.catch(() => {}); }
+    if (!this.bus) {
+      this.bus = c.createGain(); this.bus.gain.value = 0.0001; this.bus.connect(c.destination);
+      this.lay = [0, 1, 2].map(() => { const g = c.createGain(); g.gain.value = 0; g.connect(this.bus); return g; });
+      const src = this.noise(c), band = (type, f, q, vol, to) => { const x = c.createBiquadFilter(), g = c.createGain(); x.type = type; x.frequency.value = f; x.Q.value = q; g.gain.value = vol; src.connect(x); x.connect(g); g.connect(to); return [x, g]; };
+      band('lowpass', 220, 0.4, 0.16, this.lay[0]); // гул печи
+      const [wf, wg] = band('bandpass', 420, 0.8, 0.1, this.lay[2]); // ветер: медленно то сильнее, то тише
+      const lfo = c.createOscillator(), a = c.createGain(), b = c.createGain();
+      lfo.frequency.value = 0.07; a.gain.value = 130; b.gain.value = 0.055; lfo.connect(a); a.connect(wf.frequency); lfo.connect(b); b.connect(wg.gain); lfo.start(); src.start();
+    }
+    this.mix(this.tab);
+    this.bus.gain.setTargetAtTime(0.5, c.currentTime, 1.2);
+    if (!this.timer) { this.next = [0, 0.8, 4].map((x) => c.currentTime + x); this.timer = setInterval(() => this.tick(), 700); }
+  },
+  stop() {
+    clearInterval(this.timer); this.timer = 0;
+    const c = Sound.ctx;
+    if (this.bus && c) { this.bus.gain.cancelScheduledValues(c.currentTime); this.bus.gain.setTargetAtTime(0.0001, c.currentTime, 0.15); }
+  },
+  mix(tab) {
+    this.tab = tab;
+    if (this.lay) this.lay.forEach((g, i) => g.gain.setTargetAtTime((AMB_MIX[tab] || AMB_MIX.disc)[i], Sound.ctx.currentTime, 0.8));
+  },
+  // короткий звук в слое: частота от → до
+  blip(l, f0, f1, dur, vol, at, type) {
+    const c = Sound.ctx, o = c.createOscillator(), g = c.createGain(), t = Math.max(at, c.currentTime);
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.lay[l]); o.start(t); o.stop(t + dur + 0.02);
+  },
+  tick() {
+    const c = Sound.ctx, R = Math.random;
+    if (!c || c.state !== 'running') return;
+    const till = c.currentTime + 1;
+    for (let i = 0; i < 3; i++) if (this.next[i] < c.currentTime - 2) this.next[i] = c.currentTime;
+    while (this.next[0] < till) { const f = 900 + R() * 2600; this.blip(0, f, f * 0.4, 0.012 + R() * 0.02, 0.02 + R() * 0.05, this.next[0], 'triangle'); this.next[0] += R() < 0.3 ? 0.04 + R() * 0.1 : 0.25 + R() * 1.1; } // потрескивает
+    while (this.next[1] < till) { const f = 170 + R() * 190; this.blip(1, f, f * (1.7 + R() * 0.7), 0.07 + R() * 0.07, 0.03 + R() * 0.04, this.next[1]); this.next[1] += R() < 0.35 ? 0.12 + R() * 0.16 : 0.9 + R() * 2.4; } // булькает
+    while (this.next[2] < till) { const n = 3 + Math.floor(R() * 3), v = 0.006 + R() * 0.008; for (let k = 0; k < n; k++) this.blip(2, 3900, 3800, 0.035, v, this.next[2] + k * 0.075); this.next[2] += 2.5 + R() * 6; } // сверчок
+  },
+};
 
 /* ===== js/20-disc.js ===== */
 // ===================== «Открытия»: движок =====================
@@ -18659,6 +18741,7 @@ function render() {
   const t = TABS[UI.tab];
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
   t.render();
+  Ambient.mix(UI.tab);
   bgUpdate();
   homeCheck();
   typo($('#app'));
@@ -18802,6 +18885,7 @@ function openSettings() {
   const reset = (id, label) => '<div class="set-row"><div class="grow">' + label + '</div><button type="button" class="btn sm danger" data-a="askReset" data-m="' + id + '">Сбросить</button></div>';
   openSheet('Настройки',
     sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
+    + sw('toggleAmb', Ambient.on, 'Тихий фон', 'Огонь в печи, бульканье, ночь за окном. Без музыки.')
     + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
     + copyRowsHtml() + '<div class="h-sec">Начать заново</div>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)') + reset('home', 'Дом мастера (подарки второй раз не придут)')
@@ -18816,6 +18900,14 @@ ACT.toggleSound = (el) => {
   el.classList.toggle('on', Sound.on);
   el.setAttribute('aria-pressed', Sound.on);
   if (Sound.on) sfx('clink');
+};
+ACT.toggleAmb = (el) => {
+  Ambient.on = !Ambient.on;
+  store.set('amb', Ambient.on);
+  el.classList.toggle('on', Ambient.on);
+  el.setAttribute('aria-pressed', Ambient.on);
+  if (Ambient.on) Ambient.start(); else Ambient.stop();
+  sfx('tap');
 };
 const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
 ACT.askReset = (el) => {
@@ -18837,6 +18929,9 @@ ACT.doReset = (el) => {
 // ---------- события ----------
 function bindUI() {
   document.addEventListener('pointerdown', () => { UI.touchedAt = Date.now(); Sound.unlock(); }, { capture: true, passive: true });
+  // фон включается касанием: раньше Safari звук не пустит; палец отпущен — вот это касание
+  document.addEventListener('pointerup', () => { if (Ambient.on && !Ambient.timer) Ambient.start(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Ambient.stop(); else if (Ambient.bus) Ambient.start(); });
   $('#tabbar').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { sfx('tap'); go(b.dataset.tab); } });
   $('#veil').addEventListener('click', closeSheet);
   $('#over').addEventListener('click', (e) => { if (!e.target.closest('[data-a]') && !UI.overLock) closeOver(); });
@@ -20249,9 +20344,9 @@ function shopDayHtml(S) {
     + (S.brew ? '' : '<div class="btns two">' + btn('shopAskGo', 'Расспросить', { off: !!o.asked || o.pat <= 1 }) + btn('shopSkipGo', 'Отказать', { cls: 'ghost' }) + '</div>') + '</div>'
     // пока выбирают ингредиенты, просьба остаётся на виду: полоска выезжает из-за котла, когда посетитель уехал вверх
     + (S.brew ? '' : '<button type="button" class="askbar" data-a="shopTop" aria-label="К посетителю">' + faceMed(F ? o.folk : C.name, C.c, 'sm') + '<span>' + esc(o.core) + '</span></button>')
-    + '<div class="card brew' + (S.brew ? '' : ' cbar') + '">' + shopCauldHtml(S) + '</div>'
+    + (S.brew ? '' : '<div class="card brew cbar">' + shopCauldHtml(S) + '</div>')
     + (S.brew || !S.shelf.length ? '' : '<div class="card shelfc"><div class="row" style="margin-bottom:6px"><b class="grow">Полка</b><span class="small muted">коснитесь, чтобы предложить</span></div>' + potionsHtml(S, 'shopFromShelf') + '</div>')
-    + '</div><div>' + (S.brew ? '' : '<div class="h-sec stk-h"><span class="grow">Запасы</span>' + (S.shelf.length ? btn('shopShelf', 'Полка<small>' + S.shelf.length + '</small>', { cls: 'sm toshelf' }) : '') + btn('shopLog', 'Журнал', { cls: 'sm' }) + btn('shopMarket', 'Рынок', { cls: 'sm' }) + '</div>' + shopShelfHtml(S, true)) + '</div></div>';
+    + '</div><div>' + (S.brew ? '<div class="card brew">' + shopCauldHtml(S) + '</div>' : '<div class="h-sec stk-h"><span class="grow">Запасы</span>' + (S.shelf.length ? btn('shopShelf', 'Полка<small>' + S.shelf.length + '</small>', { cls: 'sm toshelf' }) : '') + btn('shopLog', 'Журнал', { cls: 'sm' }) + btn('shopMarket', 'Рынок', { cls: 'sm' }) + '</div>' + shopShelfHtml(S, true)) + '</div></div>';
 }
 // чем кончилось: слова посетителя, плата и что вы узнали
 function shopFinHtml(S, o, F, C, head) {
@@ -20978,7 +21073,7 @@ function mgItemMed(it, cls) {
 }
 function mgTier(it) {
   if (typeof it.c !== 'number') return '';
-  return '<span class="tier" style="color:' + MG_CHAINS[it.c].c + '">' + '<i></i>'.repeat(it.t + 1) + '</span>';
+  return '<span class="tier' + (it.t > 3 ? ' g' : it.t > 1 ? ' s' : '') + '">' + (it.t + 1) + '</span>';
 }
 // Клетки, где текущий элемент сразу даст слияние (или куда можно бросить Тигель)
 function mgHints(G) {
@@ -22033,6 +22128,7 @@ function loadAll() {
   questLoad();
   HOME = homeSanitize(store.get('home', null));
   Sound.on = store.get('sound', true) !== false;
+  Ambient.on = store.get('amb', true) !== false;
   const t = store.get('tips', {});
   TIPS_SEEN = t && typeof t === 'object' ? t : {};
   if (s && s.v !== 3) for (const k of ['s7', 's10', 's11', 'k1', 'l1', 'w1', 'b2', 'u2']) delete TIPS_SEEN[k]; // подсказки прежней лавки говорили о другом

@@ -7,6 +7,8 @@ const Sound = {
     if (this.ctx || typeof window === 'undefined') return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    // «ambient»: не перебивает чужую музыку и молчит в режиме «Без звука»
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* нет — и не надо */ }
     try { this.ctx = new AC(); } catch (e) { this.ctx = null; }
   },
   // один тон: частота (или [от, до]), длительность, форма, громкость, задержка
