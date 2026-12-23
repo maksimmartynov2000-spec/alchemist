@@ -141,6 +141,9 @@ const LOOKS = {
   'Северин': 's:0 o:1 h:#8f8478 hs:mid b:goat w:#3a4a52 x:glass',
   'Лея': 's:0 f:1 h:#a2562a hs:long hat:band hc:#e8b85a w:#a8453a x:freck',
   // гости с историями
+  bruno: 's:0 o:1 h:#b8ae9e hs:mid b:mus hat:beret hc:#4a5a4a w:#6a4a34 x:glass',
+  ustinya: 's:1 f:1 h:#a8622a hs:bun w:#6f6a3a x:feather,freck',
+  darina: 's:1 f:1 o:1 h:#8a7a6a hs:bun hat:band hc:#3a78b8 w:#7fa8c0',
   aglaya: 's:0 f:1 o:1 h:#cfc6ba hs:fr hat:scarf hc:#3f7a4a w:#5a7a3c x:leaf',
   tishka: 's:0 h:#e08a3a hs:messy hat:cap hc:#8a5a34 w:#b87a3a x:freck',
   prohor: 's:2 h:#2a1c14 hs:bald b:full w:#4a3a30 x:apron',
