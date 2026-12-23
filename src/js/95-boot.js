@@ -95,6 +95,7 @@ function loadAll() {
   questLoad();
   HOME = homeSanitize(store.get('home', null));
   Sound.on = store.get('sound', true) !== false;
+  Ambient.on = store.get('amb', true) !== false;
   const t = store.get('tips', {});
   TIPS_SEEN = t && typeof t === 'object' ? t : {};
   if (s && s.v !== 3) for (const k of ['s7', 's10', 's11', 'k1', 'l1', 'w1', 'b2', 'u2']) delete TIPS_SEEN[k]; // подсказки прежней лавки говорили о другом

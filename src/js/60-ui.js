@@ -14,6 +14,7 @@ function render() {
   const t = TABS[UI.tab];
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === UI.tab));
   t.render();
+  Ambient.mix(UI.tab);
   bgUpdate();
   homeCheck();
   typo($('#app'));
@@ -157,6 +158,7 @@ function openSettings() {
   const reset = (id, label) => '<div class="set-row"><div class="grow">' + label + '</div><button type="button" class="btn sm danger" data-a="askReset" data-m="' + id + '">Сбросить</button></div>';
   openSheet('Настройки',
     sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
+    + sw('toggleAmb', Ambient.on, 'Тихий фон', 'Огонь в печи, бульканье, ночь за окном. Без музыки.')
     + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
     + copyRowsHtml() + '<div class="h-sec">Начать заново</div>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)') + reset('home', 'Дом мастера (подарки второй раз не придут)')
@@ -171,6 +173,14 @@ ACT.toggleSound = (el) => {
   el.classList.toggle('on', Sound.on);
   el.setAttribute('aria-pressed', Sound.on);
   if (Sound.on) sfx('clink');
+};
+ACT.toggleAmb = (el) => {
+  Ambient.on = !Ambient.on;
+  store.set('amb', Ambient.on);
+  el.classList.toggle('on', Ambient.on);
+  el.setAttribute('aria-pressed', Ambient.on);
+  if (Ambient.on) Ambient.start(); else Ambient.stop();
+  sfx('tap');
 };
 const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
 ACT.askReset = (el) => {
@@ -192,6 +202,9 @@ ACT.doReset = (el) => {
 // ---------- события ----------
 function bindUI() {
   document.addEventListener('pointerdown', () => { UI.touchedAt = Date.now(); Sound.unlock(); }, { capture: true, passive: true });
+  // фон включается касанием: раньше Safari звук не пустит; палец отпущен — вот это касание
+  document.addEventListener('pointerup', () => { if (Ambient.on && !Ambient.timer) Ambient.start(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Ambient.stop(); else if (Ambient.bus) Ambient.start(); });
   $('#tabbar').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { sfx('tap'); go(b.dataset.tab); } });
   $('#veil').addEventListener('click', closeSheet);
   $('#over').addEventListener('click', (e) => { if (!e.target.closest('[data-a]') && !UI.overLock) closeOver(); });

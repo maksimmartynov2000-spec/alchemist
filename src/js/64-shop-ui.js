@@ -211,9 +211,9 @@ function shopDayHtml(S) {
     + (S.brew ? '' : '<div class="btns two">' + btn('shopAskGo', 'Расспросить', { off: !!o.asked || o.pat <= 1 }) + btn('shopSkipGo', 'Отказать', { cls: 'ghost' }) + '</div>') + '</div>'
     // пока выбирают ингредиенты, просьба остаётся на виду: полоска выезжает из-за котла, когда посетитель уехал вверх
     + (S.brew ? '' : '<button type="button" class="askbar" data-a="shopTop" aria-label="К посетителю">' + faceMed(F ? o.folk : C.name, C.c, 'sm') + '<span>' + esc(o.core) + '</span></button>')
-    + '<div class="card brew' + (S.brew ? '' : ' cbar') + '">' + shopCauldHtml(S) + '</div>'
+    + (S.brew ? '' : '<div class="card brew cbar">' + shopCauldHtml(S) + '</div>')
     + (S.brew || !S.shelf.length ? '' : '<div class="card shelfc"><div class="row" style="margin-bottom:6px"><b class="grow">Полка</b><span class="small muted">коснитесь, чтобы предложить</span></div>' + potionsHtml(S, 'shopFromShelf') + '</div>')
-    + '</div><div>' + (S.brew ? '' : '<div class="h-sec stk-h"><span class="grow">Запасы</span>' + (S.shelf.length ? btn('shopShelf', 'Полка<small>' + S.shelf.length + '</small>', { cls: 'sm toshelf' }) : '') + btn('shopLog', 'Журнал', { cls: 'sm' }) + btn('shopMarket', 'Рынок', { cls: 'sm' }) + '</div>' + shopShelfHtml(S, true)) + '</div></div>';
+    + '</div><div>' + (S.brew ? '<div class="card brew">' + shopCauldHtml(S) + '</div>' : '<div class="h-sec stk-h"><span class="grow">Запасы</span>' + (S.shelf.length ? btn('shopShelf', 'Полка<small>' + S.shelf.length + '</small>', { cls: 'sm toshelf' }) : '') + btn('shopLog', 'Журнал', { cls: 'sm' }) + btn('shopMarket', 'Рынок', { cls: 'sm' }) + '</div>' + shopShelfHtml(S, true)) + '</div></div>';
 }
 // чем кончилось: слова посетителя, плата и что вы узнали
 function shopFinHtml(S, o, F, C, head) {
