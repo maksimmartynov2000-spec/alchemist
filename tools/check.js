@@ -20,7 +20,7 @@ if (!PART) {
   const { spawn } = require('child_process');
   fs.rmSync(WORK, { recursive: true, force: true });
   fs.mkdirSync(WORK, { recursive: true });
-  const queue = ['play', 'splash', ...(QUICK ? DEVICES.slice(0, 3) : DEVICES).map((d) => 'look-' + d[0]), 'tips', 'upd', 'offline'];
+  const queue = ['play', 'splash', ...(QUICK ? DEVICES.slice(0, 3) : DEVICES).map((d) => 'look-' + d[0]), 'tips', 'handy', 'levels', 'upd', 'offline'];
   let bad = 0, run = 0;
   const next = () => {
     while (run < 4 && queue.length) {
@@ -45,8 +45,10 @@ const on = (p) => PART === p;
 // копия сайта во временной папке: в ней меняем метку, чтобы изобразить «вышла новая версия»
 const SITE = path.join(ROOT, '.work', 'site-' + PART);
 fs.mkdirSync(SITE, { recursive: true });
-const SRC = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const SW = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+// --src=папка — проверить не эту версию, а другую (index.html и sw.js из папки): так видно, что новая проверка ловит прежнюю ошибку
+const FROM = (process.argv.find((a) => a.startsWith('--src=')) || '').slice(6) || ROOT;
+const SRC = fs.readFileSync(path.join(FROM, 'index.html'), 'utf8');
+const SW = fs.readFileSync(path.join(FROM, 'sw.js'), 'utf8');
 const putPage = (build) => fs.writeFileSync(path.join(SITE, 'index.html'), SRC.replace(/(name="app-build" content=")[^"]*/, '$1' + build));
 const putSw = (build) => fs.writeFileSync(path.join(SITE, 'sw.js'), SW.replace(/^(const BUILD = ')[^']*/m, '$1' + build));
 const put = (build) => { putPage(build); putSw(build); };
@@ -399,6 +401,8 @@ const midShop = () => {
     await page.evaluate(() => { SUI.view = 'hub'; render(); });
     await page.evaluate(() => { shopOpen(SHOP); render(); window.scrollTo(0, 500); }); await page.waitForTimeout(200);
     await layoutOk(page, `${name} день, середина игры`, w, h); await shot('s-day');
+    // подсказка прочитана: на невысоком экране, пока она висит, котёл нарочно не держится
+    await page.evaluate(() => { TIPS_SEEN.s10 = 1; render(); window.scrollTo(0, 500); });
     if (h > 560) ok(await page.evaluate(() => { const q = document.querySelector('.cbar').getBoundingClientRect(); return q.top >= 50 && q.top < 200; }), `${name}: котёл остаётся на экране при прокрутке запасов`);
     // результат варки, ответ «не то», карточки исхода: самые длинные тексты
     await page.evaluate(() => { const o = shopCur(SHOP), s = SITS.slice().sort((a, b) => b.t.length - a.t.length)[0]; o.folk = null; o.who = CUSTOMERS.findIndex((c) => sitFits(s, c)); o.sit = s.id; o.core = o.txt = sayFor(s, s.t, CUSTOMERS[o.who].f); o.pat = 3; o.hint = failText(s, { k: 'wrong', e: 'sny' }, seedRnd(3), 0); o.news = ['son']; render(); window.scrollTo(0, 0); }); await page.waitForTimeout(200);
@@ -559,7 +563,7 @@ const midShop = () => {
         for (const id of st) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
         const first = !cooked; cooked = true;
         if (first) ok(!(await page.$('.sees, .sees1')), 'лавка: до варки ничего не подсказано');
-        await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
+        await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(700);
         if (first) ok(await page.isVisible('.sees') && /зелье/.test(await page.textContent('.res-top')) && !/\d/.test(await page.textContent('.sees')), 'лавка: после варки видно, что вышло, и без чисел');
         await page.click('[data-a="shopOfferGo"]'); await page.waitForTimeout(200);
         ok(await page.isVisible('.fin.ok, .fin.took'), 'лавка: подходящее зелье помогло или ушло до завтра');
@@ -577,7 +581,7 @@ const midShop = () => {
     await page.evaluate(() => { for (const k of ['romashka', 'krapiva']) SHOP.inv[k] = (SHOP.inv[k] || 0) + 2; SHOP.kn = 60; SHOP.gold = 900; render(); });
     for (const id of ['romashka', 'krapiva']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
     ok(await page.evaluate(() => !document.querySelector('[data-a*="Auto"], [data-a*="Repeat"]')), 'лавка: кнопок «подобрать» и «повторить» нет');
-    await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(150); await page.click('[data-a="shopShelveGo"]'); await page.waitForTimeout(150);
+    await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(700); await page.click('[data-a="shopShelveGo"]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.shelf.length) === 1, 'лавка: сваренное впрок стоит на полке');
     await page.click('#abBack'); await page.waitForTimeout(100);
     // наука: первые исследования касаниями (среди них — развилок нет), рукопись
@@ -753,14 +757,14 @@ const midShop = () => {
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-guest.png') }); await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150);
     ok(await tip() === '', 'у посетителя — одна подсказка, не две подряд');
     for (const id of ['romashka', 'perec']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
-    await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
+    await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(700);
     // подсказка про варку — в самой карточке: кнопок не закрывает
     const free = () => page.evaluate(() => { const b = document.querySelector('.result .btns').getBoundingClientRect(), t = document.querySelector('.result .tip').getBoundingClientRect(); return t.top >= b.bottom - 1; });
     ok(await tip() === 's7' && await free(), 'мутная водица — подсказка, как складывать');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-shop.png') });
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopPourGo"]'); await page.waitForTimeout(200);
     for (const id of ['romashka', 'valeriana']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
-    await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(200);
+    await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(700);
     ok(await tip() === 's11' && await free(), 'сварили — подсказка, что делать дальше');
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopShelveGo"]').catch(() => {}); await page.waitForTimeout(200);
     // просьба остаётся на виду, пока листают запасы
@@ -833,6 +837,165 @@ const midShop = () => {
     ok(errs.length === 0, 'подсказки без ошибок JS ' + errs.join('; '));
     await ctx.close();
   }
+
+  // ---------- удобство: варка, вести из дома, возврат на место, подсказки, первый посетитель, фон, подложки ----------
+  if (on('handy')) {
+    const open = async (w, h, o) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...o }); await ctx.addInitScript(noSplash); await ctx.addInitScript(appleWidth);
+      const page = await ctx.newPage(); page.setDefaultTimeout(4000); page.on('pageerror', (e) => ok(false, 'ошибка JS: ' + e));
+      if (o && o.inset) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } });
+      await page.goto(url); await page.waitForTimeout(250);
+      await page.evaluate(() => { HOME.intro = 1; HOME.lit = { lab: 0, shop: 0, cab: 0, cel: 0 }; HM.say = []; window.quiet = (id) => { TIPS_SEEN = new Proxy({}, { get: (_, k) => (k === id ? 0 : 1) }); }; quiet(); render(); });
+      return page;
+    };
+    const day = (page) => page.evaluate(() => { go('shop'); SHOP = shopNew(77); shopMorning(SHOP); SHOP.case = null; for (const x of ['romashka', 'valeriana', 'lavanda']) SHOP.inv[x] = 5; shopOpen(SHOP); SUI.view = 'hub'; window.scrollTo(0, 0); render(); });
+    const put = async (page) => { for (const id of ['romashka', 'valeriana']) await page.click(`[data-a="shopPut"][data-id="${id}"]`); await page.waitForTimeout(330); };
+
+    // варка: анимация не дольше секунды, касание пропускает, итог тот же, что у движка, до конца ничего не видно
+    {
+      const page = await open(393, 852, { hasTouch: true });
+      await day(page); await put(page);
+      const want = await page.evaluate(() => { const S = JSON.parse(JSON.stringify(SHOP)); return JSON.stringify(shopBrew(S)); });
+      const r = await page.evaluate(async () => {
+        const tones = [], was = Sound.play; Sound.play = (n) => { tones.push([n, Math.round(performance.now() - t0)]); };
+        const t0 = performance.now(); $('[data-a="shopBrewGo"]').click();
+        const o = { boil: !!$('#sCauld.boil'), stm: $$('.stm').length, early: !!$('.result'), saved: !!store.get('shop', {}).brew, busy: window.appBusy(), text: $('.brew').textContent };
+        while (!$('.result') && performance.now() - t0 < 3000) await new Promise((f) => requestAnimationFrame(f));
+        o.shown = Math.round(performance.now() - t0);
+        o.end = Math.round(o.shown + Math.max(0, ...$('.result').getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === 1).map((a) => a.effect.getComputedTiming().endTime)));
+        await new Promise((f) => setTimeout(f, 60)); Sound.play = was; o.tones = tones; o.got = JSON.stringify(SHOP.brew); return o;
+      });
+      ok(r.boil && r.stm > 0 && !r.early, 'варка: сначала котёл бурлит, склянки ещё нет');
+      ok(r.saved && r.busy, 'варка: итог сохранён сразу, обновление в это время ждёт');
+      ok(r.shown >= 400 && r.end <= 1000, `варка: склянка через ${r.shown} мс, всё на месте через ${r.end} мс (не дольше 1000)`);
+      ok(r.got === want, 'варка: итог тот же, что считает движок');
+      ok(r.tones.length === 2 && r.tones[0][0] === 'bubble' && r.tones[1][1] >= r.shown - 40, 'варка: звук итога — не раньше склянки ' + JSON.stringify(r.tones));
+      // пропуск касанием: сразу, и ничего другого не нажимается
+      await day(page); await put(page); await page.tap('[data-a="shopBrewGo"]'); await page.waitForTimeout(90);
+      ok(!(await page.$('.result')), 'варка идёт');
+      await page.tap('[data-tab="puz"]');
+      ok(await page.evaluate(() => !!$('.result') && UI.tab === 'shop' && $('.result').getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === 1 && a.playState === 'running').length === 0), 'касание во время варки сразу показывает итог и больше ничего не нажимает');
+      await page.waitForTimeout(700); ok(await page.evaluate(() => $$('.result').length === 1 && SUI.boil === null), 'после пропуска второй раз не показывается');
+      // котёл бурлит одинаково, что бы ни варилось
+      const look = async (ids) => { await day(page); await page.evaluate((ids) => { for (const k of ids) { SHOP.inv[k] = 3; shopPut(SHOP, k); } render(); $('[data-a="shopBrewGo"]').click(); }, ids); const h = await page.evaluate(() => { if (!$('#sCauld')) return 'котла уже нет ' + Math.random(); const c = $('#sCauld').cloneNode(true); c.querySelectorAll('.slot').forEach((x) => { x.innerHTML = ''; x.removeAttribute('aria-label'); }); return c.outerHTML; }); await page.waitForTimeout(650); return h; };
+      ok(await look(['romashka', 'valeriana']) === await look(['romashka', 'perec']), 'варка: удачное и мутное до конца не отличить');
+      // звук выключен — ни одного тона
+      await day(page); await put(page);
+      ok(await page.evaluate(async () => { Sound.on = false; let n = 0; const was = Sound.tone; Sound.tone = () => { n++; }; $('[data-a="shopBrewGo"]').click(); await new Promise((f) => setTimeout(f, 700)); Sound.tone = was; Sound.on = true; return n; }) === 0, 'варка: звук выключен — тишина');
+      await page.context().close();
+      const calm = await open(393, 852, { reducedMotion: 'reduce' });
+      await day(calm); await put(calm);
+      ok(await calm.evaluate(() => { $('[data-a="shopBrewGo"]').click(); return !!$('.result') && !$('.stm') && !$('#fx').childElementCount; }), 'уменьшение движения: итог сразу, без пара и искр');
+      ok(await calm.evaluate(() => { go('puz'); puzStart(1, true); render(); $('.rule:not([disabled])').click(); return !$('#fx').childElementCount && $$('#pInv .med').every((m) => m.style.opacity === ''); }), 'уменьшение движения: вещества не летают');
+      await calm.context().close();
+    }
+
+    // весть о свече не закрывает «назад» и название открытой страницы; возврат — на прежнее место
+    {
+      const page = await open(393, 852, { hasTouch: true });
+      const cover = () => page.evaluate(() => { const t = $('#toast'), a = t.getBoundingClientRect(); return !t.hidden && [$('#abBack'), $('#abTitle')].some((e) => { const b = e.getBoundingClientRect(); return b.width && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }); });
+      const news = async () => { await page.evaluate(() => { $('#toast').hidden = true; toast('В доме зажглась свеча →', 3600, true); }); };
+      for (const [tab, sel, what] of [['shop', '[data-a="shopView"][data-v="stock"]', 'страница лавки'], ['puz', '.lv[data-l="1"]', 'уровень'], ['merge', '[data-a="mgEndGo"]', 'слияние']]) {
+        await page.evaluate((t) => { go(t); if (t === 'shop') { SHOP = shopNew(); shopMorning(SHOP); SHOP.case = null; render(); } }, tab); await news(); await page.tap(sel); await page.waitForTimeout(120);
+        ok(await page.isVisible('#abBack') && !(await cover()), `весть о свече не закрывает «назад» и название: ${what}`);
+        await page.tap('#abBack'); await page.waitForTimeout(80);
+      }
+      await page.evaluate(() => { for (let i = 1; i <= 50; i++) PUZ.stars[i] = 2; for (const s of SUBS.slice(0, 120)) if (!DISC.found.includes(s.id)) DISC.found.push(s.id); go('puz'); $('.lv[data-l="45"]').scrollIntoView({ block: 'center' }); });
+      const at = () => page.evaluate(() => Math.round(window.scrollY)), y = await at();
+      await page.tap('.lv[data-l="45"]'); await page.waitForTimeout(100); ok(await at() === 0, 'уровень открывается сверху');
+      await page.tap('#abBack'); await page.waitForTimeout(100); ok(y > 900 && Math.abs(await at() - y) < 3, `список уровней: после «назад» — на том же месте (${y} → ${await at()})`);
+      await page.tap('[data-tab="disc"]'); await page.evaluate(() => window.scrollTo(0, 900)); await page.tap('[data-tab="merge"]'); await page.tap('[data-tab="disc"]'); await page.waitForTimeout(80);
+      ok(await at() === 900, `«Открытия»: после другой вкладки — на том же месте (900 → ${await at()})`);
+      await page.evaluate(() => { go('shop'); render(); }); await page.setViewportSize({ width: 393, height: 600 }); await page.evaluate(() => window.scrollTo(0, 60)); const s0 = await at(); await page.evaluate(() => $('[data-a="shopView"][data-v="sci"]').click()); await page.waitForTimeout(80); ok(await at() === 0, 'страница лавки открывается сверху');
+      await page.tap('#abBack'); await page.waitForTimeout(80); ok(s0 > 0 && await at() === s0, `лавка: после «назад» — на том же месте (${s0} → ${await at()})`);
+      // место переживает и обновление в фоне
+      ok(await page.evaluate(() => { const s = window.appScreen.save(); return s.pos && Object.values(s.pos).includes(900); }), 'места на страницах сохраняются для обновления в фоне');
+      await page.context().close();
+    }
+
+    // подсказки: невысокие и не закрывают того, о чём говорят. iPhone 15 — и просто экран, и с вырезом сверху и полоской снизу (игра со значка)
+    for (const [w, h, inset, max] of [[393, 852, false, 112], [393, 852, true, 112], [834, 1194, false, 90]]) {
+      const page = await open(w, h, { inset }), hs = [];
+      const T = [['d1', 'disc', '.cab .it'], ['p1', 'puz', '.lvls'], ['p7', 1, '.rule'], ['p2', 2, '.rule'], ['p3', 17, '#pInv'], ['p5', 39, '#pInv'], ['p9', 68, '.ask + .ask'], ['p10', 72, '.rule'], ['p6', 48, '.under'], ['p4', 21, '.btls'], ['p8', 21, '.notes'], ['s5', 'morning', '.tile'], ['s10', 'day', '.itm'], ['l1', 'lab', '.itm'], ['m1', 'end', '#mgBoard'], ['q1', 'run', '#mgBoard'], ['q4', 'run', '.mqs']];
+      for (const [id, where, sel] of T) {
+        const r = await page.evaluate(([id, where, sel]) => {
+          if (UI.over) closeOverSilently(); quiet(); go('disc'); quiet(id); window.scrollTo(0, 0);
+          if (typeof where === 'number') { let L = where; if (id === 'p6') while (puzLevel(L).kind === 'bot' || !puzBlots(puzLevel(L)).length) L++; if (id === 'p4' || id === 'p8') while (puzLevel(L).kind !== 'bot') L++; puzStart(L, true); go('puz'); }
+          else if (where === 'puz') { PUZ.view = 'list'; go('puz'); }
+          else if (where === 'morning' || where === 'day' || where === 'lab') { SHOP = shopNew(77); shopMorning(SHOP); SHOP.case = null; if (where === 'day') shopOpen(SHOP); SUI.view = where === 'lab' ? 'lab' : 'hub'; go('shop'); }
+          else if (where === 'end') { MG.g = mgNew(3); MG.g.next = [{ c: 0, t: 1 }].concat(MG.g.next.slice(1)); MG.view = 'end'; go('merge'); }
+          else if (where === 'run') { MQ.g = mqNew(1, 3); MG.view = 'run'; go('merge'); }
+          else render();
+          const t = $('#app .tip:not(.inl)'), e = $('#app ' + sel), top = $('.appbar').getBoundingClientRect().bottom;
+          if (!t || t.dataset.tip !== id || !e) return { id, miss: 1 };
+          const a = t.getBoundingClientRect(), b = e.getBoundingClientRect(), q = $('.cust .q');
+          return { id, h: Math.round(a.height), hid: Math.round(Math.max(b.bottom - a.top, top - b.top)), q: id === 's10' ? Math.round(top - q.getBoundingClientRect().top) : 0 };
+        }, [id, where, sel]);
+        if (r.miss) { ok(false, `подсказка ${id} не появилась (${w}×${h})`); continue; }
+        hs.push(r.h);
+        ok(r.h <= max, `подсказка ${id}, ${w}×${h}${inset ? ' с вырезом' : ''}: высота ${r.h} (не больше ${max})`);
+        ok(r.hid <= 0 && r.q <= 0, `подсказка ${id}, ${w}×${h}${inset ? ' с вырезом' : ''}: то, о чём она, видно целиком (закрыто ${r.hid})`);
+      }
+      if (process.argv.includes('-v')) console.log('  высоты подсказок', w, hs.join(' '));
+      // первый посетитель: первый ряд запасов виден сразу — и с подсказкой, и без неё
+      if (w === 393) for (const tip of ['s10', '']) {
+        const n = await page.evaluate((tip) => { quiet(tip); let min = 99; for (let i = 1; i <= 12; i++) { SHOP = shopNew(i * 31); shopMorning(SHOP); SHOP.case = null; shopOpen(SHOP); SUI.view = 'hub'; UI.tab = 'disc'; try { delete TIP_WAS.s10; } catch (e) { /* версия без прокрутки */ } try { POS = {}; } catch (e) { /* версия без возврата */ } go('shop'); const l = $$('#app .itm'), y0 = l[0].getBoundingClientRect().top, t = $('#app .tip:not(.inl)'), y = (t || $('.tabbar')).getBoundingClientRect().top; const row = l.filter((x) => Math.abs(x.getBoundingClientRect().top - y0) < 4); min = Math.min(min, row.filter((x) => x.getBoundingClientRect().bottom <= y).length);  window.scrollTo(0, 0); } return min; }, tip).catch((e) => String(e).slice(0, 90));
+        ok(n >= 3, `первый посетитель, ${w}×${h}${inset ? ' с вырезом' : ''}${tip ? ', с подсказкой' : ''}: первый ряд запасов виден сразу (${n})`);
+      }
+      await page.context().close();
+    }
+
+    // фон «Слияния»: жар из печи ложится на пол, а не обрывается чертой; надписи поверх рисунков — на подложке
+    {
+      const page = await open(1440, 900);
+      for (const [w, h] of [[393, 852], [834, 1194], [1440, 900], [2560, 1300]]) {
+        const d = await page.evaluate(async ([w, h]) => { const im = new Image(); im.src = svgUri(bgSvg('merge', w, h).svg).replace(/^url\(["']?|["']?\)$/g, ''); await im.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); const lum = (y) => { const p = g.getImageData(Math.round(w / 2) - 20, y, 40, 5).data; let s = 0; for (let i = 0; i < p.length; i += 4) s += p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11; return s / (p.length / 4); }; const F = h - 118; return [lum(F - 8), lum(F + 26)].map(Math.round); }, [w, h]);
+        ok(d[1] >= d[0] * 0.5, `фон «Слияния» ${w}×${h}: перед печью светло (в печи ${d[0]}, на полу ${d[1]})`);
+      }
+      const con = await page.evaluate(() => {
+        const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number), L = (c) => { const f = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+        // худший случай — под надписью пламя свечи
+        const worst = (el, bg) => { const b = rgb(getComputedStyle(bg).backgroundColor), a = b.length > 3 ? b[3] : b.length ? 1 : 0, u = [255, 210, 122].map((v, i) => v * (1 - a) + (b[i] || 0) * a), x = L(rgb(getComputedStyle(el).color)), y = L(u); return +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(1); };
+        const o = {}; go('disc'); o['Открыто N'] = worst($('.prog .muted'), $('.prog')); MG.g = mgNew(3); MG.view = 'end'; go('merge'); o['Ход N'] = worst($('.mg-info'), $('.mg-info'));
+        SHOP = shopNew(77); shopMorning(SHOP); SHOP.case = null; shopOpen(SHOP); const c = shopCur(SHOP); c.due = 1; c.core = 'Не сплю третью ночь.'; c.txt = 'Не помогло.'; go('shop'); o['пересказ просьбы'] = worst($('.asked'), $('.asked')); return o;
+      });
+      for (const k in con) ok(con[k] >= 4.5, `«${k}» читается и над пламенем свечи: контраст ${con[k]} (не меньше 4,5)`);
+      await page.context().close();
+    }
+  }
+
+  // ---------- все уровни варки: запасы и последнее правило видны вместе, на каждом шаге решения ----------
+  if (on('levels')) await Promise.all([[393, 852, 0], [393, 852, 1], [320, 568, 0]].map(async ([w, h, inset]) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } }); await ctx.addInitScript(noSplash); await ctx.addInitScript(appleWidth);
+    const page = await ctx.newPage(); page.on('pageerror', (e) => ok(false, 'ошибка JS: ' + e));
+    if (inset) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } });
+    await page.goto(url); await page.waitForTimeout(300);
+    const r = await page.evaluate((src) => {
+      const next = eval(src), stuck = []; TIPS_SEEN = new Proxy({}, { get: () => 1 }); PUZ.view = 'list'; go('puz');
+      const bad = [], wide = []; let n = 0, steps = 0, tall = 0;
+      for (let L = 1; L <= PUZ_LAST; L++) {
+        const lvl = puzLevel(L); if (lvl.kind === 'bot') continue; n++; puzStart(L, true); const C = PUZ.cur;
+        for (let k = 0; k < 30; k++) {
+          render(); steps++; window.scrollTo(0, 1e6);
+          const inv = $$('#app .inv').map((x) => x.getBoundingClientRect()), last = $$('#app .rule').pop().getBoundingClientRect(), top = $('.appbar').getBoundingClientRect().bottom, bot = $('.tabbar').getBoundingClientRect().top;
+          tall = Math.max(tall, inv[inv.length - 1].bottom - inv[0].top);
+          if (inv[0].top < top - 1 || inv[inv.length - 1].bottom > last.top + 1 || last.bottom > bot + 1) { if (!bad.includes(L)) bad.push(L); }
+          if (document.documentElement.scrollWidth > innerWidth || $$('#app .iv').some((x) => x.scrollWidth > x.clientWidth + 3)) { if (!wide.includes(L)) wide.push(L); }
+          if (puzWon(lvl, C.s)) break;
+          const sel = next(); if (typeof sel !== 'string') { stuck.push(L); break; }
+          if (/puzPour/.test(sel)) { C.s = puzDump(C.s, sel.match(/data-id="([^"]+)/)[1]); continue; }
+          const q = lvl.rules[+sel.match(/data-i="(\d+)/)[1]], out = puzOut(q, C.perm), t = puzApply(lvl, C.s, q, out); delete t.lost; if (q.blot) C.know[q.k] = out; C.s = t; C.moves++;
+        }
+      }
+      return { n, steps, bad, wide, stuck, tall: Math.round(tall) };
+    }, '(' + puzNext + ')');
+    const what = `${w}×${h}${inset ? ' с вырезом' : ''}`;
+    if (process.argv.includes('-v')) console.log(`  ${what}: уровней ${r.n}, положений ${r.steps}, полоса запасов до ${r.tall} px`);
+    ok(r.n === 69 && !r.stuck.length && r.steps > 400, `${what}: проверены все уровни варки (${r.n}, положений ${r.steps})`);
+    ok(!r.bad.length, `${what}: запасы и последнее правило видны вместе (не так: ${r.bad.length}${r.bad.length ? ' — ' + r.bad.join(', ') : ''})`);
+    ok(!r.wide.length, `${what}: названия помещаются, вбок не едет ${r.wide.join(', ')}`);
+    await ctx.close();
+  }));
 
   // ---------- обновление в фоне ----------
   if (on('upd')) {
@@ -1080,6 +1243,7 @@ const midShop = () => {
 
   // ---------- без интернета (service worker работает только на https или localhost) ----------
   if (on('offline')) {
+    const inSwN = SW.match(/^const FILES = \[(.*?)\];$/ms)[1].match(/'[^']+'/g).length;
     const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
     await ctx.addInitScript(noSplash);
     const page = await ctx.newPage();
@@ -1090,6 +1254,16 @@ const midShop = () => {
     await ctx.setOffline(true);
     await page.reload(); await page.waitForTimeout(300);
     ok(await page.isVisible('[data-id="fire"]'), 'без интернета игра открывается');
+    // копию на устройстве стёрли — при открытии с интернетом она докачивается сама
+    for (const part of [false, true]) {
+      await ctx.setOffline(false);
+      await page.evaluate(async (part) => { for (const k of await caches.keys()) { if (!part) await caches.delete(k); else { const c = await caches.open(k); for (const r of (await c.keys()).filter((r) => /icon/.test(r.url))) await c.delete(r); } } }, part);
+      await page.goto(lurl);
+      const whole = await page.waitForFunction(async () => { let n = 0; for (const k of await caches.keys()) n = Math.max(n, (await (await caches.open(k)).keys()).length); return n; }, null, { timeout: 5000 }).then(async () => { await page.waitForTimeout(1200); return page.evaluate(async () => { let n = 0; for (const k of await caches.keys()) n = Math.max(n, (await (await caches.open(k)).keys()).length); return n; }); }, () => 0);
+      ok(whole === inSwN, `${part ? 'часть копии' : 'вся копия'} стёрта — докачалась сама: ${whole} из ${inSwN}`);
+      await ctx.setOffline(true); const up = await page.goto(lurl).then(() => page.waitForSelector('[data-id="fire"]', { timeout: 2000 })).then(() => true, () => false);
+      ok(up, 'после этого игра снова открывается без интернета');
+    }
     await ctx.close();
   }
 

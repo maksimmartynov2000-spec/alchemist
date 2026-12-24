@@ -14,9 +14,9 @@ const sess = {
 let updNew = '';   // метка скачанной версии, которая ждёт включения
 let updReg = null;
 
-// Обновляться сейчас нельзя: заставка, открытое окно или показ, вещества ещё летят, ход доигрывается, итог уровня не показан
+// Обновляться сейчас нельзя: заставка, открытое окно или показ, вещества ещё летят, котёл бурлит, ход доигрывается, итог уровня не показан
 window.appBusy = () => {
-  if (!SPLASH.done || UI.sheet || UI.over || MG.busy || DUI.busy || DUI.sel.length > 1 || $('#fx').childElementCount) return true;
+  if (!SPLASH.done || UI.sheet || UI.over || SUI.boil || MG.busy || DUI.busy || DUI.sel.length > 1 || $('#fx').childElementCount) return true;
   const C = PUZ.cur;
   return !!(C && C.s && puzWon(puzLevel(C.L), C.s));
 };
@@ -24,7 +24,7 @@ window.appBusy = () => {
 // restore получает данные прежней версии — незнакомое пропускает.
 window.appScreen = {
   save: () => (saveDisc(), { // загадки дневника выбираются при запуске: записать, чтобы остались те же
-    tab: UI.tab,
+    tab: UI.tab, pos: POS,
     disc: { sel: DUI.sel, cat: DUI.cat, rk: DUI.rk, res: DUI.res, say: DUI.say, sk: DUI.sk, hint: DUI.hint, lastNew: DUI.lastNew },
     shop: { view: SUI.view, m: SUI.m, mk: SUI.mk, logT: SUI.logT, logF: SUI.logF, sk: SUI.sk, sq: SUI.sq },
     puz: { arm: PZ.arm, tell: PZ.tell },
@@ -37,6 +37,7 @@ window.appScreen = {
     const put = (o, v) => { if (v && typeof v === 'object') for (const k of Object.keys(v)) if (v[k] !== undefined) o[k] = v[k]; };
     try {
       if (TABS[s.tab]) UI.tab = s.tab;
+      if (s.pos && typeof s.pos === 'object') POS = s.pos;
       put(DUI, s.disc); put(SUI, s.shop); put(PZ, s.puz); put(MQ, s.quest); put(HM, s.home);
       if (!DUI.sel.every((id) => DISC.found.includes(id))) DUI.sel = [];
       if (DUI.res && DUI.res.out && !SUB[DUI.res.out]) DUI.res = null;

@@ -122,12 +122,12 @@ TABS.home = { render() {
     + (ready ? '<button type="button" class="btn ' + (E ? '' : 'pri ') + 'wide" data-a="homeDoorGo">' + (E ? 'Вернуться к дверце' : 'Спуститься к дверце') + '</button>' : '') + '</div>'
     + '<div class="card hl"><div class="row"><h3 class="grow">Свечи</h3><span class="small muted">' + n + ' из 16</span></div>' + HOME_ROOMS.map((r) => '<button type="button" class="hl-r" data-a="homeRoom" data-r="' + r.id + '"><span class="grow"><b>' + r.name + '</b><small>' + homeNext(r) + '</small></span>' + flames(H.lit[r.id], 4) + '</button>').join('') + '</div></div></div>';
 } };
-ACT.homeRoom = (el) => { HM.room = el.dataset.r; sfx('tap'); window.scrollTo(0, 0); render(); };
+ACT.homeRoom = (el) => { sfx('tap'); nav(() => { HM.room = el.dataset.r; }); };
 const homeItem = (k, m, name, sub, fresh) => '<button type="button" class="hit' + (fresh ? ' new' : '') + '" data-a="homeSee" data-k="' + k + '">' + m + '<span class="grow"><b>' + name + '</b><small>' + sub + '</small></span>' + (fresh ? '<i class="dot"></i>' : '') + '</button>';
 const homeDark = (t) => '<div class="hit off"><span class="med sm cndl" style="--c:#6b5236"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 40V20h12v20zM24 20v-5"/><path d="M12 41h24"/></svg></span><span class="grow small muted">' + t + '</span></div>';
 function homeRoomView() {
   const H = HOME, id = HM.room, R = HOME_ROOM[id];
-  setTitle(homeRoomName(id), () => { HM.room = ''; window.scrollTo(0, 0); render(); });
+  setTitle(homeRoomName(id), () => nav(() => { HM.room = ''; }, true));
   let list = '', note = '';
   if (R) {
     list = R.items.map((x, i) => { const k = homeKey(id, i); return i < H.lit[id] ? homeItem(k, med(x.g, x.c, 'sm'), x.name, H.got[k] ? 'осмотрено' : H.seen[k] ? 'подарок ждёт' : 'появилось недавно', !H.seen[k]) : homeDark(REQ[id](R.need[i])); }).join('');
