@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·b0b733ae">
+<meta name="app-build" content="2026-12-24·4ad4acd7">
 <meta name="app-version" content="25">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -19004,7 +19004,7 @@ function bindUI() {
   // фон включается касанием: раньше Safari звук не пустит; палец отпущен — вот это касание
   document.addEventListener('pointerup', () => { if (Ambient.on && !Ambient.timer) Ambient.start(); }, { passive: true });
   // варка доигрывается: любое касание показывает итог сразу и больше ничего не нажимает
-  document.addEventListener('click', (e) => { if (SUI.boil) { e.stopPropagation(); e.preventDefault(); brewEnd(true); } }, true);
+  document.addEventListener('click', (e) => { if (SUI.boil) { e.stopPropagation(); e.preventDefault(); brewEnd(true); } else if (DUI.busy) { e.stopPropagation(); e.preventDefault(); } }, true); // busy: котёл вспыхнул, вот-вот откроется показ нового вещества
   document.addEventListener('visibilitychange', () => { if (document.hidden && SUI.boil) brewEnd(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Ambient.stop(); else if (Ambient.bus) Ambient.start(); });
   $('#tabbar').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { sfx('tap'); go(b.dataset.tab); } });
@@ -19944,7 +19944,7 @@ const chapSkin = (c) => skin('chap' + c, () => {
 /* ===== js/62-disc-ui.js ===== */
 // ===================== «Открытия»: экран =====================
 let DISC = null;
-const DUI = { sel: [], cat: 'all', lastNew: null, res: null, busy: false, rk: 0, say: null, sk: 0 };
+const DUI = { sel: [], cat: 'all', lastNew: null, res: null, busy: false, land: false, rk: 0, say: null, sk: 0 };
 function saveDisc() { store.set('disc', discPack(DISC)); }
 
 TABS.disc = {
@@ -20001,6 +20001,7 @@ function cabFill() {
 
 // одноразовые подсказки «Открытий»
 function discTips(D) {
+  if (DUI.land) return ''; // новое вещество ещё встаёт на полку — подсказка после него
   return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
     || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Глаз — список того, что ещё не открыто.') : '')
     || (Object.keys(D.say).length ? tipHtml('d5', 'Пара не подошла, зато вещество проговорилось, чего ему хочется. О ком это оно? Облачко останется на нём, пока желание не сбудется.') : '')
@@ -20113,6 +20114,8 @@ function discDrop(from, ids) {
   }));
 }
 function discShow(res, a, b) {
+  // новое: до торжественного показа ни имени, ни рисунка нигде нет — экран остаётся прежним, котёл только вспыхивает
+  if (res.res === 'new') { discReveal(res, a, b); return; }
   // пока вещества падали, игрок мог уже выбрать следующее — тогда результат в котле не показываем
   if (!DUI.sel.length) { DUI.res = res; DUI.sk = 0; DUI.say = res.res !== 'none' ? null : res.say || { t: res.mute }; }
   if (UI.tab === 'disc') render();
@@ -20123,27 +20126,41 @@ function discShow(res, a, b) {
   }
   const rm = $('#dRes .med');
   if (rm && !RM()) rm.animate([{ transform: 'translateY(46px) scale(.3)', opacity: 0 }, { transform: 'translateY(-6px) scale(1.08)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.4,1)' });
-  burst(mouth, SUB[res.out].c, res.res === 'new' ? 16 : 10, 74);
-  if (res.res === 'new') {
-    DUI.lastNew = res.out;
-    const s = SUB[res.out];
-    const html = '<div class="ov-kick">' + (res.fin ? 'Великое делание' : 'Новое вещество') + '</div>'
-      + '<div class="ov-glow ov-pop" style="--c:' + s.c + '">' + medSub(res.out, 'xl') + '</div>'
-      + '<div class="ov-name">' + esc(s.name) + '</div>'
-      + '<div class="ov-rec">' + esc(SUB[a].name) + ' + ' + esc(SUB[b].name) + '</div>'
-      + (res.rid ? '<div class="ov-rid"><b>Загадка разгадана</b>' + esc(RIDDLE[res.out]) + (DISC.solved.length % DISC_RID_HINT === 0 ? '<i>+1 подсказка</i>' : '') + '</div>' : '')
-      + (s.d ? '<div class="ov-d">' + esc(s.d) + '</div>' : '')
-      + '<div class="ov-hint">Коснитесь, чтобы продолжить</div>';
-    // сначала вещество всплывает в котле, потом открывается показ
-    const show = () => { DUI.busy = false; showOver(html, () => { if (res.fin && !DISC.fin) discFinale(); else render(); }, res.fin ? 'final' : 'new'); if (!res.fin && !res.rid) overAuto(s.d ? 4600 : 2800); };
-    if (RM()) show(); else { sfx('bubble'); setTimeout(show, 480); }
-  } else if (res.res === 'recipe') {
+  burst(mouth, SUB[res.out].c, 10, 74);
+  if (res.res === 'recipe') {
     sfx('known');
     toast('Новый рецепт: ' + SUB[res.out].name);
   } else {
     sfx('bubble');
     toast('Уже известно: ' + SUB[res.out].name);
   }
+}
+// Новое вещество: показ, потом оно встаёт на полку с именем, потом подсказка (решение владельца от 24.12.2026)
+function discReveal(res, a, b) {
+  const s = SUB[res.out], mouth = $('#dKot .ck-l');
+  const html = '<div class="ov-kick">' + (res.fin ? 'Великое делание' : 'Новое вещество') + '</div>'
+    + '<div class="ov-glow ov-pop" style="--c:' + s.c + '">' + medSub(res.out, 'xl') + '</div>'
+    + '<div class="ov-name">' + esc(s.name) + '</div>'
+    + '<div class="ov-rec">' + esc(SUB[a].name) + ' + ' + esc(SUB[b].name) + '</div>'
+    + (res.rid ? '<div class="ov-rid"><b>Загадка разгадана</b>' + esc(RIDDLE[res.out]) + (DISC.solved.length % DISC_RID_HINT === 0 ? '<i>+1 подсказка</i>' : '') + '</div>' : '')
+    + (s.d ? '<div class="ov-d">' + esc(s.d) + '</div>' : '')
+    + '<div class="ov-hint">Коснитесь, чтобы продолжить</div>';
+  const show = () => { DUI.busy = false; showOver(html, () => { if (res.fin && !DISC.fin) discFinale(res); else discLand(res); }, res.fin ? 'final' : 'new'); if (!res.fin && !res.rid) overAuto(s.d ? 4600 : 2800); };
+  if (RM()) show(); else { sfx('bubble'); burst(mouth, '#ffd78a', 16, 74); puff(mouth); setTimeout(show, 420); }
+}
+// показ закрыли: вещество в котле и летит оттуда на свою полку
+function discLand(res) {
+  DUI.lastNew = res.out;
+  if (!DUI.sel.length) { DUI.res = res; DUI.sk = 0; DUI.say = null; }
+  DUI.land = true;
+  render();
+  const it = $('#dGrid .it[data-id="' + res.out + '"]'), from = $('#dRes .med'), b = it && it.getBoundingClientRect();
+  const seen = b && from && b.top > $('#dLab').getBoundingClientRect().bottom - 8 && b.bottom < $('.tabbar').getBoundingClientRect().top; // место на полке сейчас на экране
+  const done = () => { DUI.land = false; if (UI.tab === 'disc' && !DUI.sel.length && !DUI.busy && !UI.over && !UI.sheet) render(); };
+  if (RM() || !seen) { done(); return; }
+  const m = $('.med', it), nm = $('.nm', it);
+  m.style.opacity = nm.style.opacity = '0';
+  flyMed(from, m, medSub(res.out), 380).then(() => { m.style.opacity = nm.style.opacity = ''; if (m.isConnected) { burst(m, SUB[res.out].c, 9, 46); sfx('clink'); } setTimeout(done, 260); });
 }
 // не смешалось: кто-то проговорился (слова — на пергаменте, облачко — на веществе) или оба молчат
 function discTellShow(res, mouth) {
@@ -20154,14 +20171,14 @@ function discTellShow(res, mouth) {
   const el = $('.rid.tells');
   if (el && !RM()) el.animate([{ transform: 'scale(.96)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
 }
-function discFinale() {
+function discFinale(res) {
   DISC.fin = 1; saveDisc();
   const html = '<div class="ov-kick">Великое делание завершено</div>'
     + '<div class="ov-glow ov-pop" style="--c:#ff4a5a">' + medSub(FINAL_ID, 'xl') + '</div>'
     + '<div class="ov-name">Вы — алхимик</div>'
     + '<div class="ov-d">Свинец станет золотом, а из Камня и «воды жизни» можно сделать Эликсир жизни. Открыто ' + DISC.found.length + ' веществ из ' + discTotal() + ' за ' + DISC.mixes + ' ' + plural(DISC.mixes, 'смешивание', 'смешивания', 'смешиваний') + '. Остальное ждёт.</div>'
     + '<div class="ov-hint">Коснитесь, чтобы продолжить</div>';
-  showOver(html, render, 'win');
+  showOver(html, () => discLand(res), 'win');
 }
 ACT.discHint = () => {
   const D = DISC, was = D.hint;
@@ -22152,7 +22169,7 @@ let updReg = null;
 
 // Обновляться сейчас нельзя: заставка, открытое окно или показ, вещества ещё летят, котёл бурлит, ход доигрывается, итог уровня не показан
 window.appBusy = () => {
-  if (!SPLASH.done || UI.sheet || UI.over || SUI.boil || MG.busy || DUI.busy || DUI.sel.length > 1 || $('#fx').childElementCount) return true;
+  if (!SPLASH.done || UI.sheet || UI.over || SUI.boil || MG.busy || DUI.busy || DUI.land || DUI.sel.length > 1 || $('#fx').childElementCount) return true;
   const C = PUZ.cur;
   return !!(C && C.s && puzWon(puzLevel(C.L), C.s));
 };

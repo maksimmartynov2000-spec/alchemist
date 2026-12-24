@@ -16,7 +16,7 @@ let updReg = null;
 
 // Обновляться сейчас нельзя: заставка, открытое окно или показ, вещества ещё летят, котёл бурлит, ход доигрывается, итог уровня не показан
 window.appBusy = () => {
-  if (!SPLASH.done || UI.sheet || UI.over || SUI.boil || MG.busy || DUI.busy || DUI.sel.length > 1 || $('#fx').childElementCount) return true;
+  if (!SPLASH.done || UI.sheet || UI.over || SUI.boil || MG.busy || DUI.busy || DUI.land || DUI.sel.length > 1 || $('#fx').childElementCount) return true;
   const C = PUZ.cur;
   return !!(C && C.s && puzWon(puzLevel(C.L), C.s));
 };

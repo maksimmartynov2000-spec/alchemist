@@ -43,7 +43,7 @@ fs.mkdirSync(WORK, { recursive: true });
 const on = (p) => PART === p;
 
 // копия сайта во временной папке: в ней меняем метку, чтобы изобразить «вышла новая версия»
-const SITE = path.join(ROOT, '.work', 'site-' + PART);
+const SITE = path.join(ROOT, '.work', 'site-' + PART + (process.argv.some((a) => a.startsWith('--src=')) ? '-src' : ''));
 fs.mkdirSync(SITE, { recursive: true });
 // --src=папка — проверить не эту версию, а другую (index.html и sw.js из папки): так видно, что новая проверка ловит прежнюю ошибку
 const FROM = (process.argv.find((a) => a.startsWith('--src=')) || '').slice(6) || ROOT;
@@ -739,8 +739,7 @@ const midShop = () => {
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-disc.png') });
     await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150);
     ok(await tip() === '', '«Понятно» убирает подсказку');
-    await page.click('[data-id="fire"]'); await page.click('[data-id="earth"]'); await page.waitForTimeout(700);
-    if (await page.isVisible('#over')) await page.click('#over');
+    await page.click('[data-id="fire"]'); await page.click('[data-id="earth"]'); await page.waitForSelector('#over .ov-name'); await page.click('#over'); await page.waitForTimeout(900);
     ok(await tip() === 'd2', 'после первого смешивания — следующая подсказка');
     // обычное вещество показывается и уходит само; касание закрывает раньше
     await page.click('[data-id="fire"]'); await page.click('[data-id="air"]'); await page.waitForSelector('#over .ov-name', { timeout: 3000 });
@@ -888,6 +887,26 @@ const midShop = () => {
       ok(await calm.evaluate(() => { $('[data-a="shopBrewGo"]').click(); return !!$('.result') && !$('.stm') && !$('#fx').childElementCount; }), 'уменьшение движения: итог сразу, без пара и искр');
       ok(await calm.evaluate(() => { go('puz'); puzStart(1, true); render(); $('.rule:not([disabled])').click(); return !$('#fx').childElementCount && $$('#pInv .med').every((m) => m.style.opacity === ''); }), 'уменьшение движения: вещества не летают');
       await calm.context().close();
+    }
+
+    // «Открытия»: показ нового вещества → на полку с именем → подсказка; до показа имени нигде нет
+    for (const calm of [false, true]) {
+      const page = await open(393, 852, calm ? { reducedMotion: 'reduce' } : {}), what = calm ? ', уменьшение движения' : '';
+      const r = await page.evaluate(async () => {
+        DISC = discSanitize(null); DUI.sel = []; DUI.res = null; TIPS_SEEN = { d1: 1 }; go('disc'); render();
+        const name = SUB[RECIPES.find((x) => [x.a, x.b].sort().join() === 'earth,fire').out].name, T = () => ($('#app').textContent + ' ' + $('#toast').textContent).includes(name), tip = () => !!$('#app .tip');
+        const wait = async (f, ms) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await new Promise((k) => requestAnimationFrame(k)); return f(); };
+        const o = { name, early: 0, tip0: 0, sheet: 0 };
+        $('#dGrid [data-id="fire"]').click(); $('#dGrid [data-id="earth"]').click();
+        await wait(() => { if (!UI.over) { if (T()) o.early++; if (tip()) o.tip0++; if (DUI.busy) { $('[data-a="discBook"]').click(); if (UI.sheet) { o.sheet++; closeSheet(); } } } return UI.over; }, 3000);
+        o.shown = $('#over').textContent.includes(name); o.under = T() || tip();
+        closeOver(); o.shelf = !!$('#dGrid .it[data-id="' + DUI.lastNew + '"]') && T(); o.tip1 = tip(); o.count = $('.prog b').textContent;
+        o.tip2 = await wait(tip, 2000); o.vis = $$('#dGrid .med, #dGrid .nm').every((m) => m.style.opacity === ''); return o;
+      });
+      ok(r.shown && !r.early && !r.under, `новое вещество: до показа «${r.name}» нигде не видно${what} (раньше времени — кадров ${r.early})`);
+      ok(!r.tip0 && r.shelf && r.count === '5' && r.tip2 && r.vis && (calm || !r.tip1), `новое вещество: после показа — на полке с именем, потом подсказка${what} ${JSON.stringify(r)}`);
+      ok(!r.sheet, `новое вещество: перед показом касания ничего не открывают${what}`);
+      await page.context().close();
     }
 
     // весть о свече не закрывает «назад» и название открытой страницы; возврат — на прежнее место

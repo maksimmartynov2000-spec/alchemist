@@ -239,7 +239,7 @@ function bindUI() {
   // фон включается касанием: раньше Safari звук не пустит; палец отпущен — вот это касание
   document.addEventListener('pointerup', () => { if (Ambient.on && !Ambient.timer) Ambient.start(); }, { passive: true });
   // варка доигрывается: любое касание показывает итог сразу и больше ничего не нажимает
-  document.addEventListener('click', (e) => { if (SUI.boil) { e.stopPropagation(); e.preventDefault(); brewEnd(true); } }, true);
+  document.addEventListener('click', (e) => { if (SUI.boil) { e.stopPropagation(); e.preventDefault(); brewEnd(true); } else if (DUI.busy) { e.stopPropagation(); e.preventDefault(); } }, true); // busy: котёл вспыхнул, вот-вот откроется показ нового вещества
   document.addEventListener('visibilitychange', () => { if (document.hidden && SUI.boil) brewEnd(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Ambient.stop(); else if (Ambient.bus) Ambient.start(); });
   $('#tabbar').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { sfx('tap'); go(b.dataset.tab); } });
