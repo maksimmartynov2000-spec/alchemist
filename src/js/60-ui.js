@@ -6,7 +6,10 @@ const ACT = {}; // действия по data-a: ACT[имя](элемент, с�
 const TABS = {}; // вкладки: {title, render(), help}
 
 function setTitle(t, back) {
-  $('#abTitle').textContent = t;
+  // весть из дома лежит на заголовке: открыли другую страницу — убираем, иначе закроет её название и «назад»
+  const h = $('#abTitle'), el = $('#toast');
+  if (h.textContent !== t && el.classList.contains('bar')) el.hidden = true;
+  h.textContent = t;
   UI.back = back || null;
   $('#abBack').hidden = !back;
 }
@@ -25,13 +28,31 @@ function render() {
   // место под подсказку внизу, чтобы она не закрывала конец страницы
   const tp = $('#app .tip:not(.inl)');
   document.documentElement.style.setProperty('--tip-h', tp ? tp.offsetHeight + 12 + 'px' : '0px');
+  if (tp) tipShow(tp);
+}
+// ---------- место на странице ----------
+// Ушли со страницы и вернулись — она там же, где была. Ключ — вкладка, страница в ней и (в «Лавке») день и посетитель.
+let POS = {};
+function posKey() {
+  const t = UI.tab, S = SHOP;
+  return t + ':' + (t === 'shop' ? SUI.view + (SUI.view === 'hub' && S ? S.day + S.phase + (S.phase === 'day' ? S.oi + (S.brew ? 'b' : '') + (S.fin ? 'f' : '') : '') : '')
+    : t === 'puz' ? (PUZ.view === 'level' && PUZ.cur ? PUZ.cur.L : PUZ.view) : t === 'merge' ? MG.view : t === 'home' ? HM.room : '');
+}
+// перейти: change меняет состояние; back — вернуться на прежнее место, иначе страница открывается сверху
+function nav(change, back) {
+  POS[posKey()] = Math.round(window.scrollY);
+  change();
+  const y = back ? POS[posKey()] || 0 : 0;
+  window.scrollTo(0, 0);
+  render();
+  if (y) window.scrollTo(0, y);
 }
 function go(tab) {
   if (!TABS[tab]) tab = 'disc';
-  if (UI.tab !== tab) { window.scrollTo(0, 0); $('#toast').hidden = true; }
-  UI.tab = tab;
-  store.set('tab', tab);
-  render();
+  const same = UI.tab === tab, set = () => { UI.tab = tab; store.set('tab', tab); };
+  if (same) { set(); render(); return; }
+  $('#toast').hidden = true;
+  nav(set, true);
 }
 
 // ---------- висячие слова ----------
@@ -65,6 +86,19 @@ function toast(msg, ms, bar) {
 // В настройках — «Показать подсказки заново».
 let TIPS_SEEN = {};
 const TIP_ANIM = {};
+// О чём подсказка: это место должно быть видно над ней. Первый раз страница сама прокручивается ровно настолько, чтобы оно открылось.
+const TIP_AT = { d1: '.cab .it', d5: '.lab', d6: '.rid', p1: '.lvls', p2: '.rule', p3: '#pInv', p5: '#pInv', p6: '.under', p7: '.rule', p8: '.notes', p9: '.ask:nth-of-type(3)', p10: '.rule', p4: '.btls',
+  s10: '.itm', l1: '.itm', w1: '.stock', g1: '.beds', m1: '#mgBoard', q1: '#mgBoard', q2: '#mgBoard', q4: '.mqs' };
+const TIP_KEEP = { s10: '.cust .q' }; // а это при прокрутке не должно уехать под верхнюю доску
+const TIP_WAS = {};
+function tipShow(tp) {
+  const id = tp.dataset.tip, el = TIP_AT[id] && $('#app ' + TIP_AT[id]);
+  if (!el || TIP_WAS[id]) return;
+  TIP_WAS[id] = 1;
+  const r = el.getBoundingClientRect(), top = $('.appbar').offsetHeight + 8, k = TIP_KEEP[id] && $('#app ' + TIP_KEEP[id]);
+  const d = Math.min(r.bottom - tp.offsetTop + 8, (k || el).getBoundingClientRect().top - top);
+  if (d > 0) window.scrollBy(0, Math.ceil(d));
+}
 function tipHtml(id, text, inl) {
   if (TIPS_SEEN[id]) return '';
   const fresh = !TIP_ANIM[id]; TIP_ANIM[id] = 1; // появляется плавно только в первый раз, при перерисовке экрана — без мигания
@@ -204,6 +238,9 @@ function bindUI() {
   document.addEventListener('pointerdown', () => { Sound.unlock(); }, { capture: true, passive: true });
   // фон включается касанием: раньше Safari звук не пустит; палец отпущен — вот это касание
   document.addEventListener('pointerup', () => { if (Ambient.on && !Ambient.timer) Ambient.start(); }, { passive: true });
+  // варка доигрывается: любое касание показывает итог сразу и больше ничего не нажимает
+  document.addEventListener('click', (e) => { if (SUI.boil) { e.stopPropagation(); e.preventDefault(); brewEnd(true); } else if (DUI.busy) { e.stopPropagation(); e.preventDefault(); } }, true); // busy: котёл вспыхнул, вот-вот откроется показ нового вещества
+  document.addEventListener('visibilitychange', () => { if (document.hidden && SUI.boil) brewEnd(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Ambient.stop(); else if (Ambient.bus) Ambient.start(); });
   $('#tabbar').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { sfx('tap'); go(b.dataset.tab); } });
   $('#veil').addEventListener('click', closeSheet);

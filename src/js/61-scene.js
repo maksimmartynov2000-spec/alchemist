@@ -61,11 +61,15 @@ function bgSvg(mode, W, H) {
     const w = Math.min(W * 0.86, 460) / 2, y0 = F + 14, top = y0 - w * 1.25;
     s += '<path d="M' + (cx - w - 26) + ' ' + y0 + 'V' + top + 'a' + (w + 26) + ' ' + (w + 26) + ' 0 0 1 ' + (2 * w + 52) + ' 0V' + y0 + 'z" fill="#3a2f28" stroke="#120c09" stroke-width="4"/><path d="M' + (cx - w) + ' ' + y0 + 'V' + top + 'a' + w + ' ' + w + ' 0 0 1 ' + 2 * w + ' 0V' + y0 + 'z" fill="#120806"/><ellipse cx="' + cx + '" cy="' + y0 + '" rx="' + w * 1.2 + '" ry="' + w * 1.1 + '" fill="url(#bgF)"/>';
     let v = ''; for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; v += 'M' + (cx + Math.cos(a) * w).toFixed(0) + ' ' + (top - Math.sin(a) * w).toFixed(0) + 'L' + (cx + Math.cos(a) * (w + 26)).toFixed(0) + ' ' + (top - Math.sin(a) * (w + 26)).toFixed(0); }
-    s += '<path d="' + v + '" stroke="#120c09" stroke-width="3"/>' + (W > 640 ? row(F - 150, -20, cx - w - 60, 0.95) + row(F - 150, cx + w + 60, W + 20, 0.95) : '') + candle(W * 0.08, F + 4) + candle(W * 0.93, F + 4);
-    s += '<rect x="-10" y="' + (F + 4) + '" width="' + (W + 20) + '" height="200" fill="#1d1410"/>';
+    s += '<path d="' + v + '" stroke="#120c09" stroke-width="3"/>' + (W > 640 ? row(F - 150, -20, cx - w - 60, 0.95) + row(F - 150, cx + w + 60, W + 20, 0.95) : '') + '';
+    // пол из каменных плит уходит к зрителю; перед печью — ступень, и жар ложится на неё и на плиты
+    let fl = ''; for (let y = F + 4, d = 13; y < H + 60; y += d, d *= 1.45) fl += 'M-10 ' + y.toFixed(1) + 'H' + (W + 10);
+    for (let x = -14; x <= 14; x++) fl += 'M' + (cx + x * 62).toFixed(0) + ' ' + (F + 4) + 'L' + (cx + x * 190).toFixed(0) + ' ' + (F + 184);
+    s += '<rect x="-10" y="' + (F + 4) + '" width="' + (W + 20) + '" height="' + (H - F + 60) + '" fill="url(#bgP)"/><path d="' + fl + '" stroke="#0c0705" stroke-opacity=".8" stroke-width="2.4"/><path d="M-10 ' + (F + 4) + 'H' + (W + 10) + '" stroke="#ffb070" stroke-opacity=".16" stroke-width="1.6"/>'
+      + '<path d="M' + (cx - w - 34) + ' ' + (F + 2) + 'h' + (2 * w + 68) + 'l22 20H' + (cx - w - 56) + 'z" fill="#584538"/><path d="M' + (cx - w - 56) + ' ' + (F + 22) + 'h' + (2 * w + 112) + 'v13H' + (cx - w - 56) + 'z" fill="#30231b"/><ellipse cx="' + cx + '" cy="' + (F + 10) + '" rx="' + w * 1.5 + '" ry="96" fill="url(#bgF)" opacity=".8"/>' + candle(W * 0.08, F + 12) + candle(W * 0.93, F + 12);
   }
   const glow = candles.map((c) => '<circle cx="' + c[0].toFixed(0) + '" cy="' + (c[1] - 34).toFixed(0) + '" r="120" fill="url(#bgG)"/><ellipse cx="' + c[0].toFixed(0) + '" cy="' + (c[1] - 38).toFixed(0) + '" rx="3.6" ry="8" fill="#ffd27a"/>').join('');
-  return { candles, svg: svgImg(W, H, '<defs>' + spStones() + lg('spWood', [[0, '#8a5830'], [1, '#3f2413']]) + rg('bgG', '#ffae52', 0.5) + rg('bgF', '#ff7a24', 0.75) + lg('bgV', [[0, '#0d0907', 0.55], [0.25, '#0d0907', 0.62], [0.7, '#0d0907', 0.56], [1, '#0d0907', 0.45]]) + '</defs>'
+  return { candles, svg: svgImg(W, H, '<defs>' + spStones() + lg('spWood', [[0, '#8a5830'], [1, '#3f2413']]) + rg('bgG', '#ffae52', 0.5) + rg('bgF', '#ff7a24', 0.75) + lg('bgP', [[0, '#4a3628'], [1, '#1c120c']]) + lg('bgV', [[0, '#0d0907', 0.55], [0.25, '#0d0907', 0.62], [0.7, '#0d0907', 0.56], [1, '#0d0907', 0.45]]) + '</defs>'
     + '<rect width="' + W + '" height="' + H + '" fill="url(#spW)"/>' + s + '<rect width="' + W + '" height="' + H + '" fill="url(#bgV)"/>' + glow) };
 }
 const BG = { key: '' };

@@ -2,7 +2,7 @@
 // Экраны: hub — утро с плитками; остальные страницы лавки (котёл, наука, мастерская, огород, походы, заказы, гости, великие работы) — в 65-shop-places.js.
 let SHOP = null;
 let SHOP_BEST = { days: 0, earned: 0, runs: 0, fin: 0 };
-const SUI = { view: 'hub', m: null, mk: 'h', logF: null, logT: 'brew', fresh: false };
+const SUI = { view: 'hub', m: null, mk: 'h', logF: null, logT: 'brew', fresh: false, boil: null };
 function saveShop() { store.set('shop', SHOP); store.set('shopBest2', SHOP_BEST); }
 function shopStart() { SHOP = shopNew(); shopMorning(SHOP); SUI.view = 'hub'; saveShop(); }
 
@@ -37,8 +37,8 @@ TABS.shop = {
     shopPending(S);
   },
 };
-function shopBack() { SUI.view = 'hub'; window.scrollTo(0, 0); render(); }
-function shopGo(view) { SUI.view = view; window.scrollTo(0, 0); sfx('tap'); render(); }
+function shopBack() { nav(() => { SUI.view = 'hub'; }, true); }
+function shopGo(view) { sfx('tap'); nav(() => { SUI.view = view; }); }
 ACT.shopView = (el) => shopGo(el.dataset.v);
 
 // одноразовые подсказки лавки — по одной, в тот момент, когда игрок впервые дошёл до места
@@ -52,7 +52,7 @@ function shopTips(S) {
     const o = shopCur(S);
     if (S.fin) return S.fin.k === 'ok' ? tipHtml('s12', 'Помогло! У одной беды обычно два-три верных ответа, и кончается всё по-разному. Зелье, которое видели в деле, получает имя.') : S.fin.k === 'took' ? tipHtml('s13', 'С серьёзной бедой не ждут у прилавка: зелье забирают домой, а завтра приходят рассказать, что вышло. Не помогло — попробуете ещё.') : '';
     if (S.brew) return ''; // s7 и s11 — в самой карточке, чтобы не закрывать кнопки
-    return tipHtml('s10', 'Представьте, что помогло бы человеку, и положите в котёл два ингредиента про это. Не спится — что клонит в сон? Замёрз — что греет?');
+    return tipHtml('s10', 'Что помогло бы человеку? Положите в котёл два ингредиента про это. Не спится — что клонит в сон?');
   }
   return tipHtml('s9', 'Вечером — аренда. Она растёт со временем и вместе с лавкой. Долг больше ' + shopDebt(S) + ' золотых — лавку закроют.');
 }
@@ -157,10 +157,12 @@ function shopCauldHtml(S) {
   c = '<i class="bub"></i><i class="bub"></i><i class="bub"></i>' + c;
   const e = S.pot.length >= 2 ? logFind(S, S.pot) : null;
   const por = shopPorMax(S) > 1 ? '<div class="stepper"><span class="muted small">Порций</span>' + btn('shopPorGo', '−', { cls: 'sm sq', d: { n: S.por - 1 }, off: S.por <= 1 }) + '<b>' + S.por + '</b>' + btn('shopPorGo', '+', { cls: 'sm sq', d: { n: S.por + 1 }, off: !S.pot.length || S.por >= shopPorCan(S) }) + '</div>' : '';
-  return '<div class="cauld' + (slots > 4 ? ' many' : '') + ' ' + skin('pot', () => potWide(340, 116)) + '" id="sCauld">' + c + '</div>'
+  // пока мест мало и порция одна, на телефоне кнопка стоит рядом с котлом: запасы видны сразу
+  const side = slots <= 3 && !por;
+  return (side ? '<div class="potside">' : '') + '<div class="cauld' + (slots > 4 ? ' many' : '') + ' ' + skin('pot', () => potWide(340, 116)) + '" id="sCauld">' + c + '</div>'
     + '<div class="potion">' + (e ? '<span class="small muted">По журналу: </span>' + actName(S, e.a) + '<div class="small sees1">' + esc(e.s.join(' ')) + '</div>'
       : '<span class="small muted">' + (S.pot.length >= 2 ? 'Такого вы ещё не варили' : slots === 2 ? 'Положите в котёл 2 ингредиента' : 'Положите в котёл от 2 до ' + slots + ' ингредиентов') + '</span>') + '</div><div class="brewrow">' + por
-    + btn('shopBrewGo', 'Сварить', { cls: 'pri big', off: S.pot.length < 2 }) + '</div>';
+    + btn('shopBrewGo', 'Сварить', { cls: 'pri big', off: S.pot.length < 2 }) + '</div>' + (side ? '</div>' : '');
 }
 // что получилось: только то, что видно со стороны
 function shopResultHtml(S) {
@@ -201,12 +203,12 @@ function shopDayHtml(S) {
   const pay = 'Заплатит ' + goldN(o.pay) + (o.give ? ' и ' + giveText(o.give) : o.mood === 'bet' && !o.fails && !o.asked ? ', с первого раза — ' + 2 * o.pay : '');
   const head = '<div class="card' + (F ? ' guest' : '') + ' visit ' + skin('counter', counterSvg) + '"><div class="cust">' + faceMed(F ? o.folk : C.name, C.c, 'lg', fin ? (fin.k === 'gone' ? 'sad' : fin.k === 'ok' ? 'joy' : '') : o.fails ? 'sad' : '')
     + '<div class="grow"><div class="chead"><div class="row"><span class="who grow">' + C.name + (F ? '<span class="small muted" style="font-weight:500">, ' + F.who + '</span>' : '') + '</span><span class="small muted nowrap">' + (S.oi + 1) + ' из ' + S.orders.length + '</span></div>'
-    + (F ? '<div class="small" style="color:#ff8ac8">Встреча ' + (st + 1) + ' из ' + F.steps.length + '</div>' : '') + (back ? '<div class="small" style="color:#ffcf9a">' + saySex('Снова у вас: был{|а} вчера', custSex(o)) + '</div>' : '') + '</div>';
+    + (F ? '<div class="small" style="color:#ff8ac8">Встреча ' + (st + 1) + ' из ' + F.steps.length + '</div>' : '') + (back ? '<div class="small" style="color:#ffcf9a">' + saySex('Снова у вас: был{|а} вчера', custSex(o)) + '</div>' : '')
+    + (fin ? '' : '<div class="payl"><span class="pay">' + pay + '</span><span class="pw">' + pat + '</span></div>') + '</div>';
   if (fin) return shopFinHtml(S, o, F, C, head);
   return '<div class="shop2"><div>' + head
     + '<div class="q">«' + esc(o.txt) + '»</div>' + (back && o.core !== o.txt ? '<div class="small asked">Просьба была такая: «' + esc(o.core) + '»</div>' : '') + (o.hint ? '<div class="q ans' + (SUI.said ? ' in' : '') + '">«' + esc(o.hint) + '»</div>' : '') + '</div></div>'
     + newsHtml(o.news)
-    + '<div class="row wrap" style="margin-top:12px"><span class="pay">' + pay + '</span><span class="row grow" style="justify-content:flex-end;gap:8px">' + pat + '</span></div>'
     // к посетителю — у посетителя, к запасам — у запасов
     + (S.brew ? '' : '<div class="btns two">' + btn('shopAskGo', 'Расспросить', { off: !!o.asked || o.pat <= 1 }) + btn('shopSkipGo', 'Отказать', { cls: 'ghost' }) + '</div>') + '</div>'
     // пока выбирают ингредиенты, просьба остаётся на виду: полоска выезжает из-за котла, когда посетитель уехал вверх
@@ -275,11 +277,24 @@ ACT.shopBrewGo = () => {
   const b = shopBrew(SHOP);
   if (!b) return;
   shopSave(); sfx('bubble');
-  SUI.fresh = true; render(); SUI.fresh = false;
+  // итог уже записан; на экране ингредиенты тонут, котёл бурлит и парит — одинаково для любого варева
+  const pot = $('#sCauld');
+  if (RM() || !pot) { SUI.boil = { b, t: 0 }; brewEnd(true); return; }
+  pot.classList.add('boil');
+  pot.insertAdjacentHTML('beforeend', '<i class="stm"></i>'.repeat(5));
+  SUI.boil = { b, t: setTimeout(brewEnd, BOIL_MS) };
+};
+const BOIL_MS = 580; // вместе с появлением карточки — меньше секунды
+// skip — касание: сразу последний кадр
+function brewEnd(skip) {
+  const { b, t } = SUI.boil || {};
+  if (!b) return;
+  clearTimeout(t); SUI.boil = null;
+  SUI.fresh = !skip; render(); SUI.fresh = false;
   const c = $('.result');
   if (c) { c.scrollIntoView({ block: 'nearest' }); const m = $('.res-top .med', c); burst(m, potionColor(b.v), 14, 70); wave(m, potionColor(b.v), 80); }
-  setTimeout(() => { if (SHOP.brew === b) sfx(b.fresh.length ? 'new' : 'clink'); }, 900);
-};
+  sfx(b.fresh.length ? 'new' : 'clink');
+}
 ACT.shopShelveGo = () => { const r = shopShelve(SHOP); if (!r) return; shopSave(); sfx('clink'); render(); if (SUI.view !== 'lab') toast('На полке: ' + SHOP.shelf.length + ' из ' + shelfCap(SHOP)); };
 ACT.shopPourGo = () => { const r = shopPour(SHOP); if (!r) return; shopSave(); sfx('drop'); toast(r.back ? 'Вылито. Вернулось ингредиентов: ' + r.back : 'Вылито'); render(); };
 // предложили: помогло, забрал до завтра, не помогло

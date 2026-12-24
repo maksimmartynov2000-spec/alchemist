@@ -139,13 +139,14 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 
 /* ---------- одноразовые подсказки ---------- */
 /* карточка над нижним меню: не сдвигает экран под пальцем; место под неё — отступ страницы (--tip-h считает render) */
-.tip{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--tab-h) + 10px);max-width:560px;margin:0 auto;display:flow-root;padding:11px 12px 11px 46px;border-radius:16px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 26px rgba(120,76,24,.4),0 10px 30px rgba(0,0,0,.65)}
+.tip{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--tab-h) + 10px);max-width:560px;margin:0 auto;display:flex;align-items:center;gap:11px;padding:8px 9px 8px 13px;border-radius:16px;border:1px solid #8a6330;background:var(--parch) 0 0/260px 180px,#e6d3a8;box-shadow:inset 0 0 26px rgba(120,76,24,.4),0 10px 30px rgba(0,0,0,.65)}
 .tip.inl{position:relative;z-index:auto;left:auto;right:auto;bottom:auto;max-width:none;margin:0 0 12px;box-shadow:none}
 .tip.in{animation:tipin .35s ease}
-.tip .ico{position:absolute;left:13px;top:11px;width:24px;height:24px;color:#9a5a18}
-.tip-t{display:inline;font-size:15px;line-height:1.4;color:#2c1c10}
-.tip-ok{float:right;margin:3px 0 0 12px}
-@media (max-height:560px) and (min-width:560px){.tip:not(.inl){max-width:780px;grid-template-columns:auto 1fr auto;align-items:center;padding:8px 12px}.tip:not(.inl) .tip-ok{grid-column:3}}
+.tip .ico{flex:none;width:24px;height:24px;color:#9a5a18}
+.tip-t{flex:1;min-width:0;font-size:15px;line-height:1.4;color:#2c1c10}
+.tip-ok{flex:none}
+@media (max-width:479px){.tip .ico{display:none}.tip-t{font-size:14px;line-height:1.32}.tip .tip-ok{padding-inline:12px}}
+@media (min-width:700px){.tip:not(.inl){max-width:700px}}
 @keyframes tipin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tip{animation:none}}
 
@@ -299,9 +300,8 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .cust .q.ans::before{top:12px;border-right-color:#4a2a22}
 .q.ans.in{animation:tipin .4s ease both}
 .cust .who{font-weight:700;color:var(--gold2);text-shadow:0 1px 3px #000}
-/* не помещается рядом с ценой — терпение целиком на своей строке */
-.visit>.row.wrap{gap:4px 16px}.visit>.row.wrap>.pay{flex:0 1 auto;white-space:normal}.visit>.row.wrap>.grow{flex:1 1 auto}
-@media (max-width:699px){.visit>.row.wrap>.grow{justify-content:flex-start!important}}
+/* цена и терпение — под именем; не помещаются рядом — терпение целиком на своей строке */
+.payl{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;margin-top:3px}.payl .pay{white-space:normal}.chead{min-width:0}.pw{display:inline-flex;align-items:center;gap:8px;max-width:100%}.pw .pat{flex:none}.pw .small{line-height:1.25}
 .visit{box-shadow:inset 0 -96px 40px -26px rgba(20,12,7,.88),var(--edge),var(--shadow)}.visit .btn.ghost{background:rgba(26,16,10,.86)}.visit .muted,.visit .pay{text-shadow:0 1px 3px #000}.visit .muted{color:#d8c8ae}
 .guest{border-color:rgba(255,138,200,.6);box-shadow:inset 0 -96px 40px -26px rgba(20,12,7,.88),var(--edge),0 0 22px rgba(255,138,200,.22),var(--shadow)}
 .royal{border-color:#e0b45e;background:var(--grain) 0 0/320px 200px,linear-gradient(180deg,#5a3f1c,#2e2010);box-shadow:var(--edge),0 0 30px rgba(255,200,90,.22),var(--shadow)}
@@ -316,11 +316,20 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .cauld.many{gap:4px}.cauld.many .slot{width:46px;height:46px;margin-top:6px}.cauld.many .slot .med{--s:44px}
 .bub{position:absolute;top:30px;left:22%;width:10px;height:9px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#e8fff8,#7fb8ac 45%,#3f7a70);animation:bub 3.1s ease-in infinite}
 .bub:nth-child(2){left:74%;top:44px;width:8px;height:7px;animation-delay:-1.2s}.bub:nth-child(3){left:50%;top:72px;width:12px;height:10px;animation-delay:-2.2s}
+/* варка: ингредиенты тонут, варево бурлит, идёт пар — всегда одинаково, чтобы ничего не подсказать */
+.cauld.boil .slot{border-color:transparent;background:none;box-shadow:none}
+.cauld.boil .slot .med{animation:sink .4s cubic-bezier(.5,0,.9,.6) both}.cauld.boil .slot:nth-of-type(2n) .med{animation-delay:.07s}
+.cauld.boil .bub{animation-duration:.36s}
+.stm{position:absolute;top:0;left:50%;width:64px;height:64px;margin:-6px 0 0 -32px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(226,232,226,.62),rgba(210,220,214,.24) 45%,transparent 70%);opacity:0;animation:stm .52s ease-out .1s both}
+.stm:nth-last-of-type(2){margin-left:-92px;animation-delay:.04s}.stm:nth-last-of-type(3){margin-left:26px;animation-delay:.16s}.stm:nth-last-of-type(4){margin-left:-62px;animation-delay:.2s}.stm:nth-last-of-type(5){margin-left:0;animation-delay:.08s}
+@keyframes sink{45%{opacity:1}to{transform:translateY(20px) scale(.42);opacity:0}}
+@keyframes stm{0%{opacity:0;transform:translateY(26px) scale(.4)}40%{opacity:.95}to{opacity:0;transform:translateY(-34px) scale(1.5)}}
 /* котёл остаётся под рукой, пока листаете запасы */
 .askbar+.cbar{top:calc(var(--top) + var(--ask-h,66px) + 10px)!important}
 .cbar{position:sticky;top:calc(var(--top) + 6px);z-index:5;gap:7px;padding:10px 12px 12px;box-shadow:var(--edge),var(--shadow);background:radial-gradient(64% 50% at 50% 56%,rgba(255,140,50,.26),transparent 74%),linear-gradient(180deg,rgba(26,17,11,.55),#1f150e 82%),var(--stone) 50% 0/200px 90px,#1a120d}
 .brewrow{display:flex;gap:12px;align-items:center}
 .brewrow>.btn{flex:1}
+.potside{display:grid;gap:7px}
 .shop2>div{display:contents}
 .shop2{display:flow-root}
 @media (max-width:479px){.cbar .cauld{height:102px;padding-top:12px}.cbar .btn.big{min-height:48px;padding-top:9px;padding-bottom:9px}}
@@ -339,7 +348,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .result{display:grid;gap:12px}
 .res-top{display:flex;align-items:center;gap:14px}
 .later{display:grid;gap:8px}
-.result.rev .later{animation:tipin .35s ease both 1s}
+.result.rev .later{animation:tipin .22s ease both .16s}.result.rev .ov-pop{animation-duration:.34s}
 .rx{display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.35}
 .rx.new b{color:var(--gold2)}
 .pots{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:6px}
@@ -394,7 +403,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .sees.dud p{border-left-color:#8a7a66;color:#d8c8ae}
 .sees1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#d8c8ae;font-weight:500}
 .potion .sees1{max-width:520px;margin:2px auto 0}
-.result.rev .sees{animation:tipin .5s ease both .45s}
+.result.rev .sees{animation:tipin .24s ease both .08s}
 .effs{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:8px}@media (max-width:374px){.effs{grid-template-columns:1fr}}.effs .pot{padding:6px 8px;gap:8px}.effs .pot b{font-size:14px}
 .logr .from{color:#e4cfa6}.logr .helped{color:var(--ok);font-weight:700;margin-top:2px}
 /* чем кончилось */
@@ -408,7 +417,9 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .fask>.q{font-family:var(--f-title);font-size:18px;line-height:1.38;text-shadow:0 1px 3px #000}
 .fask .ov-btns{margin-top:12px}
 .fend{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(255,226,122,.1);box-shadow:inset 0 0 0 1px rgba(255,226,122,.4)}
-.asked{color:#d8c8ae;margin-top:8px;text-shadow:0 1px 3px #000}
+/* мелкие надписи поверх рисунков — на тёмной подложке */
+.asked,.dbar .prog,.mg-info,.pw{background:rgba(17,10,6,.84);border-radius:11px;color:#eadcc2;box-shadow:0 0 0 1px rgba(201,138,85,.3)}
+.asked{margin-top:8px;padding:6px 11px}.dbar .prog{padding:4px 12px;margin-top:0}.dbar .prog .muted{color:#d8c8ae}.pw{padding:2px 10px 2px 8px}
 .talk{margin-top:12px;padding:10px 14px;border-radius:12px;color:#2c1c10;background:var(--parch) 0 0/260px 180px,#e6d3a8;font-family:var(--f-title);font-size:17px;line-height:1.35}
 .talk b{display:block;font-size:14px;letter-spacing:.3px;color:#7a4a1e}
 .talk p{margin:4px 0 0}
@@ -622,12 +633,12 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 .cell.burn{box-shadow:inset 0 0 0 1.500px rgba(255,125,108,.75),inset 0 3px 7px rgba(0,0,0,.8)}
 .mg-name{text-align:center;font-size:14px;color:#d8c8ae;text-shadow:0 1px 3px #000;min-height:20px;margin:8px 0 4px}
 .mg2{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "name" "board" "btns" "info"}
-.mg2 .mg-top{grid-area:top}.mg2 .mg-name{grid-area:name}.mg-btns{grid-area:btns;margin-top:14px}.mg-info{grid-area:info;text-align:center;margin-top:10px}
+.mg2 .mg-top{grid-area:top}.mg2 .mg-name{grid-area:name}.mg-btns{grid-area:btns;margin-top:14px}.mg-info{grid-area:info;justify-self:center;text-align:center;margin:10px 0 0;padding:5px 13px}
 @media (min-width:700px){.board{--cell:min(84px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 334px)/7)))}}
 @media (min-width:700px) and (orientation:landscape){
   .mg2{grid-template-columns:300px 1fr;grid-template-rows:auto auto auto auto 1fr;column-gap:24px;grid-template-areas:"top name" "top board" "btns board" "info board" ". board"}
   .mg2 .mg-top{align-self:start}
-  .mg2 .mg-name{margin-top:0}.mg-btns{margin-top:0;flex-direction:column}.mg-info{text-align:left}
+  .mg2 .mg-name{margin-top:0}.mg-btns{margin-top:0;flex-direction:column}.mg-info{text-align:left;justify-self:start}
   .board{--cell:min(80px,max(44px,calc((100dvh - var(--top) - var(--tab-h) - 164px)/7)))}
 }
 .chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 4px;padding:11px 0 12px;border-bottom:1px solid var(--line)}.chain>b{grid-column:1/-1}
@@ -713,7 +724,7 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 @keyframes mote{0%{transform:translate(0,0);opacity:0}20%{opacity:.5}70%{opacity:.35}100%{transform:translate(22px,-110px);opacity:0}}
 /* под заставкой фон стоит */
 #splash:not(.done)~.bg i{animation-play-state:paused}
-#app>p.muted,.places~p,.mg-info{color:#d8c8ae;text-shadow:0 1px 3px #000}
+#app>p.muted,.places~p{color:#d8c8ae;text-shadow:0 1px 3px #000}
 .med.face{overflow:hidden;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 70%,#fff),color-mix(in srgb,var(--c) 55%,#241812) 62%,color-mix(in srgb,var(--c) 25%,#120b08)) padding-box,var(--rim) border-box}
 .lm{position:absolute;inset:0;border-radius:50%;background-size:cover;background-position:50% 50%}
 .fc{position:relative;width:100%;height:100%;display:block}
@@ -877,3 +888,29 @@ h1,h2,h3{font-family:var(--f-title);font-weight:600;margin:0}
 @media (min-width:900px) and (min-height:700px) and (orientation:landscape){#app{max-width:1180px}.puz2{grid-template-columns:400px 1fr}.disc{grid-template-columns:430px minmax(0,1fr)}}
 @media (min-width:900px) and (max-width:1179px) and (min-height:700px) and (orientation:landscape){.puz2{grid-template-columns:350px 1fr}.puz2 .btn.sm{padding:8px 10px}.rule .nm{font-size:13px}.rules:not(.mini) .rule{gap:5px;padding-inline:8px}.rules.mini .rule{gap:5px;padding-inline:7px}}
 @media (min-width:700px) and (min-height:900px) and (orientation:portrait){.board,.mq .board{--cell:min(104px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 372px)/7)))}.mq.tl .board{--cell:min(104px,calc((100vw - 54px - 5*6px)/6),max(44px,calc((100dvh - var(--top) - var(--tab-h) - 462px)/7)))}}
+/* ---------- уровень варки ---------- */
+.pst-h{margin-bottom:12px}.plab{margin-bottom:8px}.plab.tl{margin-top:12px}
+/* телефон: запасы — узкая полоса, которая остаётся сверху, пока листают правила; ход, «Отменить» и «Заново» уезжают вверх */
+@media (max-width:699px){
+  .puz2:has(.pst)>div:first-child{display:contents}
+  .pch,.plab:not(.tl){display:none}.pgoal .ask,.pgoal .goal{margin-top:0!important}.pgoal .ask+.ask{margin-top:8px!important}
+  .pgoal{padding:12px}.pgoal .ask{padding:8px 12px}
+  .pst{position:sticky;z-index:6;top:calc(var(--top) + 6px - 54px);padding:8px 10px 9px;margin-top:10px!important}
+  .pst .pst-h{height:44px;margin-bottom:8px}
+  .puz2>.card:last-child{margin-top:10px;padding:10px 12px 12px}
+  .pst .inv{gap:4px 2px;justify-content:center;padding:6px 4px 5px}.pst .iv{width:auto;min-width:57px;max-width:76px;gap:1px}.pst .iv .med.md{--s:42px}.pst .iv .ring{width:42px;height:42px}.pst .iv.fl{min-height:44px}
+  .pst .iv .nm{font-size:12px;line-height:14px}.pst .iv .n{right:2px;top:-3px;min-width:21px;height:21px;font-size:13px}
+  .pst .plab.tl{margin:6px 2px 3px;line-height:16px;font-size:13px}
+  .rule{min-height:56px;padding-block:5px}.rules{gap:7px}
+}
+/* телефон: у котла на два-три места кнопка сбоку, карточка посетителя плотнее — первый ряд запасов виден сразу */
+@media (min-width:360px) and (max-width:479px){
+  .potside{grid-template-columns:minmax(0,1fr) 116px;gap:6px 10px;align-items:center}.potside .potion{grid-area:2/1/3/3}.potside .brewrow{grid-area:1/2}.potside .brewrow .btn{min-height:64px;padding-inline:6px}
+  .cbar .potside .cauld{height:82px;padding-top:7px;gap:6px}.potside .cauld .slot{width:50px;height:50px}.potside .cauld .slot .med{--s:47px}
+}
+@media (max-width:374px){.pst .btn.sm{padding:8px 7px;font-size:14px}.pst .pst-h{gap:7px}}
+@media (max-width:479px){
+  .visit{padding:12px 13px}.visit .cust .q{font-size:16.5px;line-height:1.3;padding:7px 12px;margin-top:7px}.visit .btns.two{margin:9px 0 0}
+  .cbar{padding:7px 12px 9px}.stat{margin-bottom:9px}.askbar{margin-top:9px}
+  .stk-h.stk-h{margin:8px 4px 7px!important}
+}

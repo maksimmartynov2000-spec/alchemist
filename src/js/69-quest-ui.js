@@ -16,7 +16,7 @@ function questLoad() {
 }
 const mqHeatMax = () => { let h = 1; while (h < 5 && MQ.best.wins[h]) h++; return h; };
 const mqWins = () => sum(Object.values(MQ.best.wins));
-function mgGo(v) { MG.view = v; MQ.arm = MQ.from = null; saveQuest(); window.scrollTo(0, 0); render(); }
+function mgGo(v) { nav(() => { MG.view = v; MQ.arm = MQ.from = null; saveQuest(); }, v === 'hub'); }
 const mgHub = () => { if (!MG.busy) mgGo('hub'); };
 
 // ---------- выбор режима ----------
