@@ -1,11 +1,12 @@
 // ===================== Общее: хранение, случайные числа, мелочи =====================
-// Всё хранится на устройстве, в localStorage под ключами alc:… (на github.io у всех приложений владельца один адрес).
+// Всё хранится на устройстве, в localStorage под ключами alc:…; с личным кодом — ещё и в облаке (57-cloud, 82-cloud-own) (на github.io у всех приложений владельца один адрес).
 const APP = { key: 'alc:', name: 'Алхимик' };
 
+let storeWatch = null; // облако следит, что поменялось (82-cloud-own.js)
 const store = {
   get(k, def) { try { const v = localStorage.getItem(APP.key + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
-  set(k, v) { try { localStorage.setItem(APP.key + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(APP.key + k); } catch (e) { /* нет хранилища */ } },
+  set(k, v) { try { localStorage.setItem(APP.key + k, JSON.stringify(v)); } catch (e) { return false; } if (storeWatch) storeWatch(k, v); return true; },
+  del(k) { try { localStorage.removeItem(APP.key + k); } catch (e) { /* нет хранилища */ } if (storeWatch) storeWatch(k, null); },
 };
 
 // Случайные числа по зерну (mulberry32): уровни головоломок и цены дня повторяются один в один.
