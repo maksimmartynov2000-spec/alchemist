@@ -162,5 +162,6 @@ function boot() {
   Promise.race([fonts, new Promise((r) => setTimeout(r, 4000))]).then(() => requestAnimationFrame(() => splashReady()));
   if (params.has('copy')) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast('Копия загружена'), 300); }
   updStart();
+  clStart();
 }
 if (typeof document !== 'undefined' && document.getElementById('app')) boot();

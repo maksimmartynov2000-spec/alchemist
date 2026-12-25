@@ -27,7 +27,7 @@ const copyDate = (at) => { const t = new Date(at); return isNaN(t) ? '' : t.toLo
 function copyRowsHtml() {
   return '<div class="h-sec">Копия прогресса</div><p class="small muted" style="margin:0 2px 10px">Один файл со всеми режимами: сохраните его про запас или откройте на другом устройстве.</p>'
     + '<div class="btns"><button type="button" class="btn" data-a="copySave">Сохранить</button><button type="button" class="btn" data-a="copyLoad">Загрузить</button></div>'
-    + (store.get('bak', null) ? '<button type="button" class="btn wide ghost" style="margin-top:10px" data-a="copyBack">Вернуть, как было до загрузки</button>' : '');
+    + ((store.get('bak', null) || {}).d ? '<button type="button" class="btn wide ghost" style="margin-top:10px" data-a="copyBack">Вернуть, как было до загрузки</button>' : '') + clSideRows();
 }
 ACT.copySave = async () => {
   sfx('tap');
@@ -57,11 +57,12 @@ function copyRead(txt) {
   COPY_IN = c;
   openSheet('Загрузить копию?', '<p class="muted" style="margin-top:0">Копия от ' + esc(copyDate(c.at) || 'неизвестного дня') + '.</p><div class="copyt"><span></span><b>В копии</b><b>Сейчас</b>'
     + a.map((r, i) => '<span>' + r[0] + '</span><span class="v">' + esc(r[1]) + '</span><span class="v muted">' + esc(b[i][1]) + '</span>').join('') + '</div>'
-    + '<p class="small muted">Всё на этом устройстве станет таким, как в копии. То, что есть сейчас, останется в запасе: вернуть можно здесь же, в настройках.</p>'
+    + '<p class="small muted">Всё на этом устройстве станет таким, как в копии. То, что есть сейчас, останется в запасе: вернуть можно здесь же, в настройках.' + (cloud.on() ? ' Открытое раньше, что есть в облаке, добавится снова.' : '') + '</p>'
     + '<div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn pri" data-a="copyGo">Заменить</button></div>');
 }
 function copyPut(c) {
-  const old = copyMake();
+  const old = copyMake(), side = (store.get('bak', null) || {}).side;
+  if (side) old.side = side; // запас партий (82-cloud-own) остаётся
   if (!store.set('bak', old)) { toast('Не хватает места в памяти браузера', 3000); return; }
   for (const k of COPY_KEYS) { if (c.d[k] === undefined) store.del(k); else store.set(k, c.d[k]); }
   store.set = () => true; // до перезагрузки прежнее состояние уже ничего не запишет

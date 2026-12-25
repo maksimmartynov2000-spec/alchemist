@@ -42,7 +42,7 @@ TABS.disc = {
         if (DUI.sel.includes(id)) cls.push('sel');
         if (one && discTried(D, one, id)) cls.push('was');
         return '<button type="button" class="' + cls.join(' ') + '" data-a="discPick" data-lp="discInfo" data-id="' + id + '">' + medSub(id) + '<span class="nm">' + esc(SUB[id].name) + '</span>' + (DUI.lastNew === id ? '<i class="new"></i>' : discHeard(D, id).length ? '<i class="say"></i>' : '') + '</button>';
-      }).join('') + '</div></section></div>';
+      }).join('') + '</div>' + clHello() + '</section></div>';
     cabFill();
   },
 };

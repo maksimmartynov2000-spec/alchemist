@@ -46,6 +46,7 @@ function nav(change, back) {
   window.scrollTo(0, 0);
   render();
   if (y) window.scrollTo(0, y);
+  clNav();
 }
 function go(tab) {
   if (!TABS[tab]) tab = 'disc';
@@ -110,7 +111,7 @@ ACT.tipOk = (el) => {
   // подсказка внутри окна снизу — просто убрать её, окно не перерисовывать
   if (el.closest('#sheet')) el.closest('.tip').remove(); else render();
 };
-ACT.tipsAgain = () => { TIPS_SEEN = {}; store.set('tips', TIPS_SEEN); closeSheet(); window.scrollTo(0, 0); render(); toast('Подсказки покажутся снова'); };
+ACT.tipsAgain = () => { TIPS_SEEN = {}; clTipsReset(); store.set('tips', TIPS_SEEN); closeSheet(); window.scrollTo(0, 0); render(); toast('Подсказки покажутся снова'); };
 
 // ---------- окно снизу ----------
 function openSheet(title, html, cls) {
@@ -194,9 +195,10 @@ function openSettings() {
     sw('toggleSound', Sound.on, 'Звук', 'Бульканье, звон склянок, монеты. На iPhone — если не включён режим «Без звука».')
     + sw('toggleAmb', Ambient.on, 'Тихий фон', 'Огонь в печи, бульканье, ночь за окном. Без музыки.')
     + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
-    + copyRowsHtml() + '<div class="h-sec">Начать заново</div>'
+    + '<div class="cl" id="clBox"></div>' + clAskRow() + copyRowsHtml() + '<div class="h-sec">Начать заново</div>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)') + reset('home', 'Дом мастера (подарки второй раз не придут)')
-    + '<p class="small muted" style="margin-top:16px">Всё хранится только на этом устройстве. Версия\u00a0' + esc(APP_VERSION()) + '.</p>');
+    + '<p class="small muted" style="margin-top:16px">' + (cloud.on() ? 'Прогресс хранится на этом устройстве и в облаке.' : 'Всё хранится только на этом устройстве.') + ' Версия\u00a0' + esc(APP_VERSION()) + '.</p>');
+  clBoxOn(openSettings);
 }
 // номер версии для людей — целое число, каждый PR поднимает его на 1 (src/page.html)
 const APP_VERSION = () => ((document.querySelector('meta[name="app-version"]') || {}).content || '');
@@ -217,8 +219,11 @@ ACT.toggleAmb = (el) => {
   sfx('tap');
 };
 const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
+const RESET_IN = { disc: 'Всё открытое есть', puz: 'Всё решённое есть', home: 'Всё, что есть в доме, есть' };
 ACT.askReset = (el) => {
   const m = el.dataset.m;
+  // эти режимы в облаке только складываются: сброшенное вернулось бы оттуда
+  if (cloud.on() && ['disc', 'puz', 'home'].includes(m)) { toast(RESET_IN[m] + ' в облаке и вернётся оттуда. Чтобы начать заново, сначала отключите личный код', 5000); return; }
   openSheet('Сбросить ' + RESET_NAME[m] + '?', '<p>Прогресс этого режима пропадёт, остальные режимы не изменятся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="doReset" data-m="' + m + '">Да, сбросить</button></div>');
 };
 ACT.doReset = (el) => {
