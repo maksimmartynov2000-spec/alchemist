@@ -196,6 +196,7 @@ function openSettings() {
     + sw('toggleAmb', Ambient.on, 'Тихий фон', 'Огонь в печи, бульканье, ночь за окном. Без музыки.')
     + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
     + '<div class="cl" id="clBox"></div>' + clAskRow() + copyRowsHtml() + '<div class="h-sec">Начать заново</div>'
+    + '<button type="button" class="btn wide danger" style="margin-bottom:6px" data-a="askReset" data-m="all">Всю игру заново</button>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)') + reset('home', 'Дом мастера (подарки второй раз не придут)')
     + '<p class="small muted" style="margin-top:16px">' + (cloud.on() ? 'Прогресс хранится на этом устройстве и в облаке.' : 'Всё хранится только на этом устройстве.') + ' Версия\u00a0' + esc(APP_VERSION()) + '.</p>');
   clBoxOn(openSettings);
@@ -218,24 +219,34 @@ ACT.toggleAmb = (el) => {
   if (Ambient.on) Ambient.start(); else Ambient.stop();
   sfx('tap');
 };
-const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
-const RESET_IN = { disc: 'Всё открытое есть', puz: 'Всё решённое есть', home: 'Всё, что есть в доме, есть' };
+const RESET_NAME = { all: 'Всю игру', disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
 ACT.askReset = (el) => {
-  const m = el.dataset.m;
-  // эти режимы в облаке только складываются: сброшенное вернулось бы оттуда
-  if (cloud.on() && ['disc', 'puz', 'home'].includes(m)) { toast(RESET_IN[m] + ' в облаке и вернётся оттуда. Чтобы начать заново, сначала отключите личный код', 5000); return; }
-  openSheet('Сбросить ' + RESET_NAME[m] + '?', '<p>Прогресс этого режима пропадёт, остальные режимы не изменятся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="doReset" data-m="' + m + '">Да, сбросить</button></div>');
+  const m = el.dataset.m, all = m === 'all';
+  openSheet((all ? 'Начать всю игру' : 'Начать ' + RESET_NAME[m]) + ' заново?', '<p>' + (all ? 'Все режимы, рекорды и дом мастера начнутся с нуля, подсказки новичку покажутся снова. Звук' + (cloud.on() ? ' и личный код' : '') + ' не изменится.' : 'Этот режим начнётся с нуля, остальные не изменятся.')
+    + (cloud.on() ? ' Так станет на всех ваших устройствах с этим личным кодом.' : '') + '</p><p class="small muted">То, что есть сейчас, останется в запасе: вернуть можно в настройках.</p>'
+    + '<div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="doReset" data-m="' + m + '">Начать заново</button></div>');
 };
 ACT.doReset = (el) => {
-  const m = el.dataset.m;
-  if (m === 'disc') { DISC = discNew(); saveDisc(); }
-  if (m === 'shop') shopStart();
-  if (m === 'puz') { PUZ = puzNewState(); savePuz(); }
-  if (m === 'merge') { MG.g = null; saveMerge(); MQ.g = null; MG.view = 'hub'; saveQuest(); }
-  if (m === 'home') { const got = HOME.got; HOME = homeNew(); homeTick(HOME, homeNow()); HOME.got = got; HM.room = ''; saveHome(); }
+  const m = el.dataset.m, all = m === 'all', is = (k) => all || m === k;
+  if (!copyKeep()) { toast('Не хватает места в памяти браузера', 3000); return; }
+  clRestart(all ? CL_ERA : { disc: ['d'], puz: ['z'], home: ['h'] }[m] || []);
+  const got = HOME.got;
+  // всё сразу меняется в памяти и только потом записывается: иначе дом успел бы увидеть прежние успехи
+  if (is('disc')) CL_WIPE.d();
+  if (is('puz')) CL_WIPE.z();
+  if (is('home')) CL_WIPE.h();
+  if (all) CL_WIPE.b();
+  if (is('shop')) shopStart();
+  if (is('merge')) { MG.g = null; MQ.g = null; MQ.arm = MQ.from = null; MG.view = 'hub'; saveMerge(); saveQuest(); }
+  if (is('disc')) saveDisc();
+  if (is('puz')) savePuz();
+  if (m === 'home') { homeTick(HOME, homeNow()); HOME.got = got; }
+  if (is('home')) saveHome();
+  if (all) { TIPS_SEEN = {}; clTipsReset(); store.set('tips', TIPS_SEEN); }
   closeSheet();
-  toast('Готово: ' + RESET_NAME[m] + ' — заново');
-  go(m);
+  if (cloud.on()) cloud.save();
+  toast(all ? 'Игра начата заново' : 'Готово: ' + RESET_NAME[m] + ' — заново');
+  go(all ? 'disc' : m);
 };
 
 // ---------- события ----------

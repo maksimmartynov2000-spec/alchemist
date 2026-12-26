@@ -728,6 +728,17 @@ const midShop = () => {
     ok(!!can, 'сброс спрашивает подтверждение');
     if (can) { await can.click(); await page.waitForTimeout(200); }
     ok(await page.evaluate(() => DISC.found.length) === 4 && await page.evaluate(() => SHOP.day) === shopDay, 'сброс «Открытий» не трогает лавку');
+    // вся игра заново — и вернуть, как было
+    const all = () => page.evaluate(() => JSON.stringify([DISC.found.length, Object.keys(PUZ.stars).length, SHOP.day, Object.keys(HOME.got).length, MG.best.score, Object.keys(TIPS_SEEN).length]));
+    await page.evaluate(() => { store.del('bak'); PUZ.stars = { 1: 3 }; savePuz(); SHOP.day = 9; saveShop(); MG.best.score = 700; saveMerge(); TIPS_SEEN = { d1: 1 }; store.set('tips', TIPS_SEEN); closeSheet(); }); const a0 = await all();
+    await page.waitForTimeout(250); await page.click('#abSet'); await page.waitForTimeout(300); await page.click('[data-a="askReset"][data-m="all"]'); await page.waitForTimeout(300); await layoutOk(page, 'начать всё заново', 393, 852); await page.screenshot({ path: path.join(WORK, 'reset-all.png') });
+    await page.click('[data-a="closeSheet"].btn'); await page.waitForTimeout(250); ok(await all() === a0, 'отмена ничего не меняет');
+    await page.click('#abSet'); await page.waitForTimeout(300); await page.click('[data-a="askReset"][data-m="all"]'); await page.waitForTimeout(300); await page.click('[data-a="doReset"]'); await page.waitForTimeout(250);
+    ok(await all() === '[4,0,1,0,0,0]' && await page.evaluate(() => UI.tab === 'disc' && homeLit(HOME) === 0), 'вся игра начата заново ' + await all());
+    await page.reload(); await page.waitForTimeout(300); ok(await all() === '[4,0,1,0,0,0]', 'и после перезагрузки');
+    await page.click('#abSet'); await page.waitForTimeout(300); await page.click('[data-a="copyBack"]'); await page.waitForTimeout(300); await Promise.all([page.waitForNavigation(), page.click('[data-a="copyGo"]')]); await page.waitForTimeout(500);
+    ok(await all() === a0, 'прежняя игра вернулась из запаса ' + await all());
+    await page.evaluate(() => { TIPS_SEEN = new Proxy({}, { get: () => 1 }); render(); });
     // «Ещё не открыто»: все неоткрытые вещества, без рецептов
     await page.keyboard.press('Escape'); await page.waitForTimeout(200); await page.click('[data-tab="disc"]'); await page.waitForTimeout(100); await page.click('[data-a="discLeft"]'); await page.waitForTimeout(300);
     ok(await page.evaluate(() => document.querySelectorAll('#sheet .sil').length === SUBS.length - DISC.found.length && !document.querySelector('#sheet button.it') && !/[+=]/.test(document.querySelector('#sheet').textContent)), 'открытия: список неоткрытого полный и без рецептов');

@@ -199,17 +199,46 @@ let fails = 0, oks = 0;
     const put = (d) => { const k = A + '/alc'; S.db[k] = { rev: S.db[k].rev + 1, data: zlib.deflateSync(JSON.stringify(d)).toString('base64url') }; };
     const f = rec(S); f.new1 = { x: 1 }; f.d.f.push('newsub'); f.d.zz = 5; f.p.newgame = [5, 'aaaaaa', { q: 1 }]; f.p.shop = [Date.now() + 5e6, 'aaaaaa', { v: 9, day: 77 }, { aaaaaa: 5 }]; f.h.g.newthing = 1; put(f);
     await back(p); await p.evaluate(() => { SHOP.day = 34; saveShop(); }); await find(p, 110, 2); await away(p); const g = rec(S); ok(g.new1.x === 1 && g.d.f.includes('newsub') && g.d.zz === 5 && g.p.newgame && g.h.g.newthing === 1 && g.p.shop[2].v === 9 && g.d.f.length === n + 3, 'незнакомое из новой версии осталось в записи'); ok(await day(p) === '34,34', 'непонятную лавку не открыли, своя цела');
-    put({ v: 2 }); await p.evaluate(async () => { __skip(6000); __hide(false); await cloud.sync({ read: 1 }); }); ok(await state(p) === 'new,bad', 'запись новой версии — просит обновить игру'); ok(rec(S).v === 2, 'и не трогает её'); await close(p);
+    put({ v: 3 }); await p.evaluate(async () => { __skip(6000); __hide(false); await cloud.sync({ read: 1 }); }); ok(await state(p) === 'new,bad', 'запись новой версии — просит обновить игру'); ok(rec(S).v === 3, 'и не трогает её'); await close(p);
   });
 
   part('13. режимы заново и файл-копия с облаком', async ({ dev, close, srv, ok, login, away, back, find, shop, day }) => {
     const S = srv(), a = await dev(S), b = await dev(S, PAD); await find(a, 0, 8); await shop(a, 12); await login(a); await login(b);
-    await a.evaluate(() => { openSettings(); }); await a.click('[data-a="askReset"][data-m="disc"]'); ok(/отключите личный код/.test(await a.textContent('#toast')) && await a.evaluate(() => DISC.found.length) === 12, '«Открытия» с облаком не сбрасываются, сказано почему');
-    await a.click('[data-a="askReset"][data-m="shop"]'); await a.click('[data-a="doReset"]'); await away(a); await back(b); ok(await day(b) === '1,1', '«Лавка» сбросилась на обоих'); await back(a);
+    await a.evaluate(() => { openSettings(); }); await a.click('[data-a="askReset"][data-m="shop"]'); await a.click('[data-a="doReset"]'); await away(a); await back(b); ok(await day(b) === '1,1', '«Лавка» сбросилась на обоих'); await back(a);
     await shop(b, 18); await away(b); await back(a); await a.waitForTimeout(300); ok(await a.evaluate(() => SHOP.day) === 18, 'новая лавка со второго устройства пришла');
     // файл: лавка из копии — выбор игрока, она последняя
     await a.evaluate(() => { const c = copyMake(); c.d.shop.day = 5; c.d.disc.found = c.d.disc.found.slice(0, 6); COPY_IN = c; }); await Promise.all([a.waitForNavigation(), a.evaluate(() => { copyPut(COPY_IN); })]); await a.waitForTimeout(900);
     ok(await a.evaluate(() => SHOP.day === 5 && DISC.found.length === 12), 'после копии: лавка из неё, открытое вернулось из облака'); await away(a); await back(b); ok(await day(b) === '5,5', 'и на втором'); await close(a, b);
+  });
+
+  part('16. начать заново с облаком', async ({ dev, close, srv, ok, login, away, back, find, shop, day, rec, state }) => {
+    const S = srv(), a = await dev(S), b = await dev(S, PAD), n = (p) => p.evaluate(() => [DISC.found.length, Object.keys(PUZ.stars).length, SHOP.day, homeLit(HOME), MG.best.score, mqWins(), DISC.hints].join());
+    const rst = async (p, m) => { await p.evaluate(() => openSettings()); await p.click(`[data-a="askReset"][data-m="${m}"]`); await p.click('[data-a="doReset"]'); await p.waitForTimeout(150); };
+    await find(a, 0, 30); await shop(a, 12); await a.evaluate(() => { PUZ.stars = { 1: 3, 2: 2, 3: 1, 4: 1, 5: 1 }; savePuz(); MG.best.score = 900; saveMerge(); MQ.best.wins = { 1: 1 }; MQ.best.far = 7; saveQuest(); render(); });
+    await login(a); await away(a); await back(a); await login(b); await away(b); await back(b); await away(a); await back(a);
+    const full = await n(a); ok(full === await n(b) && full.startsWith('34,5,12,') && rec(S).v === 1, 'сначала на обоих одно и то же ' + full);
+    // один режим
+    await rst(a, 'puz'); await away(a); await back(b); await away(b); await back(a); ok(await b.evaluate(() => Object.keys(PUZ.stars).length === 0 && DISC.found.length === 34) && await a.evaluate(() => Object.keys(PUZ.stars).length) === 0, '«Головоломки» заново на обоих, остальное цело');
+    await b.evaluate(() => { PUZ.stars = { 1: 2 }; savePuz(); }); await away(b); await back(a); ok(await a.evaluate(() => PUZ.stars[1]) === 2, 'новые звёзды складываются как обычно');
+    // вся игра, без связи; второе устройство тем временем играло
+    await b.evaluate(() => { store.del('bak'); }); await find(b, 30, 2); await away(b); await back(a); S.fail = 'net'; await a.evaluate(() => store.del('bak')); await rst(a, 'all');
+    ok(await n(a) === '4,0,1,0,0,0,3' && await a.evaluate(() => cloud.on() && UI.tab === 'disc' && !HOME.intro && !Object.keys(HOME.got).length), 'вся игра с нуля, код остался ' + await n(a)); await away(a);
+    S.fail = null; await back(b); await find(b, 32, 1); await away(b); ok(await n(b) !== await n(a), 'пока связи не было, второе играет в прежнее');
+    await back(a); await away(a); ok(await n(a) === '4,0,1,0,0,0,3' && await state(a) === 'ok,ok', 'связь вернулась — старое не вернулось ' + await n(a));
+    const r = rec(S); ok(r.v === 2 && !r.d.r.length && r.p.shop[2].day === 1 && !Object.keys(r.h.g).length && !r.b.mg.score, 'в облаке тоже с нуля');
+    await back(b); ok(await n(b) === '4,0,1,0,0,0,3', 'и на втором ' + await n(b)); ok(/заново на другом/.test(await b.textContent('#toast')), 'сказано почему');
+    for (const p of [b, a, b, a]) { await away(p); await back(p); } ok(await n(a) === '4,0,1,0,0,0,3' && await n(b) === '4,0,1,0,0,0,3', 'и потом не возвращается');
+    await a.reload(); await a.waitForTimeout(700); ok(await n(a) === '4,0,1,0,0,0,3', 'и после перезапуска'); await a.evaluate(() => __skip(3e5));   // перезагрузка сбросила подставные часы
+    // новая игра идёт дальше на обоих
+    await find(a, 40, 3); await away(a); await back(b); await find(b, 50, 2); await away(b); await back(a); ok(await a.evaluate(() => DISC.found.length) === 9 && await b.evaluate(() => DISC.found.length) === 9, 'новые открытия складываются ' + await n(a) + ' | ' + await n(b) + ' | ' + rec(S).d.f.length + ' ' + await state(a) + ' ' + await state(b));
+    // третье устройство входит со своим прогрессом — он добавляется, как и обещано при входе
+    const c = await dev(S); await find(c, 60, 4); await login(c); await away(c); await back(a); ok(await a.evaluate(() => DISC.found.length) === 13 && await c.evaluate(() => DISC.found.length) === 13, 'вход со своим прогрессом складывает');
+    // передумали
+    await a.evaluate(() => openSettings()); ok(/до сброса/.test(await a.textContent('[data-a="copyBack"]')), 'в настройках — вернуть, как было до сброса'); await a.click('[data-a="copyBack"]'); await Promise.all([a.waitForNavigation(), a.click('[data-a="copyGo"]')]); await a.waitForTimeout(900);
+    ok(await a.evaluate(() => DISC.found.length >= 36 && SHOP.day === 12 && MG.best.score === 900), 'прежняя игра вернулась ' + await n(a)); await away(a); await back(b); ok(await b.evaluate(() => DISC.found.length >= 36 && SHOP.day === 12), 'и на втором ' + await n(b));
+    // отключили код, начали заново здесь, вошли снова: в облаке ничего не пропало
+    await a.evaluate(() => { cloud.out(); }); await rst(a, 'all'); ok(await login(a) === '', 'вошли снова'); await away(a); ok(await a.evaluate(() => DISC.found.length) >= 36 && rec(S).d.f.length >= 36, 'сброс без кода облако не стирает');
+    await close(a, b, c);
   });
 
   part('14. вид: вход, состояния, новичок', async ({ dev, close, srv, ok, find, shop, away, back }) => {
