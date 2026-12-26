@@ -31,7 +31,7 @@ ACT.shopPotDrop = (el) => { SHOP.shelf.splice(+el.dataset.i, 1); saveShop(); clo
 // ---------- кладовая ----------
 SHOP_VIEWS.stock = {
   title: 'Кладовая',
-  html: (S) => '<p class="muted" style="margin:0 4px 12px">Коснитесь ингредиента — где его взять и что вы с ним уже варили.</p>' + shopShelfHtml(S, false) + btn('shopMarket', 'Рынок', { cls: 'big wide mt' }),
+  html: (S) => '<p class="muted" style="margin:0 4px 12px">Коснитесь ингредиента, чтобы попробовать щепотку и узнать, что он делает. ' + (tasteLeft(S) ? plural(tasteLeft(S), 'Осталась ', 'Остались ', 'Осталось ') + tasteLeft(S) + ' ' + plural(tasteLeft(S), 'проба', 'пробы', 'проб') + ' на сегодня.' : 'Пробы на сегодня кончились.') + '</p>' + shopShelfHtml(S, false) + '<div class="btns two">' + btn('shopNotes', 'Заметки', { cls: 'big' }) + btn('shopMarket', 'Рынок', { cls: 'big' }) + '</div>',
 };
 
 // ---------- наука: дерево исследований ----------
@@ -101,7 +101,7 @@ SHOP_VIEWS.work = {
     return '<div class="card"><div class="row"><b class="grow">' + (free ? 'Свободных столов: ' + free : 'Все столы заняты до утра') + '</b><span class="small muted">до ' + jobSize(S) + ' шт. на стол</span></div>' + jobs + '</div>'
       + '<div class="chips" style="margin-top:14px">' + M.map((x) => '<button type="button" class="chip' + (x.id === m.id ? ' on' : '') + '" data-a="shopMeth" data-m="' + x.id + '">' + x.name + '</button>').join('') + '</div>'
       + '<p class="muted" style="margin:2px 4px 10px">' + m.d + '</p>'
-      + (list.length ? stockWrap(list, (k, hid) => '<button type="button" class="itm" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + hid + '>' + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + '<i class="cnt" aria-label="запас">' + S.inv[k] + '</i></button>')
+      + (list.length ? stockWrap(list, (k, hid) => '<button type="button" class="itm" data-a="shopJobAsk" data-id="' + k + '"' + (free ? '' : ' disabled') + hid + '>' + ingMed(k) + '<span class="nm">' + esc(keyName(k)) + '</span>' + (keyM(k) ? '<span class="tg">' + keyTags(k) + '</span>' : '') + knowTag(S, k) + '<i class="cnt" aria-label="запас">' + S.inv[k] + '</i></button>')
         : '<p class="muted">В запасах нет ничего, что это изменит.</p>')
       + tipHtml('w1', 'Выберите способ и ингредиент. Здесь только то, что этим способом правда меняется. Работа идёт ночью — готово будет утром.');
   },

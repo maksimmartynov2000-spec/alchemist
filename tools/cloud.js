@@ -137,7 +137,7 @@ let fails = 0, oks = 0;
   });
 
   part('8. обрыв связи и потерянный ответ', async ({ dev, close, srv, ok, away, back, login, find, state, rec, shop, side }) => {
-    const S = srv(), a = await dev(S); await find(a, 0, 6); await shop(a, 7); await login(a);
+    const S = srv(), a = await dev(S); await find(a, 0, 6); await shop(a, 7); await a.evaluate(() => { HOME.lit.lab = 1; saveHome(); }); await login(a); // свеча за 15-е вещество уже горит: иначе она зажглась бы посреди проверки
     S.fail = 'net'; await find(a, 6, 4); await away(a); ok(/^(net|offline),wait/.test(await state(a)), 'нет связи — так и сказано: ' + await state(a)); ok(await a.evaluate(() => store.get('disc').found.length) === 14, 'на устройстве всё сохранено');
     S.fail = null; await back(a); await away(a); ok(await state(a) === 'ok,ok' && rec(S).d.f.length === 14, 'связь вернулась — отправилось');
     // записал, а ответ не дошёл

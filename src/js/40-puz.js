@@ -93,6 +93,13 @@ function puzSolve(lvl, s, know, max) {
   }
   return -1;
 }
+// Можно ли ещё решить: 0 — отсюда можно; N — нужно вернуться на N ходов; −1 — и в начале истории уже нельзя.
+// hist — прежние состояния [{s}], последнее — последним. Самого пути не показывает
+function puzWay(lvl, s, know, hist) {
+  if (puzSolve(lvl, s, know) >= 0) return 0;
+  for (let i = hist.length - 1, n = 1; i >= 0; i--, n++) if (puzSolve(lvl, hist[i].s, know) >= 0) return n;
+  return -1;
+}
 // Кляксы: верное решение при худшем раскладе (перебор «мой ход — ответ кляксы» с углублением)
 function puzOuts(lvl, q, know) {
   if (!q.blot) return [q.out];
@@ -163,6 +170,13 @@ function botAll(lvl) {
 }
 // Раскладки, которые не противоречат опытам log: [{i, j, out}]
 const botFit = (lvl, log, all) => (all || botAll(lvl)).filter((p) => log.every((e) => botOut(lvl, p[e.i], p[e.j]) === e.out));
+// Первый опыт, которому противоречит ответ p (что в склянках), или null
+const botClash = (lvl, log, p) => { const all = p.concat(lvl.help || []); return log.find((e) => botOut(lvl, all[e.i], all[e.j]) !== e.out) || null; };
+// Из каких пар мог выйти такой опыт: [[a, b]] — по списку правил
+function botFrom(lvl, out) {
+  const cnt = {}; for (const x of lvl.items.concat(lvl.help || [])) cnt[x] = (cnt[x] || 0) + 1;
+  return lvl.rules.filter((q) => (!out || q.out === out) && cnt[q.a] && cnt[q.b] && (q.a !== q.b || cnt[q.a] > 1)).map((q) => [q.a, q.b]);
+}
 const botDose = (lvl, log, i) => (lvl.dose && i < lvl.items.length ? lvl.dose - log.filter((e) => e.i === i || e.j === i).length : 99);
 // Сколько опытов хватит при любой раскладке (−1 — не различить). note — вещества, которые уже узнали по приметам: ставим их в первые склянки
 function botPar(lvl, max, note) {

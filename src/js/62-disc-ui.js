@@ -59,8 +59,9 @@ function cabFill() {
 function discTips(D) {
   if (DUI.land) return ''; // новое вещество ещё встаёт на полку — подсказка после него
   return tipHtml('d1', 'Коснитесь двух веществ — они смешаются в котле. Одно можно взять дважды. Есть такой рецепт — откроется новое вещество.')
-    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка». Глаз — список того, что ещё не открыто.') : '')
+    || (D.mixes ? tipHtml('d2', 'Не всё смешивается — пробуйте другие пары. Застряли — «Подсказка»: каждая следующая понятнее прежней. Глаз — список того, что ещё не открыто.') : '')
     || (Object.keys(D.say).length ? tipHtml('d5', 'Пара не подошла, зато вещество проговорилось, чего ему хочется. О ком это оно? Облачко останется на нём, пока желание не сбудется.') : '')
+    || (DUI.say && DUI.say.warm ? tipHtml('d7', '«Тепло» — вещество из нужного раздела, но не то самое. Попробуйте другое оттуда же. Разделы — в «Книге» и над полкой.') : '')
     || (D.found.length >= 7 ? tipHtml('d6', 'На пергаменте — загадка мастера о веществе, которое уже можно получить. Коснитесь — там весь дневник.') : '')
     || (D.found.some((id) => discDone(D, id)) ? tipHtml('d3', 'Бледное вещество — все рецепты с ним найдены. Раздел «В деле» прячет такие. Долгое касание — описание и рецепты.') : '');
 }
@@ -68,24 +69,30 @@ function discTips(D) {
 // полоса пергамента на главном экране режима. Что на ней — по порядку: мечты выбранного вещества; что сказали только что;
 // подсказка, пока не сбылась; дневник (загадка или новая запись). Стрелка листает. Высота одна и та же: иначе вещества прыгали бы под пальцем
 function discPages(D, one) {
-  const say = (id, k) => ({ id, k: SUB[id].name, t: DREAM[k][id] });
+  // после нескольких неудач вещество называет раздел, где искать; «тепло» — второе вещество было из нужного раздела
+  const say = (id, k, warm) => { const c = catShort(SUB[discPart(k, id)].cat), t = DREAM[k][id], nm = SUB[id].name; return warm ? { id, k: 'Тепло! ' + c, nm, t } : discMiss(D, id) >= DISC_CLEAR ? { id, k: 'Ищите: ' + c, nm, t } : { id, k: nm, t }; };
   if (one && discHeard(D, one).length) return discHeard(D, one).map((k) => say(one, k));
   const q = DUI.say;
-  if (q && !DUI.sel.length) return [q.id ? say(q.id, q.k) : { k: 'Оба молчат', t: q.t, mute: 1 }];
+  if (q && !DUI.sel.length) return [q.id ? say(q.id, q.k, q.warm) : { k: 'Оба молчат: пока не с кем', t: q.t, mute: 1 }];
   const h = D.hint;
   if (h && !DUI.sel.length && DUI.hint) {
-    const l = [Object.assign(say(h.id, h.k), { k: 'Подсказка · ' + SUB[h.id].name })], e = discEcho(h);
-    if (h.lv === 2) l.push(e ? { k: SUB[h.id].name + ' · кто-то отзывается', to: h.id, t: e, mute: 1 } : { k: SUB[h.id].name + ' · никто не отзывается', to: h.id, t: 'Похоже, ждёт такого же, как само.', mute: 1 });
+    const l = [Object.assign(say(h.id, h.k), { k: 'Подсказка', nm: SUB[h.id].name })], e = discEcho(h);
+    if (h.lv >= 2) l.push(e ? { k: 'Отклик: ' + catShort(SUB[discPart(h.k, h.id)].cat), to: h.id, t: e, mute: 1 } : { k: 'Никто не отзывается', to: h.id, t: 'Похоже, ждёт такого же, как само.', mute: 1 });
+    if (h.lv >= 3) l.push({ k: 'Одно из трёх', nm: SUB[h.id].name, to: h.id, t: discTrio(D, h).map((x) => SUB[x].name).join(', ') + '.', mute: 1 });
     return l;
   }
   return null;
 }
+const catName = (id) => CATS.find((c) => c.id === id).name;
+const catShort = (id) => { const c = CATS.find((x) => x.id === id); return '«' + (c.s || c.name) + '»'; };
+// заголовок полосы — в одну строку на любом экране: имя вещества (оно и так на рисунке) — если помещается
+const ridHead = (x, i, n) => { const t = x.nm && (x.k + x.nm).length + (n > 1 ? 9 : 0) <= 23 ? x.k + ' · ' + x.nm : x.k; return t + (n > 1 ? ' · ' + (i + 1) + (t.length > 22 ? '/' : ' из ') + n : ''); };
 const nextIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function discStrip(D, one) {
   const pg = discPages(D, one);
   if (pg) {
     const i = DUI.sk % pg.length, x = pg[i], more = pg.length > 1;
-    return '<div class="rid tells' + (x.mute ? ' mute' : '') + '"><button type="button" class="rid-m" data-a="' + (x.id ? 'discInfo' : more ? 'discSayNext' : 'discHush') + '"' + (x.id ? ' data-id="' + x.id + '"' : '') + '>' + (x.id || x.to ? medSub(x.id || x.to, 'md' + (x.to ? ' far2' : '')) : '') + '<span class="rid-b"><span class="rid-k">' + esc(x.k) + (more ? ' · ' + (i + 1) + ' из ' + pg.length : '') + '</span><span class="rid-t">' + (x.mute ? '' : '«') + esc(x.t) + (x.mute ? '' : '»') + '</span></span></button>'
+    return '<div class="rid tells' + (x.mute ? ' mute' : '') + '"><button type="button" class="rid-m" data-a="' + (x.id ? 'discInfo' : more ? 'discSayNext' : 'discHush') + '"' + (x.id ? ' data-id="' + x.id + '"' : '') + '>' + (x.id || x.to ? medSub(x.id || x.to, 'md' + (x.to ? ' far2' : '')) : '') + '<span class="rid-b"><span class="rid-k">' + esc(ridHead(x, i, pg.length)) + '</span><span class="rid-t">' + (x.mute ? '' : '«') + esc(x.t) + (x.mute ? '' : '»') + '</span></span></button>'
       + (more ? '<button type="button" class="rid-n" data-a="discSayNext" aria-label="Дальше">' + nextIco + '</button>' : '') + '</div>';
   }
   const fresh = notesOpen(D.found.length) > D.seenN, n = D.rid.length;
@@ -102,7 +109,7 @@ ACT.discDiary = () => {
   const D = DISC, open = notesOpen(D.found.length), next = NOTES[open];
   const page = (t, cls) => '<div class="page-p' + (cls || '') + '">' + t + '</div>';
   let html = '';
-  if (D.rid.length) html += '<div class="h-sec first">Загадки</div><p class="small muted ph">О том, что можно получить из уже открытого. За каждые три разгаданные — подсказка.</p>' + D.rid.map((id) => page(esc(RIDDLE[id]))).join('');
+  if (D.rid.length) html += '<div class="h-sec first">Загадки</div><p class="small muted ph">О том, что можно получить из уже открытого. За каждые три разгаданные — подсказка.</p>' + D.rid.map((id) => page(esc(RIDDLE[id]) + '<em>Раздел «' + catName(SUB[id].cat) + '»</em>')).join('');
   if (open) html += '<div class="h-sec' + (D.rid.length ? '' : ' first') + '">Записи</div>' + NOTES.slice(0, open).map((x, i) => page('<small>' + (i + 1) + '</small>' + esc(x[1]), i >= D.seenN ? ' fresh' : '')).reverse().join('');
   html += '<p class="small muted ph">' + (next ? 'Следующая запись — когда откроете ' + next[0] + ' ' + plural(next[0], 'вещество', 'вещества', 'веществ') + '.' : 'Больше записей нет.') + '</p>';
   if (D.solved.length) html += '<div class="h-sec">Разгаданные <span class="small muted" style="font-family:var(--f-body)">' + D.solved.length + '</span></div>' + D.solved.slice().reverse().map((id) => '<div class="bk-row">' + medSub(id, 'md') + '<div class="grow"><div class="nm">' + esc(SUB[id].name) + '</div><div class="rc">' + esc(RIDDLE[id]) + '</div></div></div>').join('');
@@ -255,14 +262,14 @@ function discRecipesOf(id) {
 ACT.discInfo = (el) => {
   const id = el.dataset.id, s = SUB[id];
   const rec = BASE.includes(id) ? ['Стихия — есть с самого начала'] : discRecipesOf(id);
-  const left = USES[id].filter((r) => !DISC.rec[r.k]).length, heard = discHeard(DISC, id), tried = DISC.found.filter((x) => DISC.no[noKey(id, x)]);
+  const left = USES[id].filter((r) => !DISC.rec[r.k]).length, now = discWants(DISC, id).length, heard = discHeard(DISC, id), tried = DISC.found.filter((x) => DISC.no[noKey(id, x)]);
   sfx('clink');
   openSheet(s.name, '<div class="row" style="align-items:flex-start;gap:16px">' + medSub(id, 'lg') + '<div class="grow">'
     + (s.d ? '<p style="margin:0 0 10px">' + esc(s.d) + '</p>' : '')
     + '<div class="small muted">Как получено</div><div>' + rec.join('<br>') + '</div>'
-    + '<div class="small muted" style="margin-top:10px">' + (left ? 'Участвует ещё в ' + left + ' ' + plural(left, 'рецепте', 'рецептах', 'рецептах') + ', которых вы пока не нашли' : 'Все рецепты с ним найдены') + '</div>'
+    + '<div class="small muted" style="margin-top:10px">' + (left ? 'Участвует ещё в ' + left + ' ' + plural(left, 'рецепте', 'рецептах', 'рецептах') + ', которых вы пока не нашли. ' + (now === left ? 'Всё нужное для ' + (left > 1 ? 'них' : 'него') + ' уже открыто.' : now ? 'Прямо сейчас ' + plural(now, 'получится', 'получатся', 'получатся') + ' ' + now + ', остальное — позже.' : 'Но нужное для ' + (left > 1 ? 'них' : 'него') + ' ещё не открыто.') : 'Все рецепты с ним найдены') + '</div>'
     + '</div></div>'
-    + (heard.length ? '<div class="h-sec">О чём мечтает</div>' + heard.map((k) => '<div class="page-p">«' + esc(DREAM[k][id]) + '»</div>').join('') : '')
+    + (heard.length ? '<div class="h-sec">О чём мечтает</div>' + heard.map((k) => '<div class="page-p">«' + esc(DREAM[k][id]) + '»' + (discMiss(DISC, id) >= DISC_CLEAR ? '<em>Ищет в разделе «' + catName(SUB[discPart(k, id)].cat) + '»</em>' : '') + '</div>').join('') : '')
     + (RIDDLE[id] ? '<div class="h-sec">В дневнике мастера</div><div class="page-p">' + esc(RIDDLE[id]) + '</div>' : '')
     + (tried.length ? '<div class="h-sec">Пробовали, не вышло <span class="small muted" style="font-family:var(--f-body)">' + tried.length + '</span></div><p class="small muted ph">' + tried.map((x) => esc(SUB[x].name)).join(', ') + '</p>' : ''));
 };

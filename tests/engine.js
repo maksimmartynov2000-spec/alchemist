@@ -7,6 +7,7 @@ let questOut = ''; quest.stdout.on('data', (d) => { questOut += d; });
 const { shopBot, SHOP_NAMES } = require('./shopbot');
 const { sitCheck, folkCheck, ROD } = require('../tools/sitcheck');
 const W = load(['PSAY', 'OVEN', 'botNote', 'puzAsk', 'mgName', 'SUBS', 'SUB', 'RECIPES', 'PAIR', 'BASE', 'FINAL_ID', 'DEPTH', 'USES', 'GLYPH', 'CATS', 'pairKey', 'seedRnd',
+  'discTrio', 'discPart', 'DOES', 'TASTE', 'TASTE_MAX', 'tasteLeft', 'tasteWhy', 'shopTaste', 'ingKnow', 'brewWhy', 'sitOf', 'puzWay', 'botClash', 'botFrom',
   'discNew', 'discMix', 'discSanitize', 'discHint', 'discOpen', 'discOpenAny', 'discHas',
   ...SHOP_NAMES, 'TECH_KN', 'ING_ART', 'sitOpen',
   'PSUBS', 'PSUB', 'PRECIPES', 'PMAKES', 'PDEPTH', 'PUZ_LEVELS', 'PUZ_CHAPTERS', 'puzCh', 'puzLevel', 'puzPack', 'puzUnpack', 'puzS0', 'puzRaw', 'puzNoRoom', 'puzDump', 'puzBlots', 'puzOut', 'puzOuts', 'puzPerm', 'puzLuck', 'puzSolve', 'puzCan', 'puzApply', 'puzWon', 'puzStars', 'puzItems',
@@ -71,14 +72,28 @@ part('Открытия: от четырёх стихий до всех веще�
   ok(h && h.lv === 1 && d.hints === 2, 'первая подсказка — уровень 1');
   const h2 = W.discHint(d, W.seedRnd(3));
   ok(h2 && h2.lv === 2 && d.hints === 1, 'вторая по той же — уровень 2');
+  {
+    // «одно из трёх»: верное среди них, лишние точно не смешиваются, при перерисовке не меняется
+    let n = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const t = W.discNew(), z = W.seedRnd(seed);
+      for (let k = 0; k < seed * 14; k++) { const o = z.pick(W.discOpen(t)); W.discMix(t, o.a, o.b, z); }
+      t.hints = 3; t.hint = null; W.discHint(t, z); W.discHint(t, z); const q = W.discHint(t, z), l = W.discTrio(t, q), good = W.discPart(q.k, q.id);
+      ok(q.lv === 3 && t.hints === 0 && l.includes(good) && l.length === 3 && new Set(l).size === 3 && l.every((x) => W.discHas(t, x)), 'третья — одно из трёх: ' + l);
+      ok(l.filter((x) => W.PAIR[W.pairKey(x, q.id)]).length === 1 && l.join() === W.discTrio(t, q).join(), 'верное одно, порядок прежний'); n += l[0] === good;
+      ok(W.discSanitize(JSON.parse(JSON.stringify(W.discPack(t)))).hint.lv === 3, 'третья ступень сохраняется');
+      t.hints = 1; ok(W.discHint(t, z).lv === 1 && t.hint.k !== q.k, 'четвёртая — о другом рецепте');
+    }
+    ok(n < 8, 'верное не всегда первое');
+  }
   const r = W.PAIR[h2.k];
   ok(W.discHas(d, r.a) && W.discHas(d, r.b) && !W.discHas(d, r.out), 'подсказка из известного к новому');
   W.discMix(d, r.a, r.b);
   ok(d.hint === null, 'подсказка гаснет, когда рецепт найден');
   const h1 = Object.assign({}, W.discHint(d, W.seedRnd(4)));
   ok(W.discHeard(d, h1.id)[0] === h1.k && d.hints === 0 && W.discHint(d, W.seedRnd(4)) === null && d.hint.lv === 1, 'подсказка запомнилась как мечта; без подсказок прежняя остаётся');
-  d.hints = 2; W.discHint(d, W.seedRnd(4)); const h3 = W.discHint(d, W.seedRnd(4));
-  ok(h3.lv === 1 && h3.k !== h1.k && d.hints === 0, 'третья — уже о другом рецепте');
+  d.hints = 3; W.discHint(d, W.seedRnd(4)); W.discHint(d, W.seedRnd(4)); const h3 = W.discHint(d, W.seedRnd(4));
+  ok(h3.lv === 1 && h3.k !== h1.k && d.hints === 0, 'четвёртая — уже о другом рецепте');
   // +1 подсказка за 5 открытий
   const e = W.discNew(); e.hints = 0;
   let got = 0; const rr = W.seedRnd(9);
@@ -133,6 +148,8 @@ const can1 = (x) => open.filter((q) => q.a === x || q.b === x).map((q) => q.k), 
         if (q) {
           ok((q.id === a || q.id === b) && can1(q.id).includes(q.k) && W.DREAM[q.k][q.id], 'говорит одно из двух — о паре, которая уже открыта');
           ok(W.discHeard(d, q.id)[0] === q.k, 'сказанное помнится');
+          if (q.warm) { seen.warm = (seen.warm || 0) + 1; ok(a !== b && W.SUB[W.discPart(q.k, q.id)].cat === W.SUB[q.id === a ? b : a].cat, '«тепло» — раздел верный'); }
+          else ok(a === b || W.SUB[W.discPart(q.k, q.id)].cat !== W.SUB[q.id === a ? b : a].cat, 'раздел верный — значит, «тепло»');
           const news = [a, b].some((x) => can1(x).some((k) => !(had[x] || []).includes(k)));
           ok(!news || !(had[q.id] || []).includes(q.k), 'сперва то, чего ещё не слышали');
         }
@@ -149,7 +166,7 @@ const can1 = (x) => open.filter((q) => q.a === x || q.b === x).map((q) => q.k), 
     ok(JSON.stringify(Object.keys(e.no).sort()) === JSON.stringify(Object.keys(d.no).sort()), 'пробы пережили сохранение');
     for (const k of ['found', 'rid', 'solved', 'say', 'hints']) ok(JSON.stringify(e[k]) === JSON.stringify(d[k]), 'сохранение: ' + k);
   }
-  ok(seen.mute > 50 && seen.say > 50 && seen.again > 50, 'бывает по-всякому: ' + JSON.stringify(seen));
+  ok(seen.warm > 20 && seen.mute > 50 && seen.say > 50 && seen.again > 50, 'бывает по-всякому: ' + JSON.stringify(seen));
   // сохранение версии 10 (без дневника) открывается, загадки появляются сами
   const old = W.discSanitize({ found: ['fire', 'water', 'earth', 'air', 'steam', 'lava'], rec: { 'fire+water': 1, 'earth+fire': 1 }, hints: 5, hint: null, mixes: 9, sinceHint: 2, fin: 0 });
   ok(old.found.length === 6 && old.hints === 5 && old.rid.length === 3 && old.seenN === 0, 'сохранение версии 10');
@@ -222,6 +239,40 @@ part('Лавка: котёл — только по смыслу');
   ok(W.EFFS.every((x) => W.potionName(S, { [x.id]: 3 }).endsWith(' зелье')) && W.potionName(S, { son: 2 }) === 'Мутная водица', 'названия');
 }
 
+part('Лавка: щепотка на язык, заметки, «почему так вышло»');
+{
+  ok(W.EFFS.every((x) => W.DOES[x.id] && W.TASTE[x.id] && W.TASTE[x.id].length > 20) && new Set(Object.values(W.DOES)).size === 30 && Object.keys(W.DOES).length === 30, 'слово и вкус — у каждого действия');
+  const S = W.shopNew(5), g = S.gold;
+  ok(W.ingKnow(S, 'valeriana') === null && W.tasteLeft(S) === W.TASTE_MAX, 'сначала ничего не известно');
+  const a = W.shopTaste(S, 'valeriana');
+  ok(a.ok && a.first && a.e.join() === 'son' && S.inv.valeriana === 1 && S.gold === g, 'первая проба — главное, щепотка потрачена');
+  const k1 = W.ingKnow(S, 'valeriana'); ok(JSON.stringify(k1) === '{"l":[["son",2]],"more":true}', 'в заметках — только главное: ' + JSON.stringify(k1));
+  ok(JSON.stringify(W.ingKnow(S, 'valeriana.g').l) === '[["son",3]]' && W.ingKnow(S, 'valeriana.s').more === false && W.ingKnow(S, 'valeriana.d').l.some((x) => x[0] === 'teplo'), 'обработка в заметках учтена');
+  const b = W.shopTaste(S, 'valeriana'); ok(b.ok && !b.first && b.e.join() === 'pokoy' && !S.inv.valeriana && W.ingKnow(S, 'valeriana').more === false, 'вторая — остальное');
+  ok(!W.shopTaste(S, 'valeriana').ok, 'больше узнавать нечего');
+  S.pot = ['perec']; S.inv.perec = 1; ok(!W.shopTaste(S, 'perec').ok && S.inv.perec === 1, 'из котла не пробуют'); S.pot = [];
+  ok(W.shopTaste(S, 'ovca').ok && !W.tasteLeft(S) && !W.shopTaste(S, 'krapiva').ok && S.inv.krapiva === 2, 'три пробы в день');
+  const Z = W.shopSanitize(JSON.parse(JSON.stringify(S))); ok(JSON.stringify(Z.know) === '{"valeriana":2,"ovca":1}' && !W.tasteLeft(Z), 'заметки и пробы сохраняются');
+  const old = JSON.parse(JSON.stringify(S)); delete old.know; delete old.today.taste; old.know2 = 1; const O = W.shopSanitize(old); ok(JSON.stringify(O.know) === '{}' && W.tasteLeft(O) === 3 && O.day === S.day, 'прежнее сохранение открывается');
+  ok(JSON.stringify(W.shopSanitize({ ...old, know: { nope: 1, mak: 7, sol: 2 } }).know) === '{"mak":1,"sol":2}', 'мусор в заметках');
+  S.phase = 'evening'; W.shopNextDay(S); ok(W.tasteLeft(S) === 3, 'назавтра — снова три');
+  for (const x of W.INGS) { const T = W.shopNew(1); T.inv = { [x.id]: 5 }; W.shopTaste(T, x.id); W.shopTaste(T, x.id); ok(T.know[x.id] === 2 && JSON.stringify(Object.fromEntries(W.ingKnow(T, x.id).l)) === JSON.stringify(Object.fromEntries(W.ingKnow(T, x.id).l.map(([e]) => [e, x.v[e]]))) && W.ingKnow(T, x.id).l.length === Object.keys(x.v).length, 'двух проб хватает: ' + x.name); }
+  // объяснение после варки не врёт
+  const r = W.seedRnd(8), seen = {}, act = (v) => W.actOf(v).join();
+  for (let i = 0; i < (QUICK ? 1500 : 8000); i++) {
+    const T = W.shopNew(2), n = r.int(2, 4), keys = r.shuffle(W.INGS.map((x) => x.id)).slice(0, n), v = W.brewCalc(T, keys), t = W.brewWhy(T, { keys, v: v.v, rx: v.rx }), a = W.actOf(v.v);
+    const cut = keys.map((k) => W.actOf(W.brewCalc(T, keys.filter((x) => x !== k)).v)), key = t.slice(0, 12); seen[key] = (seen[key] || 0) + 1;
+    if (!a.length) ok(/погасили|Почти|свою сторону/.test(t), 'мутная водица объяснена');
+    { const m = keys.map((k) => Object.keys(W.ING[k].v)[0]); if (!a.length) ok(/погасили/.test(t) === m.some((e) => m.includes(W.EFF[e].opp)), 'погасили — если главные действия обратные: ' + keys); }
+    if (/Почти/.test(t)) ok(Object.values(v.v).filter((x) => x === 2).length === 1, 'почти — значит, не хватило единицы');
+    if (/лишний/.test(t)) ok(cut.some((c) => a.every((e) => c.includes(e))), 'лишний и правда лишний');
+    if (/нужны все/.test(t)) ok(!cut.some((c) => a.every((e) => c.includes(e))), 'нужны все');
+    if (/оба об одном/.test(t)) ok(keys.every((k) => W.ING[k].v[a[0]]), 'оба об одном: ' + keys);
+    ok(!Object.values(W.DOES).some((w) => t.includes(w)), 'действий не называет');
+  }
+  ok(Object.keys(seen).length >= 6, 'объяснения разные: ' + JSON.stringify(seen));
+}
+
 part('Лавка: посетители — пустяк у прилавка, беда до завтра');
 {
   const S = W.shopNew(11); W.shopMorning(S);
@@ -243,7 +294,8 @@ part('Лавка: посетители — пустяк у прилавка, б�
   W.shopNext(S); W.shopOffer(S, 0);
   ok(S.fin.k === 'took' && S.back.length === 1 && S.back[0].due === S.day + 1, 'беда: зелье забрали');
   W.shopNext(S);
-  ok(W.shopAskMore(S).ok === false, 'с одной попыткой не расспросить'); W.shopCur(S).pat = 4; ok(W.shopAskMore(S).ok && W.shopCur(S).pat === 3 && W.shopCur(S).hint.length > 10 && !W.shopAskMore(S).ok, 'расспросить: один раз, стоит попытки');
+  ok(W.shopAskMore(S).ok === false, 'с одной попыткой не расспросить'); W.shopCur(S).pat = 4; ok(W.shopAskMore(S).ok && W.shopCur(S).pat === 3 && W.shopCur(S).hint.length > 10, 'расспросить: стоит попытки');
+  { const c = W.shopCur(S), x = W.sitOf(c).sol[c.ax], t1 = c.hint; ok(W.shopAskMore(S).ok && c.asked === 2 && c.pat === 2 && c.hint !== t1 && x.e.every((e) => c.hint.includes(W.DOES[e])) && !W.shopAskMore(S).ok, 'второй раз — прямо и о том же решении: ' + c.hint); }
   W.shopSkip(S); ok(S.phase === 'evening' && S.today.rent === W.shopRent(S), 'вечером — аренда');
   W.shopNextDay(S); W.shopOpen(S);
   const bk = W.shopCur(S); ok(bk.sit === s2.id && bk.fails === 1 && bk.pat === 2 && !S.back.length && bk.txt !== s2.t, 'назавтра пришёл первым и рассказал, что вышло: ' + bk.txt);
@@ -451,6 +503,32 @@ part('Головоломки: правила стола, порчи, склян�
 }
 
 // ---------- слияние ----------
+part('Головоломки: «ещё можно решить?» и что следует из опыта');
+{
+  const rnd = W.seedRnd(12); let bad = 0, slow = 0;
+  for (let L = 1; L <= 80; L++) {
+    const l = W.puzLevel(L);
+    if (l.kind === 'bot') {
+      const p = rnd.shuffle(l.items.slice()), all = p.concat(l.help || []), log = [];
+      for (let i = 0; i < 4; i++) { const x = rnd.int(0, all.length - 2), y = rnd.int(x + 1, all.length - 1), out = W.botOut(l, all[x], all[y]); log.push({ i: x, j: y, out });
+        if (out) ok(W.botFrom(l, out).some(([a, b]) => [a, b].sort().join() === [all[x], all[y]].sort().join()), 'верная пара — среди названных'); else ok(!W.botFrom(l).some(([a, b]) => [a, b].sort().join() === [all[x], all[y]].sort().join()), 'ничего — пары в списке нет'); }
+      ok(W.botClash(l, log, p) === null, 'верный ответ опытам не противоречит');
+      const fit = new Set(W.botFit(l, log).map((q) => q.join())); for (const q of W.botAll(l).slice(0, 40)) ok(fit.has(q.join()) === (W.botClash(l, log, q.slice(0, p.length)) === null), 'спор с опытом найден верно');
+      continue;
+    }
+    let s = W.puzS0(l), know = {}; const hist = [], perm = W.puzPerm(l, rnd);
+    ok(W.puzWay(l, s, know, hist) === 0, 'в начале путь есть: ' + L);
+    for (let i = 0; i < 6 && !W.puzWon(l, s); i++) {
+      const c = l.rules.filter((q) => W.puzCan(l, s, q)); if (!c.length) break;
+      const q = rnd.pick(c), out = W.puzOut(q, perm); hist.push({ s }); if (q.blot) know = { ...know, [q.k]: out };
+      s = W.puzApply(l, s, q, out); delete s.lost;
+      const t0 = Date.now(), n = W.puzWay(l, s, know, hist); slow = Math.max(slow, Date.now() - t0);
+      if (n > 0) { bad++; ok(W.puzSolve(l, s, know) < 0 && W.puzSolve(l, hist[hist.length - n].s, know) >= 0, 'отмен столько, сколько нужно: ' + L); } else ok(n === 0, 'в начало вернуться можно всегда: ' + L);
+    }
+  }
+  ok(bad > 20, 'тупики находятся: ' + bad); ok(slow < 1500, 'ответ быстрый: ' + slow + ' мс'); console.log('  самый долгий ответ — ' + slow + ' мс');
+}
+
 part('Слияние: правила поля');
 {
   for (const ch of W.MG_CHAINS) { ok(ch.tiers.length === W.MG_TOP + 1, 'в цепочке ' + (W.MG_TOP + 1) + ' ступеней'); for (const t of ch.tiers) ok(W.GLYPH[t[1]], 'нет знака ' + t[1]); }
