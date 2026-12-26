@@ -27,7 +27,7 @@ const copyDate = (at) => { const t = new Date(at); return isNaN(t) ? '' : t.toLo
 function copyRowsHtml() {
   return '<div class="h-sec">Копия прогресса</div><p class="small muted" style="margin:0 2px 10px">Один файл со всеми режимами: сохраните его про запас или откройте на другом устройстве.</p>'
     + '<div class="btns"><button type="button" class="btn" data-a="copySave">Сохранить</button><button type="button" class="btn" data-a="copyLoad">Загрузить</button></div>'
-    + ((store.get('bak', null) || {}).d ? '<button type="button" class="btn wide ghost" style="margin-top:10px" data-a="copyBack">Вернуть, как было до загрузки</button>' : '') + clSideRows();
+    + ((store.get('bak', null) || {}).d ? '<button type="button" class="btn wide ghost" style="margin-top:10px" data-a="copyBack">Вернуть, как было до ' + ((store.get('bak', null) || {}).r ? 'сброса' : 'загрузки') + '</button>' : '') + clSideRows();
 }
 ACT.copySave = async () => {
   sfx('tap');
@@ -59,6 +59,13 @@ function copyRead(txt) {
     + a.map((r, i) => '<span>' + r[0] + '</span><span class="v">' + esc(r[1]) + '</span><span class="v muted">' + esc(b[i][1]) + '</span>').join('') + '</div>'
     + '<p class="small muted">Всё на этом устройстве станет таким, как в копии. То, что есть сейчас, останется в запасе: вернуть можно здесь же, в настройках.' + (cloud.on() ? ' Открытое раньше, что есть в облаке, добавится снова.' : '') + '</p>'
     + '<div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn pri" data-a="copyGo">Заменить</button></div>');
+}
+// перед сбросом — всё в запас. Сбрасывают режимы один за другим (10 минут) — остаётся то, что было до первого
+function copyKeep() {
+  const b = store.get('bak', null) || {};
+  if (b.r && b.d && Date.now() - new Date(b.at) < 600000) return true;
+  const c = copyMake(); c.r = 1; if (b.side) c.side = b.side;
+  return store.set('bak', c);
 }
 function copyPut(c) {
   const old = copyMake(), side = (store.get('bak', null) || {}).side;

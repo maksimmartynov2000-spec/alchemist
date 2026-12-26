@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-26·26543234">
-<meta name="app-version" content="27">
+<meta name="app-build" content="2026-12-26·73e30a72">
+<meta name="app-version" content="28">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120e0c">
@@ -19338,6 +19338,7 @@ function openSettings() {
     + sw('toggleAmb', Ambient.on, 'Тихий фон', 'Огонь в печи, бульканье, ночь за окном. Без музыки.')
     + '<div class="set-row"><div class="grow"><div>Подсказки</div><div class="small muted">Короткие пояснения при первом знакомстве с режимами</div></div><button type="button" class="btn sm" data-a="tipsAgain">Показать заново</button></div>'
     + '<div class="cl" id="clBox"></div>' + clAskRow() + copyRowsHtml() + '<div class="h-sec">Начать заново</div>'
+    + '<button type="button" class="btn wide danger" style="margin-bottom:6px" data-a="askReset" data-m="all">Всю игру заново</button>'
     + reset('disc', 'Открытия') + reset('shop', 'Лавка') + reset('puz', 'Головоломки') + reset('merge', 'Слияние (рекорды останутся)') + reset('home', 'Дом мастера (подарки второй раз не придут)')
     + '<p class="small muted" style="margin-top:16px">' + (cloud.on() ? 'Прогресс хранится на этом устройстве и в облаке.' : 'Всё хранится только на этом устройстве.') + ' Версия\u00a0' + esc(APP_VERSION()) + '.</p>');
   clBoxOn(openSettings);
@@ -19360,24 +19361,34 @@ ACT.toggleAmb = (el) => {
   if (Ambient.on) Ambient.start(); else Ambient.stop();
   sfx('tap');
 };
-const RESET_NAME = { disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
-const RESET_IN = { disc: 'Всё открытое есть', puz: 'Всё решённое есть', home: 'Всё, что есть в доме, есть' };
+const RESET_NAME = { all: 'Всю игру', disc: 'Открытия', shop: 'Лавку', puz: 'Головоломки', merge: 'Слияние', home: 'Дом мастера' };
 ACT.askReset = (el) => {
-  const m = el.dataset.m;
-  // эти режимы в облаке только складываются: сброшенное вернулось бы оттуда
-  if (cloud.on() && ['disc', 'puz', 'home'].includes(m)) { toast(RESET_IN[m] + ' в облаке и вернётся оттуда. Чтобы начать заново, сначала отключите личный код', 5000); return; }
-  openSheet('Сбросить ' + RESET_NAME[m] + '?', '<p>Прогресс этого режима пропадёт, остальные режимы не изменятся.</p><div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="doReset" data-m="' + m + '">Да, сбросить</button></div>');
+  const m = el.dataset.m, all = m === 'all';
+  openSheet((all ? 'Начать всю игру' : 'Начать ' + RESET_NAME[m]) + ' заново?', '<p>' + (all ? 'Все режимы, рекорды и дом мастера начнутся с нуля, подсказки новичку покажутся снова. Звук' + (cloud.on() ? ' и личный код' : '') + ' не изменится.' : 'Этот режим начнётся с нуля, остальные не изменятся.')
+    + (cloud.on() ? ' Так станет на всех ваших устройствах с этим личным кодом.' : '') + '</p><p class="small muted">То, что есть сейчас, останется в запасе: вернуть можно в настройках.</p>'
+    + '<div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn danger" data-a="doReset" data-m="' + m + '">Начать заново</button></div>');
 };
 ACT.doReset = (el) => {
-  const m = el.dataset.m;
-  if (m === 'disc') { DISC = discNew(); saveDisc(); }
-  if (m === 'shop') shopStart();
-  if (m === 'puz') { PUZ = puzNewState(); savePuz(); }
-  if (m === 'merge') { MG.g = null; saveMerge(); MQ.g = null; MG.view = 'hub'; saveQuest(); }
-  if (m === 'home') { const got = HOME.got; HOME = homeNew(); homeTick(HOME, homeNow()); HOME.got = got; HM.room = ''; saveHome(); }
+  const m = el.dataset.m, all = m === 'all', is = (k) => all || m === k;
+  if (!copyKeep()) { toast('Не хватает места в памяти браузера', 3000); return; }
+  clRestart(all ? CL_ERA : { disc: ['d'], puz: ['z'], home: ['h'] }[m] || []);
+  const got = HOME.got;
+  // всё сразу меняется в памяти и только потом записывается: иначе дом успел бы увидеть прежние успехи
+  if (is('disc')) CL_WIPE.d();
+  if (is('puz')) CL_WIPE.z();
+  if (is('home')) CL_WIPE.h();
+  if (all) CL_WIPE.b();
+  if (is('shop')) shopStart();
+  if (is('merge')) { MG.g = null; MQ.g = null; MQ.arm = MQ.from = null; MG.view = 'hub'; saveMerge(); saveQuest(); }
+  if (is('disc')) saveDisc();
+  if (is('puz')) savePuz();
+  if (m === 'home') { homeTick(HOME, homeNow()); HOME.got = got; }
+  if (is('home')) saveHome();
+  if (all) { TIPS_SEEN = {}; clTipsReset(); store.set('tips', TIPS_SEEN); }
   closeSheet();
-  toast('Готово: ' + RESET_NAME[m] + ' — заново');
-  go(m);
+  if (cloud.on()) cloud.save();
+  toast(all ? 'Игра начата заново' : 'Готово: ' + RESET_NAME[m] + ' — заново');
+  go(all ? 'disc' : m);
 };
 
 // ---------- события ----------
@@ -22244,7 +22255,7 @@ const copyDate = (at) => { const t = new Date(at); return isNaN(t) ? '' : t.toLo
 function copyRowsHtml() {
   return '<div class="h-sec">Копия прогресса</div><p class="small muted" style="margin:0 2px 10px">Один файл со всеми режимами: сохраните его про запас или откройте на другом устройстве.</p>'
     + '<div class="btns"><button type="button" class="btn" data-a="copySave">Сохранить</button><button type="button" class="btn" data-a="copyLoad">Загрузить</button></div>'
-    + ((store.get('bak', null) || {}).d ? '<button type="button" class="btn wide ghost" style="margin-top:10px" data-a="copyBack">Вернуть, как было до загрузки</button>' : '') + clSideRows();
+    + ((store.get('bak', null) || {}).d ? '<button type="button" class="btn wide ghost" style="margin-top:10px" data-a="copyBack">Вернуть, как было до ' + ((store.get('bak', null) || {}).r ? 'сброса' : 'загрузки') + '</button>' : '') + clSideRows();
 }
 ACT.copySave = async () => {
   sfx('tap');
@@ -22277,6 +22288,13 @@ function copyRead(txt) {
     + '<p class="small muted">Всё на этом устройстве станет таким, как в копии. То, что есть сейчас, останется в запасе: вернуть можно здесь же, в настройках.' + (cloud.on() ? ' Открытое раньше, что есть в облаке, добавится снова.' : '') + '</p>'
     + '<div class="btns"><button type="button" class="btn" data-a="closeSheet">Отмена</button><button type="button" class="btn pri" data-a="copyGo">Заменить</button></div>');
 }
+// перед сбросом — всё в запас. Сбрасывают режимы один за другим (10 минут) — остаётся то, что было до первого
+function copyKeep() {
+  const b = store.get('bak', null) || {};
+  if (b.r && b.d && Date.now() - new Date(b.at) < 600000) return true;
+  const c = copyMake(); c.r = 1; if (b.side) c.side = b.side;
+  return store.set('bak', c);
+}
 function copyPut(c) {
   const old = copyMake(), side = (store.get('bak', null) || {}).side;
   if (side) old.side = side; // запас партий (82-cloud-own) остаётся
@@ -22299,16 +22317,19 @@ ACT.copyBack = () => { const c = store.get('bak', null); if (c && c.d) copyRead(
 //       иначе потраченное вернулось бы с другого устройства.
 //   p: { shop, quest, merge, cur (начатая головоломка), end (развязка дома): [время, устройство, партия или null, { устройство: его ход, который эта партия уже видела }] }
 //     → цельные, не складываются: остаётся та, в которую играли последней; null — закончена.
+//   g: { d, z, h, b: когда этот раздел начали заново } — разделы только складываются, поэтому сброс — отметка времени: чья отметка позже, у того раздел
+//     и берётся, прежнее не добавляется ни с одного устройства. С отметками запись — v: 2: версия 27 и раньше её не трогает и просит обновиться.
 // Чего эта версия не знает, остаётся в записи как было. Повтор с теми же данными даёт тот же текст.
 //
 // alc:cl — { c: подпись кода, tz: когда включили подсказки заново, p: { партия: { t, s, m, f, n, z } } }:
+//   g — отметки «начато заново», как в записи; ad: 1 — вошли по коду, записи ещё не видели: прогресс устройства добавится к ней, что бы ни говорили отметки.
 //   t — время последнего хода (у сохранений до версии 26 его нет: 0, самое старое), s — чьи ходы эта партия уже видела, m: 1 — последний ход сделан здесь,
 //   f: 1 — с этим кодом партия ещё не встречалась, n: 1 — после входа (или ждёт ответа игрока), z: 1 — начата заново нарочно.
 // Партии разошлись (играли и тут, и там, не увидев друг друга):
 //   при входе по коду или если здесь открыли устаревшую партию и сразу походили — игрок выбирает сам (clAsk), до ответа обе целы;
 //   иначе — та, в которую играли последней. Вторая всегда остаётся в запасе: alc:bak.side = { партия: [время, она] }.
 // Открытую партию, в которой уже сходили, облако не меняет: новое подхватится, когда игрок из неё выйдет (clNav).
-const CL_V = 1, CL_SOFT = ['cur', 'end'];
+const CL_V = 2, CL_ERA = ['d', 'z', 'h', 'b'], CL_SOFT = ['cur', 'end'];
 let CLM = { p: {} };             // alc:cl
 let clQuiet = false, clLate = false, clNoAsk = false, clSay = [];
 const CLR = {}, CLW = {};        // партия, какой её записали в прошлый раз, и было ли в ней что терять
@@ -22393,7 +22414,7 @@ const clSpent = () => ({ d: clNew() ? null : clHints() - DISC.hints, z: clGifts(
 function clParse(text) {
   const d = JSON.parse(text); if (!clObj(d) || !(d.v >= 1)) return null; if (d.v > CL_V) return 'new';
   const o = (x) => (clObj(x) ? x : {}), strs = (x) => (Array.isArray(x) ? x.filter((y) => typeof y === 'string') : []);
-  for (const k of ['d', 'z', 'h', 'b', 't', 'p']) d[k] = o(d[k]);
+  for (const k of ['d', 'z', 'h', 'b', 't', 'p', 'g']) d[k] = o(d[k]);
   d.d.f = strs(d.d.f); d.d.r = strs(d.d.r); d.d.o = strs(d.d.o); d.d.n = typeof d.d.n === 'string' ? d.d.n : ''; d.d.s = o(d.d.s);
   for (const k in d.d.s) d.d.s[k] = strs(d.d.s[k]);
   d.z.s = o(d.z.s); d.z.f = o(d.z.f); for (const k of ['l', 's', 'g', 'm', 'd']) d.h[k] = o(d.h[k]);
@@ -22405,9 +22426,30 @@ function clParse(text) {
 const clAdd = (list, more) => { const has = new Set(list); for (const x of more) if (!has.has(x)) { has.add(x); list.push(x); } return list; };
 const clPairs = (a, b) => [...new Set((a.match(/.{4}/g) || []).concat(b))].sort().join('');
 const clUp = (o, k, v) => { if ((+v || 0) > (+o[k] || 0)) o[k] = +v; };
+// ---------- «начать заново» ----------
+const clEra = (o, k) => (clObj(o.g) && Number.isFinite(o.g[k]) ? o.g[k] : 0);
+// запись, где разделов, начатых здесь заново позже, уже нет
+function clDrop(d) {
+  const e = clParse('{"v":1}'); let out = d;
+  for (const k of CL_ERA) if (clEra(CLM, k) > clEra(d, k)) { if (out === d) out = Object.assign({}, d, { g: Object.assign({}, d.g) }); out[k] = e[k]; out.g[k] = CLM.g[k]; out.v = CL_V; }
+  return out;
+}
+// без кода отметки не нужны: войдут по коду — прогресс сложится, как при любом входе
+function clRestart(keys) {
+  if (!cloud.on()) return;
+  if (!clObj(CLM.g)) CLM.g = {};
+  for (const k of keys) CLM.g[k] = Math.max(Date.now(), clEra(CLM, k) + 1);
+  clSaveM();
+}
+const CL_WIPE = {
+  d: () => { DISC = discNew(); Object.assign(DUI, { sel: [], cat: 'all', lastNew: null, res: null, say: null, hint: 0 }); },
+  z: () => { PUZ = puzNewState(); },
+  h: () => { HOME = homeNew(); HM.room = ''; HM.say = []; },
+  b: () => { SHOP_BEST = { days: 0, earned: 0, runs: 0, fin: 0 }; Object.assign(MG.best, { score: 0, top: 0, quint: 0, games: 0 }); MQ.best = { wins: {}, far: 0, runs: 0, ups: {}, heat: 1, gift: 0 }; },
+};
 // запись + всё, что есть на устройстве
 function clJoin(was) {
-  const d = was ? JSON.parse(JSON.stringify(was)) : clParse('{"v":1}'), u = clSpent(), used = (o, n) => { if (n !== null && !(o.u >= n)) o.u = n; };
+  const d = was ? JSON.parse(JSON.stringify(clDrop(was))) : clParse('{"v":1}'), u = clSpent(), used = (o, n) => { if (n !== null && !(o.u >= n)) o.u = n; };
   clAdd(d.d.f, DISC.found); clAdd(d.d.r, Object.keys(DISC.rec)); clAdd(d.d.o, DISC.solved); d.d.n = clPairs(d.d.n, Object.keys(DISC.no));
   for (const k in DISC.say) d.d.s[k] = clAdd(d.d.s[k] || [], DISC.say[k]);
   clUp(d.d, 'e', DISC.fin); clUp(d.d, 'm', DISC.mixes); clUp(d.d, 'w', DISC.seenN); used(d.d, u.d);
@@ -22434,12 +22476,23 @@ function clJoin(was) {
 function clTake(d) {
   for (const k in CLWAIT) delete CLWAIT[k];
   CLASK.clear();
+  const adopt = CLM.ad; if (adopt) { CLM.g = Object.assign({}, d && d.g); delete CLM.ad; clSaveM(); }
   if (!d) { for (const k of CL_KEYS) clParty(k); return { any: false, full: false }; }
   let any = false, ok = true;
   const all = () => ({ disc: Object.assign(discPack(DISC), { no: clPairs('', Object.keys(DISC.no)) }), puz: PUZ, home: HOME, shopBest2: SHOP_BEST, mgBest: MG.best, mqBest: MQ.best, tips: TIPS_SEEN }), was = {}, a = all();
   for (const k in a) was[k] = clCan(a[k]);
   clQuiet = true;
   try {
+    // на другом устройстве начали заново: здешнее — в запас, раздел — с нуля
+    const gone = CL_ERA.filter((k) => clEra(d, k) > clEra(CLM, k));
+    if (gone.length) {
+      if (!clEmpty()) { copyKeep(); clSay.push('Игру начали заново на другом устройстве. Прежнее — в запасе, в настройках'); }
+      if (!clObj(CLM.g)) CLM.g = {};
+      for (const k of gone) { CL_WIPE[k](); CLM.g[k] = d.g[k]; }
+      if (gone.includes('h')) for (const k in d.h.g) if (d.h.g[k]) HOME.got[k] = 1;   // от подарков зависит, сколько потрачено
+      clKnow('cur'); clKnow('end');
+    }
+    d = clDrop(d);
     const u = clSpent(), more = (o, v) => Math.max(o === null ? -Infinity : o, Number.isFinite(v) ? v : -Infinity);
     // дом — первым: от подарков зависит, сколько всего получено
     for (const r of HOME_ROOMS) HOME.lit[r.id] = clamp(clMax(HOME.lit[r.id], d.h.l[r.id]), 0, 4);
@@ -22540,7 +22593,7 @@ const cloud = cloudMake({
 // вошли по коду: партии, которые есть и тут, и там, сами не решаются
 function clLogin(sig) {
   for (const k of CL_KEYS) { const m = clP(k); m.n = 1; if (CLM.c !== sig) { m.f = 1; delete m.s; } }
-  CLM.c = sig; clNoAsk = false; clSay = []; clSaveM();
+  CLM.c = sig; CLM.ad = 1; clNoAsk = false; clSay = []; clSaveM();
 }
 function clVisit() { for (const k of CL_KEYS) { delete CLT[k]; CL0[k] = { t: clP(k).t, m: clP(k).m }; } clNoAsk = false; if (CLASK.size) clAskSoon(); }
 function clStart() {

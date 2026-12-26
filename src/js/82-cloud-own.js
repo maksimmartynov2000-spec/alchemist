@@ -8,16 +8,19 @@
 //       иначе потраченное вернулось бы с другого устройства.
 //   p: { shop, quest, merge, cur (начатая головоломка), end (развязка дома): [время, устройство, партия или null, { устройство: его ход, который эта партия уже видела }] }
 //     → цельные, не складываются: остаётся та, в которую играли последней; null — закончена.
+//   g: { d, z, h, b: когда этот раздел начали заново } — разделы только складываются, поэтому сброс — отметка времени: чья отметка позже, у того раздел
+//     и берётся, прежнее не добавляется ни с одного устройства. С отметками запись — v: 2: версия 27 и раньше её не трогает и просит обновиться.
 // Чего эта версия не знает, остаётся в записи как было. Повтор с теми же данными даёт тот же текст.
 //
 // alc:cl — { c: подпись кода, tz: когда включили подсказки заново, p: { партия: { t, s, m, f, n, z } } }:
+//   g — отметки «начато заново», как в записи; ad: 1 — вошли по коду, записи ещё не видели: прогресс устройства добавится к ней, что бы ни говорили отметки.
 //   t — время последнего хода (у сохранений до версии 26 его нет: 0, самое старое), s — чьи ходы эта партия уже видела, m: 1 — последний ход сделан здесь,
 //   f: 1 — с этим кодом партия ещё не встречалась, n: 1 — после входа (или ждёт ответа игрока), z: 1 — начата заново нарочно.
 // Партии разошлись (играли и тут, и там, не увидев друг друга):
 //   при входе по коду или если здесь открыли устаревшую партию и сразу походили — игрок выбирает сам (clAsk), до ответа обе целы;
 //   иначе — та, в которую играли последней. Вторая всегда остаётся в запасе: alc:bak.side = { партия: [время, она] }.
 // Открытую партию, в которой уже сходили, облако не меняет: новое подхватится, когда игрок из неё выйдет (clNav).
-const CL_V = 1, CL_SOFT = ['cur', 'end'];
+const CL_V = 2, CL_ERA = ['d', 'z', 'h', 'b'], CL_SOFT = ['cur', 'end'];
 let CLM = { p: {} };             // alc:cl
 let clQuiet = false, clLate = false, clNoAsk = false, clSay = [];
 const CLR = {}, CLW = {};        // партия, какой её записали в прошлый раз, и было ли в ней что терять
@@ -102,7 +105,7 @@ const clSpent = () => ({ d: clNew() ? null : clHints() - DISC.hints, z: clGifts(
 function clParse(text) {
   const d = JSON.parse(text); if (!clObj(d) || !(d.v >= 1)) return null; if (d.v > CL_V) return 'new';
   const o = (x) => (clObj(x) ? x : {}), strs = (x) => (Array.isArray(x) ? x.filter((y) => typeof y === 'string') : []);
-  for (const k of ['d', 'z', 'h', 'b', 't', 'p']) d[k] = o(d[k]);
+  for (const k of ['d', 'z', 'h', 'b', 't', 'p', 'g']) d[k] = o(d[k]);
   d.d.f = strs(d.d.f); d.d.r = strs(d.d.r); d.d.o = strs(d.d.o); d.d.n = typeof d.d.n === 'string' ? d.d.n : ''; d.d.s = o(d.d.s);
   for (const k in d.d.s) d.d.s[k] = strs(d.d.s[k]);
   d.z.s = o(d.z.s); d.z.f = o(d.z.f); for (const k of ['l', 's', 'g', 'm', 'd']) d.h[k] = o(d.h[k]);
@@ -114,9 +117,30 @@ function clParse(text) {
 const clAdd = (list, more) => { const has = new Set(list); for (const x of more) if (!has.has(x)) { has.add(x); list.push(x); } return list; };
 const clPairs = (a, b) => [...new Set((a.match(/.{4}/g) || []).concat(b))].sort().join('');
 const clUp = (o, k, v) => { if ((+v || 0) > (+o[k] || 0)) o[k] = +v; };
+// ---------- «начать заново» ----------
+const clEra = (o, k) => (clObj(o.g) && Number.isFinite(o.g[k]) ? o.g[k] : 0);
+// запись, где разделов, начатых здесь заново позже, уже нет
+function clDrop(d) {
+  const e = clParse('{"v":1}'); let out = d;
+  for (const k of CL_ERA) if (clEra(CLM, k) > clEra(d, k)) { if (out === d) out = Object.assign({}, d, { g: Object.assign({}, d.g) }); out[k] = e[k]; out.g[k] = CLM.g[k]; out.v = CL_V; }
+  return out;
+}
+// без кода отметки не нужны: войдут по коду — прогресс сложится, как при любом входе
+function clRestart(keys) {
+  if (!cloud.on()) return;
+  if (!clObj(CLM.g)) CLM.g = {};
+  for (const k of keys) CLM.g[k] = Math.max(Date.now(), clEra(CLM, k) + 1);
+  clSaveM();
+}
+const CL_WIPE = {
+  d: () => { DISC = discNew(); Object.assign(DUI, { sel: [], cat: 'all', lastNew: null, res: null, say: null, hint: 0 }); },
+  z: () => { PUZ = puzNewState(); },
+  h: () => { HOME = homeNew(); HM.room = ''; HM.say = []; },
+  b: () => { SHOP_BEST = { days: 0, earned: 0, runs: 0, fin: 0 }; Object.assign(MG.best, { score: 0, top: 0, quint: 0, games: 0 }); MQ.best = { wins: {}, far: 0, runs: 0, ups: {}, heat: 1, gift: 0 }; },
+};
 // запись + всё, что есть на устройстве
 function clJoin(was) {
-  const d = was ? JSON.parse(JSON.stringify(was)) : clParse('{"v":1}'), u = clSpent(), used = (o, n) => { if (n !== null && !(o.u >= n)) o.u = n; };
+  const d = was ? JSON.parse(JSON.stringify(clDrop(was))) : clParse('{"v":1}'), u = clSpent(), used = (o, n) => { if (n !== null && !(o.u >= n)) o.u = n; };
   clAdd(d.d.f, DISC.found); clAdd(d.d.r, Object.keys(DISC.rec)); clAdd(d.d.o, DISC.solved); d.d.n = clPairs(d.d.n, Object.keys(DISC.no));
   for (const k in DISC.say) d.d.s[k] = clAdd(d.d.s[k] || [], DISC.say[k]);
   clUp(d.d, 'e', DISC.fin); clUp(d.d, 'm', DISC.mixes); clUp(d.d, 'w', DISC.seenN); used(d.d, u.d);
@@ -143,12 +167,23 @@ function clJoin(was) {
 function clTake(d) {
   for (const k in CLWAIT) delete CLWAIT[k];
   CLASK.clear();
+  const adopt = CLM.ad; if (adopt) { CLM.g = Object.assign({}, d && d.g); delete CLM.ad; clSaveM(); }
   if (!d) { for (const k of CL_KEYS) clParty(k); return { any: false, full: false }; }
   let any = false, ok = true;
   const all = () => ({ disc: Object.assign(discPack(DISC), { no: clPairs('', Object.keys(DISC.no)) }), puz: PUZ, home: HOME, shopBest2: SHOP_BEST, mgBest: MG.best, mqBest: MQ.best, tips: TIPS_SEEN }), was = {}, a = all();
   for (const k in a) was[k] = clCan(a[k]);
   clQuiet = true;
   try {
+    // на другом устройстве начали заново: здешнее — в запас, раздел — с нуля
+    const gone = CL_ERA.filter((k) => clEra(d, k) > clEra(CLM, k));
+    if (gone.length) {
+      if (!clEmpty()) { copyKeep(); clSay.push('Игру начали заново на другом устройстве. Прежнее — в запасе, в настройках'); }
+      if (!clObj(CLM.g)) CLM.g = {};
+      for (const k of gone) { CL_WIPE[k](); CLM.g[k] = d.g[k]; }
+      if (gone.includes('h')) for (const k in d.h.g) if (d.h.g[k]) HOME.got[k] = 1;   // от подарков зависит, сколько потрачено
+      clKnow('cur'); clKnow('end');
+    }
+    d = clDrop(d);
     const u = clSpent(), more = (o, v) => Math.max(o === null ? -Infinity : o, Number.isFinite(v) ? v : -Infinity);
     // дом — первым: от подарков зависит, сколько всего получено
     for (const r of HOME_ROOMS) HOME.lit[r.id] = clamp(clMax(HOME.lit[r.id], d.h.l[r.id]), 0, 4);
@@ -249,7 +284,7 @@ const cloud = cloudMake({
 // вошли по коду: партии, которые есть и тут, и там, сами не решаются
 function clLogin(sig) {
   for (const k of CL_KEYS) { const m = clP(k); m.n = 1; if (CLM.c !== sig) { m.f = 1; delete m.s; } }
-  CLM.c = sig; clNoAsk = false; clSay = []; clSaveM();
+  CLM.c = sig; CLM.ad = 1; clNoAsk = false; clSay = []; clSaveM();
 }
 function clVisit() { for (const k of CL_KEYS) { delete CLT[k]; CL0[k] = { t: clP(k).t, m: clP(k).m }; } clNoAsk = false; if (CLASK.size) clAskSoon(); }
 function clStart() {
