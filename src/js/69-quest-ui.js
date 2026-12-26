@@ -67,7 +67,7 @@ const EL_ACC = ['Огонь', 'Воду', 'Землю', 'Воздух'];
 const mqMed = (it, cls) => (it.c === 's' ? SOOT : it.c === 'b' ? RUBBLE : mgItemMed(it, cls));
 function mqGoalHtml(G, big) {
   return G.goals.map((g) => {
-    const hid = '<span class="med ' + (big ? 'sm' : 'xs') + '" style="--c:#e8b85a"><b class="qm"></b></span>', A = mqAsks(G).filter((a) => a.q === G.goals.indexOf(g));
+    const hid = '<span class="med ' + (big ? 'sm' : 'xs') + '" style="--c:' + (g.k === 'make' ? elC(g.c) : '#e8b85a') + '"><b class="qm"></b></span>', A = mqAsks(G).filter((a) => a.q === G.goals.indexOf(g));
     if (g.k === 'feed') return '<span class="gl-p feed">' + g.want.map((w, i) => '<span class="fw' + (i < g.have ? ' ok' : i === g.have ? ' now' : '') + '">' + (A[i].known ? mgItemMed(w, big ? 'sm' : 'xs') : hid) + (i < g.have ? '<i>✓</i>' : '') + '</span>').join('') + '</span>';
     return '<span class="gl-p' + (g.have >= g.n ? ' ok' : '') + '">' + (g.k === 'make' ? (A[0].known ? mgItemMed(g, big ? 'sm' : 'xs') : hid) : g.k === 'soot' ? SOOT : WHEEL) + '<b>' + (g.have >= g.n ? '✓' : g.have + '/' + g.n) + '</b>' + '</span>';
   }).join('');
@@ -75,15 +75,16 @@ function mqGoalHtml(G, big) {
 const WHEEL = '<svg class="wheel" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#e8d0a0" stroke-width="2.6" stroke-linecap="round"><path d="M31 8.500a17 17 0 0 1 8.5 8.500M39.5 31a17 17 0 0 1-8.5 8.500M17 39.500A17 17 0 0 1 8.5 31M8.5 17A17 17 0 0 1 17 8.5"/></g><circle cx="24" cy="7" r="5.5" fill="#a8e0f0"/><circle cx="41" cy="24" r="5.5" fill="#ff8a3a"/><circle cx="24" cy="41" r="5.5" fill="#d0a060"/><circle cx="7" cy="24" r="5.5" fill="#4aa3ff"/></svg>';
 // Просьбы печи словами: в начале этапа и по касанию полосы
 const mqAskOne = (a) => '«' + esc(a.t) + '»';
-const mqWhat = (a) => (a.c === undefined ? '' : a.known ? mgName({ c: a.c, t: a.tier }) : 'что это?') + (a.n > 1 && a.c !== undefined ? ' · нужно ' + a.n : '');
+// стихию печь называет сразу, ступень — загадкой
+const mqWhat = (a) => (a.c === undefined ? '' : a.known ? mgName({ c: a.c, t: a.tier }) : 'стихия: ' + elN(a.c)) + (a.n > 1 && a.c !== undefined ? ' · нужно ' + a.n : '');
 function mqAskList(G, tell) {
   return '<div class="asks">' + mqAsks(G).map((a) => '<div class="nt' + (a.done ? ' done' : '') + '">' + (a.c === undefined ? '' : a.known ? mgItemMed({ c: a.c, t: a.tier }, 'sm') : '<span class="med sm" style="--c:#e8b85a"><b class="qm"></b></span>') + '<span class="grow">' + mqAskOne(a) + (a.c === undefined ? '' : '<small>' + mqWhat(a) + (a.done ? ' ✓' : '') + '</small>') + '</span></div>'
-    + (tell && !a.known ? '<button type="button" class="btn sm wide" data-a="mqTellGo" data-q="' + a.q + '" data-i="' + (a.i === undefined ? '' : a.i) + '"' + (G.left > MQ_TELL ? '' : ' disabled') + '>Спросить прямо · ' + MQ_TELL + ' хода</button>' : '')).join('') + '</div>';
+    + (tell && !a.known ? '<div class="small muted">Одно из этих:</div><div class="mqch">' + MG_CHAINS[a.c].tiers.map((x, t) => (t ? '<span>' + mgItemMed({ c: a.c, t }, 'xs') + esc(mgName({ c: a.c, t })) + '</span>' : '')).join('') + '</div><button type="button" class="btn sm wide" data-a="mqTellGo" data-q="' + a.q + '" data-i="' + (a.i === undefined ? '' : a.i) + '"' + (G.left > MQ_TELL ? '' : ' disabled') + '>Спросить прямо · ' + MQ_TELL + ' хода</button>' : '')).join('') + '</div>';
 }
 const mqGoalText = (G) => G.goals.map((g) => (g.k === 'ring' ? 'Накормите соседей слияниями: ' + g.n + ' ' + plural(g.n, 'раз', 'раза', 'раз') + '.' : g.k === 'soot' ? 'Счистите всю сажу.' : '')).filter(Boolean).join(' ');
 // Полоса под целями: просьба, которую печь повторяет. Листается, если просьб несколько
 function mqStrip(G) {
-  const A = mqAsks(G), open = A.filter((a) => !a.done), L = open.length ? open : A, k = MQ.ask % L.length, a = L[k], what = a.known || a.n > 1 ? mqWhat(a).replace('что это? · ', '') : '';
+  const A = mqAsks(G), open = A.filter((a) => !a.done), L = open.length ? open : A, k = MQ.ask % L.length, a = L[k], what = mqWhat(a);
   return '<div class="rid mqs"><button type="button" class="rid-m" data-a="mqAskSheet"><span class="rid-b"><span class="rid-k">Печь просит' + (L.length > 1 ? ' · ' + (k + 1) + ' из ' + L.length : '') + (what ? ' · ' + what : '') + '</span><span class="rid-t">' + mqAskOne(a) + '</span></span></button>'
     + (L.length > 1 ? '<button type="button" class="rid-n" data-a="mqAskNext" aria-label="Следующая просьба">' + nextIco + '</button>' : '') + '</div>';
 }
@@ -114,7 +115,7 @@ function mqFurn(G) {
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 96V46a44 42 0 0 1 88 0v50z" fill="#4a3a30" stroke="#1a110c" stroke-width="3"/><path d="M18 96V50a32 32 0 0 1 64 0v46z" fill="#1a0c06"/><path class="fl" d="M24 96c-3-20 9-26 11-42 9 8 9 17 9 22 5-12 14-20 13-38 15 12 20 28 19 42 4-4 6-10 5-16 8 10 8 22 3 32z" fill="#ff7a24"/><path class="fl b" d="M38 96c-2-14 8-18 9-28 8 6 9 12 11 17 4-8 7-12 7-19 9 9 13 20 9 30z" fill="#ffc24a"/><path d="M4 96h92" stroke="#8a7464" stroke-width="6"/></svg>' + (w && g.have < g.n ? '<span class="want">' + (g.told && g.told[g.have] ? mgItemMed(w, 'md') : '<span class="med md" style="--c:#e8b85a"><b class="qm"></b></span>') + '</span>' : '');
 }
 function mqTips(G) {
-  return (G.goals.some((g) => g.k === 'make' || g.k === 'feed') ? tipHtml('q4', 'Печь просит загадкой: догадайтесь, что это, и слейте его из трёх элементов помельче.') : '')
+  return (G.goals.some((g) => g.k === 'make' || g.k === 'feed') ? tipHtml('q4', 'Печь называет стихию, а что именно — загадкой. Коснитесь просьбы: увидите, из чего выбирать. Догадались — слейте это на поле.') : '')
     || tipHtml('q1', 'Слияние кормит соседей следующей стихии — они растут на ступень. А стихию напротив гасит.')
     || (G.kind === 'furn' ? tipHtml('q3', 'Догадались, чего хочет печь, — соберите это рядом с ней. Она проглотит и попросит следующее.') : '')
     || (G.ups.some((id) => MQ_UP[id].tool) ? tipHtml('q2', 'Под полем — ваши инструменты, ход они не тратят. Коснитесь инструмента, потом клетки. Число — сколько раз ещё можно на этом этапе.') : '');

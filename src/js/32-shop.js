@@ -9,7 +9,7 @@ const SHOP_DEBT = 80;
 const SHELF = [4, 12];
 const JOB_N = 4;
 
-function shopToday() { return { inc: 0, spent: 0, sci: 0, ok: 0, bad: 0, skip: 0, took: 0, rent: 0, tax: 0, rep0: 0, kn: 0, sold: 0, scroll: 0 }; }
+function shopToday() { return { inc: 0, spent: 0, sci: 0, ok: 0, bad: 0, skip: 0, took: 0, rent: 0, tax: 0, rep0: 0, kn: 0, sold: 0, scroll: 0, taste: 0 }; }
 function shopNew(seed) {
   return {
     v: 3, seed: seed || RND.int(1, 2 ** 30), day: 1, gold: SHOP_START_GOLD, rep: 10, kn: 0,
@@ -18,6 +18,7 @@ function shopNew(seed) {
     shelf: [], log: [], rx: {}, eff: {}, beds: [], jobs: [], trips: [], meets: [], meet: null, news: [], offers: [], deals: [], oid: 1,
     folk: {}, ask: null, work: {}, fresh: null, closed: 0, served: 0, earned: 0, brews: 0,
     back: [], fl: {}, trk: {}, rum: [], talk: [], mk: 10, // кто вернётся завтра, что помнит город, слухи (к утру и сегодняшние), до какой репутации показан рынок
+    know: {}, // что узнали об ингредиентах, попробовав щепотку: 1 — главное, 2 — всё
     said: [], seen: [], met: {}, told: [], cases: [], case: null, lets: [],
   };
 }
@@ -125,6 +126,45 @@ function ingVec(k) {
 const invN = (S, k) => S.inv[k] || 0;
 function invAdd(S, k, n) { S.inv[k] = invN(S, k) + n; if (S.inv[k] <= 0) delete S.inv[k]; }
 const invKeys = (S) => Object.keys(S.inv).filter((k) => S.inv[k] > 0).sort((a, b) => ING[keyId(a)].i - ING[keyId(b)].i || (a < b ? -1 : 1));
+
+// ---------- проба: щепотка ингредиента на язык ----------
+// Первая проба показывает главное действие, вторая — остальные. Щепотка — одна штука из запаса, в день — TASTE_MAX проб.
+const TASTE_MAX = 3;
+const tasteLeft = (S) => Math.max(0, TASTE_MAX - S.today.taste);
+function tasteWhy(S, k) {
+  if (S.know[keyId(k)] === 2) return 'Вы знаете о нём всё';
+  if (!tasteLeft(S)) return 'Язык устал: пробовать — завтра';
+  if (invN(S, k) - (S.pot.includes(k) ? S.por : 0) < 1) return 'Нужна хотя бы одна штука в запасе';
+  return '';
+}
+function shopTaste(S, k) {
+  const why = tasteWhy(S, k), id = keyId(k);
+  if (why) return { ok: false, why };
+  const l = effIds(ING[id].v), first = !S.know[id];
+  invAdd(S, k, -1); S.today.taste++;
+  S.know[id] = first && l.length > 1 ? 1 : 2;
+  return { ok: true, first, e: first ? l.slice(0, 1) : l.slice(1) };
+}
+// Что игрок знает об ингредиенте: { l: [[действие, сила]], more: есть ли ещё неизвестное } или null. У обработанного — с учётом обработки
+function ingKnow(S, k) {
+  const id = keyId(k), n = S.know[id];
+  if (!n) return null;
+  const base = effIds(ING[id].v), kn = n === 2 ? base : base.slice(0, 1), v = ingVec(k);
+  return { l: effIds(v).filter((e) => kn.includes(e) || !base.includes(e)).map((e) => [e, v[e]]), more: n < 2 && !keyM(k).includes('s') };
+}
+// Почему вышло то, что вышло, — прямыми словами после варки. Имён и действий не называет: учит правилу котла
+function brewWhy(S, b) {
+  const a = actOf(b.v);
+  if (!a.length) {
+    const main = b.keys.map((k) => effIds(ingVec(k))[0]), fight = EFFS.filter((x) => x.opp && main.includes(x.id) && main.includes(x.opp)), near = effIds(b.v).filter((e) => b.v[e] === ACT_MIN - 1);
+    if (fight.length) return 'Двое тянули в обратные стороны и погасили друг друга. Уберите одного из них.';
+    if (near.length === 1) return 'Почти вышло! Добавьте ещё что-нибудь о том же.';
+    return 'Каждый тянул в свою сторону, и силы не хватило никому. Нужны двое об одном и том же.';
+  }
+  if (b.keys.length === 2) return b.rx.length ? '' : a.length > 1 ? 'Этих двоих хватило сразу на два действия.' : ingVec(b.keys[0])[a[0]] && ingVec(b.keys[1])[a[0]] ? 'Вышло у двоих — значит, оба об одном и том же.' : '';
+  if (b.keys.some((k) => { const c = actOf(brewCalc(S, b.keys.filter((x) => x !== k)).v); return a.every((e) => c.includes(e)); })) return 'Кто-то из них лишний: вышло бы и без него.';
+  return 'Здесь нужны все: уберите любого — не выйдет.';
+}
 
 // ---------- рынок ----------
 function ingOpen(S, x) {
@@ -345,15 +385,16 @@ const sitOf = (o) => (o.folk ? FOLKS[o.folk].steps[o.step] : SIT[o.sit]);
 const custSex = (o) => (o.folk ? FOLKS[o.folk].f : (CUSTOMERS[o.who] || {}).f || 0);
 const custName = (o) => (o.folk ? FOLKS[o.folk].name : CUSTOMERS[o.who].name);
 const sayRnd = (S) => seedRnd(S.seed * 5 + S.day * 409 + S.brews * 31 + S.served * 7 + S.oi * 3 + S.shelf.length * 11 + S.today.bad);
-// «Расспросить»: чем бы это могло помочь — со слов знакомых. Одно из решений, стоит одной попытки терпения
+// «Расспросить»: чем бы это могло помочь — со слов знакомых. Одно из решений, стоит одной попытки терпения.
+// Второй раз — о том же решении прямым словом: «нужно то, что усыпляет» (решение владельца от 26.12.2026)
 function shopAskMore(S) {
   const o = shopCur(S);
   if (!o || S.fin) return { ok: false, why: 'Сейчас не время' };
-  if (o.asked) return { ok: false, why: 'Больше ничего не расскажет' };
+  if (o.asked === 2) return { ok: false, why: 'Больше ничего не расскажет' };
   if (o.pat <= 1) return { ok: false, why: 'На расспросы не осталось терпения' };
-  const z = sitSolve(S, sitOf(o), marketPool(S)), x = z ? z.x : sitOf(o).sol[0], rnd = sayRnd(S);
-  o.asked = 1; o.pat--;
-  o.hint = x.e.map((e) => rnd.pick(ACT_SAY[e].ask)).join(' ');
+  const z = sitSolve(S, sitOf(o), marketPool(S)), sol = sitOf(o).sol, x = o.asked && sol[o.ax] ? sol[o.ax] : z ? z.x : sol[0], rnd = sayRnd(S);
+  o.asked = o.asked ? 2 : 1; o.pat--; o.ax = sol.indexOf(x);
+  o.hint = o.asked === 2 ? 'Если прямо, нужно то, что ' + x.e.map((e) => DOES[e]).join(' и ') + '.' : x.e.map((e) => rnd.pick(ACT_SAY[e].ask)).join(' ');
   return { ok: true };
 }
 
@@ -891,6 +932,7 @@ function shopSanitize(s) {
   for (const k in obj(s.fl)) if (/^[a-z0-9_]+$/i.test(k) && s.fl[k] > 0) S.fl[k] = +s.fl[k];
   for (const k in obj(s.trk)) if (PLACE[k] && Array.isArray(s.trk[k]) && s.trk[k].every((e) => EFF[e])) S.trk[k] = s.trk[k];
   for (const k in obj(s.eff)) if (EFF[k]) S.eff[k] = s.eff[k] === 2 ? 2 : 1;
+  for (const k in obj(s.know)) if (ING[k]) S.know[k] = s.know[k] === 2 ? 2 : 1;
   S.rum = strs(s.rum, 20); S.talk = strs(s.talk, 3);
   S.told = arr(s.told, (x) => typeof x.t === 'string' && typeof x.w === 'string' && typeof x.r === 'string' && Array.isArray(x.e) && x.e.every((e) => EFF[e])).slice(0, TOLD_MAX);
   const order = (o) => Number.isFinite(o.pay) && Number.isFinite(o.pat) && typeof o.txt === 'string' && typeof o.core === 'string' && !!sitOf(o) && (o.folk || CUSTOMERS[o.who]) && (!o.res || isVec(o.res));

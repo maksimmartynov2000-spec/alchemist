@@ -9,6 +9,8 @@ const DISC_HINTS0 = 3;   // подсказок в начале
 const DISC_HINT_EVERY = 5; // +1 подсказка за каждые 5 открытий
 const DISC_RID = 3;        // загадок на открытой странице
 const DISC_RID_HINT = 3;   // +1 подсказка за каждые 3 разгаданные
+const DISC_CLEAR = 3;      // после стольких неудач вещество само называет раздел, где искать
+const DISC_LV = 3;         // ступеней у подсказки: мечта, отклик с разделом, «одно из трёх»
 const SUB_I = Object.fromEntries(SUBS.map((s, i) => [s.id, i]));
 const i36 = (n) => n.toString(36).padStart(2, '0');
 const noKey = (a, b) => { const i = SUB_I[a], j = SUB_I[b]; return i < j ? i36(i) + i36(j) : i36(j) + i36(i); };
@@ -26,7 +28,7 @@ function discSanitize(d) {
   }
   if (d.rec && typeof d.rec === 'object') for (const k in d.rec) if (PAIR[k]) out.rec[k] = 1;
   for (const k of ['hints', 'mixes', 'sinceHint']) if (Number.isFinite(+d[k]) && +d[k] >= 0) out[k] = Math.floor(+d[k]);
-  if (d.hint && PAIR[d.hint.k] && !out.rec[d.hint.k]) { const r = PAIR[d.hint.k]; out.hint = { k: r.k, id: d.hint.id === r.b ? r.b : r.a, lv: d.hint.lv === 2 ? 2 : 1 }; }
+  if (d.hint && PAIR[d.hint.k] && !out.rec[d.hint.k]) { const r = PAIR[d.hint.k]; out.hint = { k: r.k, id: d.hint.id === r.b ? r.b : r.a, lv: clamp(Math.round(+d.hint.lv) || 1, 1, DISC_LV) }; }
   out.fin = d.fin ? 1 : 0;
   if (typeof d.no === 'string') for (const p of d.no.match(/[0-9a-z]{4}/g) || []) { const i = parseInt(p.slice(0, 2), 36), j = parseInt(p.slice(2), 36); if (i <= j && j < SUBS.length && !PAIR[pairKey(SUBS[i].id, SUBS[j].id)]) out.no[p] = 1; }
   if (d.say && typeof d.say === 'object') for (const k in d.say) if (SUB[k] && Array.isArray(d.say[k])) { const l = [...new Set(d.say[k])].filter((x) => PAIR[x] && DREAM[x] && DREAM[x][k]); if (l.length) out.say[k] = l; }
@@ -57,15 +59,24 @@ function discWants(d, id) {
   return discOpenAny(d).filter((r) => r.a === id || r.b === id).sort((x, y) => (discHas(d, x.out) ? 1 : 0) - (discHas(d, y.out) ? 1 : 0) || DEPTH[x.out] - DEPTH[y.out]);
 }
 // Желания, о которых вещество уже говорило и которые ещё не сбылись (последнее — первым)
+const discPart = (k, id) => (PAIR[k].a === id ? PAIR[k].b : PAIR[k].a); // кто нужен веществу id в рецепте k
+// сколько пар с этим веществом уже не вышло; после DISC_CLEAR видно, в каком разделе искать
+const discMiss = (d, id) => d.found.filter((x) => d.no[noKey(id, x)]).length;
 const discHeard = (d, id) => (d.say[id] || []).filter((k) => !d.rec[k]).reverse();
 function discTell(d, id, k) { const l = (d.say[id] || []).filter((x) => x !== k); l.push(k); d.say[id] = l; }
 // Кто из двоих проговорится и о чём: сперва то, чего мы ещё не слышали; всё слышали — повторит давнее. null — оба молчат
 function discSpeak(d, a, b, rnd) {
   const R = rnd || RND, l = (a === b ? [a] : [a, b]).map((id) => ({ id, w: discWants(d, id).map((r) => r.k) })).filter((x) => x.w.length);
   if (!l.length) return null;
-  const fresh = l.map((x) => ({ id: x.id, k: x.w.find((k) => !(d.say[x.id] || []).includes(k)) })).filter((x) => x.k);
-  const s = fresh.length ? R.pick(fresh) : ((x) => ({ id: x.id, k: x.w.slice().sort((p, q) => d.say[x.id].indexOf(p) - d.say[x.id].indexOf(q))[0] }))(R.pick(l));
+  // «тепло»: искомое — из того же раздела, что и второе вещество. Такое желание — вперёд остальных
+  const near = (x) => x.w.filter((k) => a !== b && SUB[discPart(k, x.id)].cat === SUB[x.id === a ? b : a].cat);
+  const news = (x) => (k) => !(d.say[x.id] || []).includes(k);
+  const warm = l.map((x) => ({ id: x.id, k: near(x).find(news(x)) })).filter((x) => x.k);
+  const fresh = l.map((x) => ({ id: x.id, k: x.w.find(news(x)) })).filter((x) => x.k);
+  const old = l.map((x) => ({ id: x.id, k: near(x)[0] })).filter((x) => x.k);
+  const s = warm.length ? R.pick(warm) : fresh.length ? R.pick(fresh) : old.length ? R.pick(old) : ((x) => ({ id: x.id, k: x.w.slice().sort((p, q) => d.say[x.id].indexOf(p) - d.say[x.id].indexOf(q))[0] }))(R.pick(l));
   discTell(d, s.id, s.k);
+  if (near(l.find((x) => x.id === s.id)).includes(s.k)) s.warm = 1;
   return s;
 }
 // Эту пару уже пробовали (или рецепт найден)
@@ -101,11 +112,11 @@ function discDone(d, id) { return USES[id].every((r) => d.rec[r.k]); }
 // Рецепты, которые можно сделать прямо сейчас и которые дают новое вещество
 function discOpen(d) { return RECIPES.filter((r) => !d.rec[r.k] && discHas(d, r.a) && discHas(d, r.b) && !discHas(d, r.out)); }
 function discOpenAny(d) { return RECIPES.filter((r) => !d.rec[r.k] && discHas(d, r.a) && discHas(d, r.b)); }
-// Подсказка — тоже не ответ. Первая: вещество говорит, о чём мечтает. Вторая: кто-то, не называя себя, отзывается с другой стороны.
-// Третья — уже про другой рецепт. Чаще выбирает ближнее (неглубокое) новое вещество.
+// Подсказка идёт от образа к прямому: 1 — вещество говорит, о чём мечтает; 2 — отзывается вторая сторона и видно, из какого она раздела;
+// 3 — три вещества, одно из них верное (discTrio). Четвёртая — уже про другой рецепт. Чаще выбирает ближнее (неглубокое) новое вещество.
 function discHint(d, rnd) {
   if (d.hints <= 0) return null;
-  if (d.hint && d.hint.lv === 1) { d.hints--; d.hint.lv = 2; return d.hint; }
+  if (d.hint && d.hint.lv < DISC_LV) { d.hints--; d.hint.lv++; return d.hint; }
   let pool = discOpen(d);
   if (!pool.length) pool = discOpenAny(d);
   if (d.hint && pool.length > 1) pool = pool.filter((r) => r.k !== d.hint.k);
@@ -120,4 +131,11 @@ function discHint(d, rnd) {
 }
 // Что ответит вторая сторона, не называя себя; вещество просит само себя — отзыва нет
 const discEcho = (h) => { const r = PAIR[h.k]; return r.a === r.b ? '' : DREAM[h.k][h.id === r.a ? r.b : r.a]; };
+// Третья ступень: верное и два лишних — с кем это вещество точно не смешивается; сперва из того же раздела, потом любые.
+// Выбор зависит только от рецепта и открытого, поэтому при перерисовке не прыгает
+function discTrio(d, h) {
+  const good = discPart(h.k, h.id), rnd = seedRnd(RECIPES.indexOf(PAIR[h.k]) * 7 + 5), bad = rnd.shuffle(SUBS.map((s) => s.id).filter((x) => x !== good && discHas(d, x) && !PAIR[pairKey(x, h.id)]));
+  bad.sort((x, y) => (SUB[y].cat === SUB[good].cat ? 1 : 0) - (SUB[x].cat === SUB[good].cat ? 1 : 0) || (d.no[noKey(x, h.id)] ? 1 : 0) - (d.no[noKey(y, h.id)] ? 1 : 0));
+  return rnd.shuffle([good].concat(bad.slice(0, 2)));
+}
 const discTotal = () => SUBS.length;

@@ -292,7 +292,7 @@ const midShop = () => {
   for (const [name, w, h] of DEVICES.filter((d) => on('look-' + d[0]))) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     await ctx.addInitScript(noSplash); await ctx.addInitScript(appleWidth);
-    await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s7 s8 s9 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 q1 q2 q3 m1 m2 m3 m4'.split(' ').map((k) => [k, 1])))); });
+    await ctx.addInitScript(() => { if (!localStorage.getItem('alc:tips')) localStorage.setItem('alc:tips', JSON.stringify(Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s7 s8 s9 s14 d7 p11 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 q1 q2 q3 m1 m2 m3 m4'.split(' ').map((k) => [k, 1])))); });
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
     const shot = (s) => page.screenshot({ path: path.join(WORK, `${name}-${s}.png`) });
@@ -357,7 +357,7 @@ const midShop = () => {
     await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(1500); await page.evaluate(() => window.scrollTo(0, 0));
     await layoutOk(page, `${name} сварилось`, w, h); await shot('6b-brew');
     // Лавка в середине игры: все страницы
-    await page.evaluate(midShop); await page.waitForTimeout(150);
+    await page.evaluate(midShop); await page.evaluate(() => { for (const x of INGS) if (x.i % 3) SHOP.know[x.id] = x.i % 3; saveShop(); render(); }); await page.waitForTimeout(150);
     await layoutOk(page, `${name} лавка, середина игры`, w, h); await shot('s0-hub');
     for (const v of ['lab', 'stock', 'sci', 'work', 'garden', 'trips', 'deals', 'folk', 'works']) {
       await page.click(`.tile[data-v="${v}"]`); await page.waitForTimeout(150);
@@ -373,7 +373,7 @@ const midShop = () => {
       if (v === 'work') { await page.click('[data-a="shopJobAsk"]:not([disabled])').catch(() => {}); await page.waitForTimeout(350); await layoutOk(page, `${name} обработка`, w, h); await shot('s-job'); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
       await page.click('#abBack'); await page.waitForTimeout(100);
     }
-    for (const t of ['brew', 'told', 'rx', 'eff']) { await page.evaluate((x) => { SUI.logT = x; ACT.shopLog(); }, t); await page.waitForTimeout(300); await layoutOk(page, `${name} журнал ${t}`, w, h); await shot('s-log-' + t); }
+    for (const t of ['know', 'brew', 'told', 'rx', 'eff']) { await page.evaluate((x) => { SUI.logT = x; ACT.shopLog(); }, t); await page.waitForTimeout(300); await layoutOk(page, `${name} журнал ${t}`, w, h); await shot('s-log-' + t); }
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     for (const [q, what] of [["ACT.shopIngInfo({ dataset: { id: 'ognecvet.gu', k: 'ognecvet.gu' } })", 'ингредиент'], ["ACT.shopPotInfo({ dataset: { i: 3 } })", 'зелье на полке'], ["ACT.shopMarket()", 'большой рынок']]) {
       await page.evaluate(q); await page.waitForTimeout(350); ok(await page.evaluate(() => !document.querySelector('#sheet').hidden), `${name}: окно «${what}» открылось`);
@@ -507,10 +507,15 @@ const midShop = () => {
       const lost = await page.evaluate(() => { const el = document.createElement('p'), bad = []; for (const k in DREAM) for (const id in DREAM[k]) { el.textContent = DREAM[k][id]; typo(el); if (el.textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' ') !== DREAM[k][id]) bad.push(k); } return bad; });
       ok(!lost.length, 'открытия: мечты на экране не искажаются — ' + lost.slice(0, 3));
       await page.click('[data-a="discHint"]'); await page.waitForTimeout(120);
-      const h3 = await top(), two = await page.evaluate(() => { const r = PAIR[DISC.hint.k], id = DISC.hint.id === r.a ? r.b : r.a, t = document.querySelector('.rid.tells').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '); return [DISC.hints, DISC.hint.lv, r.a === r.b || (t.includes(discEcho(DISC.hint)) && !t.includes(SUB[id].name)), !!document.querySelector('.rid-n')]; });
+      const h3 = await top(), two = await page.evaluate(() => { const r = PAIR[DISC.hint.k], id = DISC.hint.id === r.a ? r.b : r.a, t = document.querySelector('.rid.tells').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '); return [DISC.hints, DISC.hint.lv, r.a === r.b || (t.includes(discEcho(DISC.hint)) && t.includes(catShort(SUB[id].cat)) && !t.includes(SUB[id].name)), !!document.querySelector('.rid-n')]; });
+      await page.evaluate(() => { DISC.hints = 1; render(); }); await page.click('[data-a="discHint"]'); await page.waitForTimeout(120);
+      const h4 = await top(), trio = await page.evaluate(() => { const t = document.querySelector('.rid.tells').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '), g = discPart(DISC.hint.k, DISC.hint.id); return DISC.hint.lv === 3 && t.includes('Одно из трёх') && t.includes(SUB[g].name) && discTrio(DISC, DISC.hint).every((x) => t.includes(SUB[x].name)); });
+      ok(trio, 'открытия: третья ступень подсказки — одно из трёх');
+      const h5 = await page.evaluate(() => { const l = SUBS.filter((s) => discHeard(DISC, s.id).length)[0].id; DUI.say = { id: l, k: discHeard(DISC, l)[0], warm: 1 }; DUI.hint = 0; render(); return document.querySelector('.rid.tells').textContent.includes('Тепло'); }), h6 = await top();
+      ok(h5, 'открытия: «тепло» видно');
       const free = await page.evaluate(() => { DUI.say = { t: SILENCE[0] }; DISC.hints = 1; render(); document.querySelector('[data-a="discHint"]').click(); const a = [DISC.hints, DISC.hint.lv, !!document.querySelector('.rid.tells') && !DUI.say]; DISC.hints = 0; DISC.hint = null; DUI.hint = 0; render(); return a; });
-      ok(JSON.stringify(free) === '[1,2,true]', 'открытия: заслонённая подсказка показывается ещё раз бесплатно — ' + JSON.stringify(free));
-      ok(Math.max(h0, h1, h2, h3) - Math.min(h0, h1, h2, h3) <= 2, 'открытия: полоса одной высоты — ' + [h0, h1, h2, h3]);
+      ok(JSON.stringify(free) === '[1,3,true]', 'открытия: заслонённая подсказка показывается ещё раз бесплатно — ' + JSON.stringify(free));
+      ok(Math.max(h0, h1, h2, h3, h4, h6) - Math.min(h0, h1, h2, h3, h4, h6) <= 2, 'открытия: полоса одной высоты — ' + [h0, h1, h2, h3, h4, h6]);
       ok(JSON.stringify(one) === '[1,1,true,0]' && JSON.stringify(two) === '[0,2,true,true]', 'открытия: подсказка — мечта, потом безымянный отклик: ' + JSON.stringify([one, two]));
       await page.evaluate((k) => { DISC = JSON.parse(k); DUI.say = null; DUI.hint = 0; render(); window.scrollTo(0, 0); }, back0);
     }
@@ -622,7 +627,9 @@ const midShop = () => {
     ok((await page.textContent('.cust .q')).length > 20 && fl.length > 20, 'рассказ на месте');
     await page.screenshot({ path: path.join(WORK, 'shop-no.png') });
     await page.click('[data-a="shopAskGo"]'); await page.waitForTimeout(150);
-    ok(await page.evaluate(() => shopCur(SHOP).asked && shopCur(SHOP).pat === 2 && document.querySelector('[data-a="shopAskGo"]').disabled), 'расспросить можно один раз');
+    ok(await page.evaluate(() => shopCur(SHOP).asked && shopCur(SHOP).pat === 2 && document.querySelector('[data-a="shopAskGo"]').textContent.includes('прямо')), 'расспросили — теперь можно спросить прямо');
+    await page.click('[data-a="shopAskGo"]'); await page.waitForTimeout(150);
+    ok(await page.evaluate(() => shopCur(SHOP).asked === 2 && shopCur(SHOP).pat === 1 && document.querySelector('[data-a="shopAskGo"]').disabled && document.querySelector('.q.ans').textContent.replace(/\u00a0/g, ' ').includes('Если прямо')), 'прямой ответ — один раз');
     await setSit('st_son'); await fromShelf(page); await page.waitForTimeout(150);
     ok(await page.evaluate(() => SHOP.shelf.length === 0 && SHOP.fin.k === 'ok') && await page.isVisible('.fin.ok'), 'полка: подходящее помогло');
     await page.reload(); await page.waitForTimeout(400); ok(await page.isVisible('.fin.ok'), 'карточка исхода переживает перезагрузку');
@@ -657,6 +664,7 @@ const midShop = () => {
     ok(!(await goal4()).includes(nm4) && await page.isVisible('.ask .rid-t'), 'головоломки: цель — загадка, имени нет'); await page.click('[data-a="puzTell"]'); await page.waitForTimeout(60);
     ok(!(await goal4()).includes(nm4), 'первое касание только спрашивает'); await page.click('[data-a="puzTell"]'); await page.waitForTimeout(60); ok((await goal4()).includes(nm4) && await page.evaluate(() => PUZ.cur.told === 1), 'второе касание называет цель');
     const i4 = await page.evaluate(puzNext); await page.click(i4);
+    await page.click('[data-a="puzWayGo"]'); await page.waitForTimeout(80); ok(/^(Да, отсюда|Отсюда уже)/.test(await page.textContent('#toast')), '«Ещё можно решить?» отвечает');
     await page.click('[data-a="puzUndo"]'); await page.waitForTimeout(100);
     ok(await page.evaluate(() => PUZ.cur.moves === 0 && PUZ.cur.undos === 1), 'головоломки: отмена хода');
     await page.click('[data-a="puzRestart"]'); await page.waitForTimeout(100);
@@ -668,12 +676,17 @@ const midShop = () => {
       await page.click(`.lv[data-l="${L}"]`); await page.waitForTimeout(150);
       if (L === 22) { // начатые склянки переживают перезагрузку, неверный ответ не засчитан
         await page.click('[data-a="botPick"][data-i="0"]'); await page.click('[data-a="botPick"][data-i="1"]'); await page.waitForTimeout(80);
+        await page.click('.ble'); await page.waitForTimeout(300); ok((await page.textContent('#sheet')).includes('Опыт А') && (await page.$$('#sheet .logr')).length > 0, 'склянки: видно, что следует из опыта'); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
         const c0 = await page.evaluate(() => JSON.stringify([PUZ.cur.p, PUZ.cur.log])); await page.reload(); await page.waitForTimeout(400);
         ok(await page.evaluate(() => JSON.stringify([PUZ.cur.p, PUZ.cur.log]) + UI.tab) === c0 + 'puz', 'склянки: опыт и раскладка пережили перезагрузку');
-        const wrong = await page.evaluate(() => { const p = PUZ.cur.p; return p.map((_, i) => i + ':' + p[(i + 1) % p.length]); });
-        for (const k of wrong) for (let t = 0; t < 2; t++) await page.click(`[data-a="botMark"][data-k="${k}"]`);
-        await page.click('[data-a="botCheck"]'); await page.waitForTimeout(100);
-        ok(await page.evaluate(() => PUZ.cur && PUZ.cur.bad === 1 && !UI.over), 'склянки: неверный ответ не засчитан');
+        // спорит со своим же опытом — подсказано, ошибкой не считается; не спорит, но неверно — ошибка
+        for (const own of [true, false]) {
+          const wrong = await page.evaluate((own) => { const C = PUZ.cur, l = puzLevel(C.L), n = C.p.length; C.g = {}; render(); const q = botAll(l).map((x) => x.slice(0, n)).find((x) => x.join() !== C.p.join() && !!botClash(l, C.log, x) === own); return q && q.map((id, i) => i + ':' + id); }, own);
+          ok(!!wrong, 'склянки: есть неверный ответ — ' + (own ? 'спорит с опытом' : 'не спорит'));
+          for (const k of wrong) for (let t = 0; t < 2; t++) await page.click(`[data-a="botMark"][data-k="${k}"]`);
+          await page.click('[data-a="botCheck"]'); await page.waitForTimeout(100);
+          ok(await page.evaluate((own) => PUZ.cur && PUZ.cur.bad === (own ? 0 : 1) && !UI.over && document.querySelector('#toast').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' ').includes(own ? 'Спорит' : 'в склянках другое'), own), 'склянки: неверный ответ не засчитан — ' + own);
+        }
         await page.click('[data-a="puzRestart"]'); await page.waitForTimeout(100);
       }
       await puzPlayOut(page); await page.waitForTimeout(150);
@@ -751,7 +764,19 @@ const midShop = () => {
     await page.click('[data-tab="shop"]'); await page.waitForTimeout(150);
     ok(await tip() === 's5', 'лавка утром — подсказка про утро');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-morning.png') });
-    await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
+    await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150); ok(await tip() === 's14', 'лавка — подсказка про щепотку');
+    // щепотка: карточка ингредиента, две пробы, заметки
+    await page.evaluate(() => { TIPS_SEEN.s14 = 1; render(); }); await page.click('[data-v="stock"]'); await page.waitForTimeout(150);
+    await page.click('.itm[data-id="ovca"]'); await page.waitForTimeout(300);
+    ok(!(await page.$('#sheet .knl')), 'сначала об ингредиенте ничего не известно');
+    await page.click('#sheet [data-a="shopTasteGo"]'); await page.waitForTimeout(150);
+    ok(await page.evaluate(() => { const t = document.querySelector('#sheet').textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '); return t.includes('греет') && t.includes('и что-то ещё') && !t.includes('усыпляет') && document.querySelector('.itm[data-id="ovca"] .kn').textContent === 'греет' && shopSanitize(store.get('shop')).know.ovca === 1; }), 'проба: главное видно в карточке и на плитке, сохранено');
+    await page.click('#sheet [data-a="shopTasteGo"]'); await page.waitForTimeout(150);
+    ok(await page.evaluate(() => document.querySelector('#sheet').textContent.includes('усыпляет') && !document.querySelector('#sheet [data-a="shopTasteGo"]') && !SHOP.inv.ovca && !document.querySelector('.itm[data-id="ovca"]')), 'вторая проба: известно всё, запас потрачен');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.click('[data-a="shopNotes"]'); await page.waitForTimeout(300);
+    ok((await page.$$('#sheet .nkr')).length === 3 && await page.isVisible('#sheet .nk[data-id="ovca"]') && await page.isVisible('#sheet .nk[data-id="perec"]'), 'заметки: по действиям, и что ещё можно попробовать');
+    await layoutOk(page, 'заметки', 393, 852); await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.click('#abBack'); await page.waitForTimeout(150);
+    await page.click('[data-a="shopOpenDay"]'); await page.waitForTimeout(150);
     ok(await tip() === 's10', 'лавка днём — подсказка, как понять посетителя');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-guest.png') }); await page.click('[data-a="tipOk"]'); await page.waitForTimeout(150);
     ok(await tip() === '', 'у посетителя — одна подсказка, не две подряд');
@@ -759,7 +784,7 @@ const midShop = () => {
     await page.click('[data-a="shopBrewGo"]'); await page.waitForTimeout(700);
     // подсказка про варку — в самой карточке: кнопок не закрывает
     const free = () => page.evaluate(() => { const b = document.querySelector('.result .btns').getBoundingClientRect(), t = document.querySelector('.result .tip').getBoundingClientRect(); return t.top >= b.bottom - 1; });
-    ok(await tip() === 's7' && await free(), 'мутная водица — подсказка, как складывать');
+    ok(await page.isVisible('.result .why'), 'после варки написано, почему так вышло'); ok(await tip() === 's7' && await free(), 'мутная водица — подсказка, как складывать');
     await page.waitForTimeout(450); await page.screenshot({ path: path.join(WORK, 'tip-shop.png') });
     await page.click('[data-a="tipOk"]'); await page.click('[data-a="shopPourGo"]'); await page.waitForTimeout(200);
     for (const id of ['romashka', 'valeriana']) await page.click(`[data-a="shopPut"][data-id="${id}"]`);
@@ -1040,7 +1065,7 @@ const midShop = () => {
     ok(await build(page) === V(1), 'свернули без новой версии — ничего не изменилось');
 
     // играем: партия, начатый уровень, утро лавки
-    await page.evaluate(() => { TIPS_SEEN = Object.fromEntries('d1 d2 d3 d5 d6 s5 s6 s9 s10 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 m1 m2 m3 m4 q1 q2 q3 q4'.split(' ').map((k) => [k, 1])); store.set('tips', TIPS_SEEN); shopSave(); savePuz(); saveDisc(); saveHome(); });
+    await page.evaluate(() => { TIPS_SEEN = Object.fromEntries('d1 d2 d3 d5 d6 d7 s5 s6 s9 s10 s14 k1 l1 n1 w1 g1 t1 b1 u1 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 m1 m2 m3 m4 q1 q2 q3 q4'.split(' ').map((k) => [k, 1])); store.set('tips', TIPS_SEEN); shopSave(); savePuz(); saveDisc(); saveHome(); });
     await page.click('[data-tab="merge"]'); await page.click('[data-a="mgEndGo"]'); await page.waitForTimeout(150);
     const p = await page.evaluate(() => MG.g.cells.findIndex((x) => !x));
     await page.click(`[data-a="mgTap"][data-p="${p}"]`);

@@ -101,8 +101,9 @@ function puzBack(L) {
 }
 
 // ---------- уровень варки ----------
-const puzTip = (lvl) => tipHtml('p7', 'Ответ на загадку — справа от одной из стрелок. Коснитесь правила, чтобы смешать.')
+const puzTip = (lvl) => tipHtml('p7', 'Загадка — об одном из веществ справа от стрелок. Нашли похожее — идите назад: из чего оно выходит? Коснитесь правила — смешаете.')
   || (lvl.L > 1 ? tipHtml('p2', 'Оба вещества слева тратятся, а часть правил — ловушки. Ошиблись — «Отменить».') : '')
+  || (PUZ.cur && PUZ.cur.moves ? tipHtml('p11', 'Сомневаетесь, не зашли ли в тупик? Под правилами — «Ещё можно решить?». Путь не покажет, но скажет, сколько ходов отменить.') : '')
   || (lvl.cap ? tipHtml('p3', 'Сваренное занимает склянку, а их всего ' + lvl.cap + '. Нет свободной — не смешать. Вылить лишнее — два касания склянки.') : '')
   || (Object.keys(lvl.life).length ? tipHtml('p5', 'Число у песочных часов — сколько смешиваний вещество проживёт, прежде чем испортится. Запасы не портятся.') : '')
   || (lvl.also ? tipHtml('p9', 'Загадок две — нужно сварить и то, и другое. Готовое не тратьте: победа, когда обе цели стоят рядом.') : '')
@@ -156,8 +157,14 @@ function puzLevelView() {
     + '</div></div>'
     + '<div class="card"><div class="small muted" style="margin-bottom:8px">Правила — коснитесь, чтобы смешать. ' + (lvl.keep ? 'Тратится всё, кроме вещества со знаком ∞' : 'Оба вещества слева тратятся') + '</div>'
     + (blots.length ? '<div class="under">' + (left.length ? '<span class="small muted">Под кляксами' + (blots.length > left.length ? ' осталось' : '') + '</span>' + left.map((id) => '<span class="pill">' + medP(id, 'xs') + esc(PSUB[id].name) + life(id) + '</span>').join('') : '<span class="small muted">Все кляксы разгаданы</span>') + '</div>' : '')
-    + '<div class="rules">' + rules + '</div></div></div>';
+    + '<div class="rules">' + rules + '</div>' + (won ? '' : '<button type="button" class="btn wide way" data-a="puzWayGo"' + (C.moves ? '' : ' disabled') + '>Ещё можно решить?</button>') + '</div></div>';
 }
+// «Ещё можно решить?» — да или сколько ходов назад это было можно; самого пути не показывает, звёзд не стоит
+ACT.puzWayGo = () => {
+  const C = PUZ.cur, lvl = puzLevel(C.L), n = puzWay(lvl, C.s, C.know, C.hist), sure = puzBlots(lvl).length;
+  sfx(n ? 'fail' : 'known');
+  toast(!n ? (sure ? 'Да, отсюда цель выйдет наверняка' : 'Да, отсюда цель ещё можно получить') : n > 0 ? (sure ? 'Наверняка уже не выйдет. ' : 'Отсюда уже не выйдет. ') + 'Отмените ' + n + ' ' + plural(n, 'ход', 'хода', 'ходов') : 'Отсюда уже не выйдет. Начните заново', 3600);
+};
 ACT.puzRule = (el) => {
   const C = PUZ.cur, lvl = puzLevel(C.L), q = lvl.rules[+el.dataset.i];
   if (!q || puzWon(lvl, C.s)) return;
@@ -241,7 +248,7 @@ function botView() {
     + '<div class="btls n' + (N + (lvl.help ? 1 : 0)) + '">' + Array.from({ length: N + (lvl.help ? 1 : 0) }, (_, i) => bottle(i)).join('') + '</div>'
     + '<div class="notes">' + C.p.map((_, i) => [i, botNote(lvl, C.p, i)]).filter((x) => x[1]).map(([i, t]) => '<div class="nt"><b>' + BOT_L[i] + '</b><span>' + esc(t) + '</span></div>').join('') + '<div class="small muted">Остальные закопчены — не разглядеть.</div></div>'
     + '<div class="row"><div class="grow small muted">Опытов: <b style="color:var(--text)">' + C.log.length + '</b> из ' + lim + (lvl.dose ? ' · содержимого хватит на ' + (lvl.dose + (C.plus || 0)) + ' в каждой' : '') + '</div><button type="button" class="btn sm" data-a="puzRestart"' + (C.log.length || C.bad ? '' : ' disabled') + '>Заново</button></div>'
-    + (C.log.length ? '<div class="blog">' + C.log.map((e, k) => '<div class="ble"><b>' + nameOf(e.i) + ' + ' + nameOf(e.j) + '</b>' + (e.out ? '<span class="arr">→</span>' + medP(e.out, 'xs') + '<span>' + esc(PSUB[e.out].name) + '</span>' : '<span class="muted">— ничего</span>') + '</div>').join('') + '</div>' : '')
+    + (C.log.length ? '<div class="blog">' + C.log.map((e, k) => '<button type="button" class="ble" data-a="botWhyGo" data-i="' + k + '"><b>' + nameOf(e.i) + ' + ' + nameOf(e.j) + '</b>' + (e.out ? '<span class="arr">→</span>' + medP(e.out, 'xs') + '<span>' + esc(PSUB[e.out].name) + '</span>' : '<span class="muted">— ничего</span>') + '<i class="q">?</i></button>').join('') + '</div>' : '')
     + (over ? '<div class="small muted" style="margin-top:8px">Опыты кончились. Отвечайте по тому, что узнали, или начните заново.</div>' + (PUZ.aid && (C.plus || 0) < 9 && C.log.length < N * (N - 1) / 2 + (lvl.help ? N : 0) ? '<button type="button" class="btn wide aid" style="margin-top:10px" data-a="puzAid"><span>Запасная склянка · ' + PUZ.aid + '<small>ещё один опыт</small></span></button>' : '') : '')
     + '</div></div><div>'
     + '<div class="card"><div class="small muted" style="margin-bottom:8px">Что с чем смешивается. Остальные пары — ничего не выйдет</div><div class="rules mini">'
@@ -263,6 +270,15 @@ ACT.botPick = (el) => {
   const row = [...document.querySelectorAll('.ble')].pop();
   if (row) { row.classList.add('flash'); if (out) burst(row.querySelector('.med'), PSUB[out].c, 9, 40); }
 };
+// что следует из опыта: из каких пар такое выходит. Кто из них где — решает игрок
+const botName = (lvl, i) => (i === lvl.items.length ? PSUB[lvl.help].name : BOT_L[i]);
+ACT.botWhyGo = (el) => {
+  const C = PUZ.cur, lvl = puzLevel(C.L), e = C.log[+el.dataset.i], a = botName(lvl, e.i), b = botName(lvl, e.j), nm = (x) => PSUB[x].name;
+  const pairs = (l) => l.map(([x, y]) => '<div class="logr">' + medP(x, 'sm') + medP(y, 'sm') + '<div class="grow"><b>' + esc(nm(x)) + ' + ' + esc(nm(y)) + '</b></div></div>').join('');
+  sfx('tap');
+  openSheet('Опыт ' + a + ' + ' + b, e.out ? '<p style="margin-top:0">Вышло «' + esc(nm(e.out)) + '». Такое бывает только из ' + (botFrom(lvl, e.out).length > 1 ? 'этих пар' : 'этой пары') + ':</p>' + pairs(botFrom(lvl, e.out)) + '<p class="muted">Значит, ' + a + ' и ' + b + ' — ' + (botFrom(lvl, e.out).length > 1 ? 'одна из них' : 'эти двое') + '. Кто где, скажет опыт с третьей склянкой.</p>'
+    : '<p style="margin-top:0">Ничего не вышло. Значит, ' + a + ' и ' + b + ' — точно не из этих пар:</p>' + pairs(botFrom(lvl)) + '<p class="muted">Узнаете, что в одной из них, — сразу вычеркнете кое-что для другой.</p>');
+};
 ACT.botMark = (el) => {
   const C = PUZ.cur, k = el.dataset.k, i = k.split(':')[0], v = ((C.g[k] || 0) + 1) % 3;
   if (v === 2) for (const x in C.g) if (x.split(':')[0] === i && C.g[x] === 2) delete C.g[x]; // в склянке — одно вещество
@@ -274,7 +290,10 @@ ACT.botCheck = () => {
   if (ans.some((x) => !x)) return;
   const need = lvl.items.slice().sort().join(), has = ans.slice().sort().join();
   if (need !== has) { const id = lvl.items.find((x) => ans.filter((y) => y === x).length !== lvl.items.filter((y) => y === x).length); sfx('fail'); toast(PSUB[id].name + ': отмечено ' + ans.filter((y) => y === id).length + ', а таких склянок ' + lvl.items.filter((y) => y === id).length); return; }
-  if (ans.join() !== C.p.join()) { C.bad++; savePuz(); sfx('fail'); render(); toast('Не сошлось. Сверьте таблицу с опытами'); return; }
+  // ответ спорит с уже сделанным опытом — это видно и без проверки: в ошибки не идёт
+  const cl = botClash(lvl, C.log, ans);
+  if (cl) { const all = ans.concat(lvl.help || []), must = botOut(lvl, all[cl.i], all[cl.j]); sfx('fail'); toast('Спорит с опытом ' + botName(lvl, cl.i) + ' + ' + botName(lvl, cl.j) + ': при таких отметках вышло бы ' + (must ? '«' + PSUB[must].name + '»' : '«ничего»') + (cl.out ? ', а вышло «' + PSUB[cl.out].name + '»' : ', а не вышло ничего'), 5200); return; }
+  if (ans.join() !== C.p.join()) { C.bad++; savePuz(); sfx('fail'); render(); toast('Опытам не противоречит, но в склянках другое. Нужен ещё опыт или примета', 4200); return; }
   const n = C.log.length, st = botStars(lvl, n, C.bad);
   puzWinShow(C.L, st, '<span class="wbots">' + C.p.map((id, i) => botGlass(PSUB[id].c, BOT_L[i])).join('') + '</span>', '#e8b85a', n + ' ' + plural(n, 'опыт', 'опыта', 'опытов') + (C.bad ? ', проверок: ' + (C.bad + 1) : n > lvl.par ? ' — с приметами хватает ' + lvl.par : ' — нос и глаз не подвели'));
 };
